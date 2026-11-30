@@ -231,7 +231,8 @@
     "labLink": "Create laboratory or practical work",
     "methodicalLink": "Create methodological material",
     "ticketsLink": "Create exam tickets",
-    "presentationLink": "Create presentation"
+    "presentationLink": "Create presentation",
+    "publicLibraryLink": "Shared library"
   },
   "sessions": {
     "title": "My sign-ins",
@@ -313,7 +314,26 @@
     "ok": "Succeeded",
     "failed": "Failed",
     "system": "System",
-    "forbidden": "This section is available only to platform administrators signed in with an app code."
+    "forbidden": "This section is available only to platform administrators signed in with an app code.",
+    "library": {
+      "link": "Library moderation",
+      "title": "Shared library moderation",
+      "intro": "Materials with reports, inappropriate words, or published again after removal. The author sees your decision.",
+      "reviewTab": "Under review",
+      "removedTab": "Removed",
+      "empty": "Nothing to review.",
+      "reports": "Reports ({count})",
+      "stopWords": "Words found: {words}",
+      "approve": "Keep",
+      "remove": "Remove",
+      "note": "Reason for the author",
+      "noteRequired": "Give the reason for removal.",
+      "done": "Decision saved.",
+      "failed": "Could not save the decision.",
+      "by": "Author: {name}",
+      "show": "Show material",
+      "hide": "Hide material"
+    }
   },
   "ksp": {
     "title": "Short-term lesson plan (KSP)",
@@ -1168,5 +1188,70 @@
         "limit": "Too many images saved (up to 300)."
       }
     }
+  },
+  "publicLibrary": {
+    "title": "Shared library",
+    "intro": "Materials shared by EduKit teachers. Copy any material to your documents and adapt it. Students cannot see the library.",
+    "back": "← Back to dashboard",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Title, description or author",
+    "kindLabel": "Type",
+    "kindAll": "All types",
+    "find": "Find",
+    "reset": "Reset",
+    "found": "Found: {count}",
+    "empty": "Nothing has been shared yet. Publish your material from “My documents”.",
+    "noResults": "Nothing found. Change the query.",
+    "by": "Author: {name}",
+    "published": "Published {date}",
+    "mineTitle": "My publications",
+    "mineEmpty": "You have not published anything yet.",
+    "statuses": {
+      "published": "Published",
+      "review": "Under review",
+      "removed": "Removed by moderator"
+    },
+    "reasons": {
+      "stop_words": "inappropriate words found",
+      "report": "a report was received",
+      "republished": "published again after removal"
+    },
+    "moderatorNote": "Reason: {note}",
+    "unpublish": "Unpublish",
+    "unpublishConfirm": "Remove the material from the shared library? Your document stays.",
+    "copy": "Copy to my documents",
+    "copied": "Copied to “My documents”.",
+    "openCopy": "Open the copy",
+    "copyTitle": "{title} (from the library)",
+    "report": "Report",
+    "reportReason": "What is wrong with the material?",
+    "reportHint": "For example: factual errors, rude words, someone else's material. It will be hidden until an administrator reviews it.",
+    "reportSend": "Send report",
+    "reported": "Thank you. The material has been sent for review.",
+    "mine": "This is your material.",
+    "cabinetLink": "Shared library",
+    "errors": {
+      "notFound": "The material was not found or has been unpublished.",
+      "already": "You have already reported this material.",
+      "required": "Describe what is wrong.",
+      "unknown": "Could not complete the action. Please try again.",
+      "limit": "Too many documents or images."
+    }
+  },
+  "publish": {
+    "button": "Publish to the shared library",
+    "title": "Publish to the shared library",
+    "description": "Description (optional)",
+    "descriptionHint": "Which grade, how to use it. No student names, phone numbers or IIN.",
+    "submit": "Publish",
+    "cancel": "Cancel",
+    "saveFirst": "Save the document before publishing.",
+    "note": "A copy of the saved version is published. Later edits appear only after you publish again. Your first and last name are shown as the author.",
+    "published": "Published to the shared library.",
+    "review": "Sent for review: inappropriate words were found. The material appears after an administrator approves it.",
+    "republished": "The material was removed earlier, so an administrator will review it again.",
+    "personalData": "The material contains personal data (IIN, phone or email). Remove it and publish again.",
+    "failed": "Could not publish. Try again later.",
+    "view": "Open in the library"
   }
 }

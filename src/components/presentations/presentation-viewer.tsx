@@ -11,7 +11,7 @@ import { SlideView } from "./slide-view";
 type T = Dictionary["presentation"];
 
 /** Просмотр презентации: текущий слайд, заметки докладчика, миниатюры; ← и → листают слайды. */
-export function PresentationViewer({ deck, t }: { deck: Deck; t: T }) {
+export function PresentationViewer({ deck, t, imageSrc }: { deck: Deck; t: T; imageSrc?: (imageId: string) => string }) {
   const [index, setIndex] = useState(0);
   const total = deck.slides.length;
   const current = deck.slides[Math.min(index, total - 1)];
@@ -25,7 +25,7 @@ export function PresentationViewer({ deck, t }: { deck: Deck; t: T }) {
   return (
     <div className="space-y-4" data-testid="presentation-viewer">
       <div tabIndex={0} onKeyDown={onKey} className="space-y-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" aria-roledescription="carousel">
-        <SlideView slide={current} label={fmt(t.slideLabel, { n: String(index + 1), total: String(total) })} />
+        <SlideView slide={current} imageSrc={imageSrc} label={fmt(t.slideLabel, { n: String(index + 1), total: String(total) })} />
         <div className="flex items-center justify-between gap-2">
           <Button variant="outline" size="icon" onClick={() => go(index - 1)} disabled={index === 0} aria-label={t.prev}>
             <ChevronLeft aria-hidden />
@@ -55,7 +55,7 @@ export function PresentationViewer({ deck, t }: { deck: Deck; t: T }) {
                 aria-label={fmt(t.slideLabel, { n: String(i + 1), total: String(total) })}
                 className={`block w-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${i === index ? "ring-2 ring-primary" : ""}`}
               >
-                <SlideView slide={s} />
+                <SlideView slide={s} imageSrc={imageSrc} />
               </button>
             </li>
           ))}

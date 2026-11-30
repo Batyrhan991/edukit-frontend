@@ -42,12 +42,12 @@ async function Editor({ params }: { params: PageProps<"/[locale]/teacher/documen
   if (document.data.contentSchema === "slides-v1") {
     // Презентация (ADR-0057): редактор слайдов; текстовый редактор её не открывает.
     if (!isDeck(document.data.content)) return <StatePanel variant="error" title={t.documents.errors.notFound} />;
-    return <PresentationEditor t={t.presentation} td={t.documents} locale={locale} initial={document.data} />;
+    return <PresentationEditor t={t.presentation} td={t.documents} tpub={t.publish} locale={locale} initial={document.data} />;
   }
 
   return (
     <div className="max-w-5xl">
-      <DocumentEditor t={t.documents} locale={locale} initial={document.data} />
+      <DocumentEditor t={t.documents} tp={t.publish} locale={locale} initial={document.data} />
     </div>
   );
 }
