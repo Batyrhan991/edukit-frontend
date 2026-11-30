@@ -1142,7 +1142,8 @@
       "toBack": "Send to back",
       "deleteElement": "Delete element",
       "selectHint": "Select an element to change it.",
-      "quickSlide": "New list slide"
+      "quickSlide": "New list slide",
+      "downloadPptx": "Download PowerPoint"
     }
   }
 }
