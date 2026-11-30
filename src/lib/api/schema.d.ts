@@ -440,6 +440,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/generators/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Запустить генерацию экзаменационных билетов (билеты и ключ). Заголовок Idempotency-Key обязателен. */
+        post: operations["GenerateTickets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/generations": {
         parameters: {
             query?: never;
@@ -1019,6 +1036,11 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        ExamTicket: {
+            /** Format: int32 */
+            number: number | string;
+            questions: components["schemas"]["TicketQuestion"][];
+        };
         FeatureFlagUpdateRequest: {
             enabled: boolean;
         };
@@ -1057,6 +1079,7 @@ export interface components {
             lecture?: null | components["schemas"]["LectureDocument"];
             lab?: null | components["schemas"]["LabDocument"];
             methodical?: null | components["schemas"]["MethodicalDocument"];
+            tickets?: null | components["schemas"]["TicketsDocument"];
         };
         HomeworkDocument: {
             title: string;
@@ -1468,6 +1491,37 @@ export interface components {
             features: {
                 [key: string]: boolean;
             };
+        };
+        TicketQuestion: {
+            /** Format: int32 */
+            number: number | string;
+            type: string;
+            text: string;
+            answer: string;
+            criteria: string;
+        };
+        TicketsDocument: {
+            title: string;
+            subject: string;
+            grade: string;
+            topic: string;
+            instructions: string;
+            tickets: components["schemas"]["ExamTicket"][];
+            learningObjectives: components["schemas"]["KspLearningObjective"][];
+            sources: components["schemas"]["KspSource"][];
+            warnings: string[];
+        };
+        TicketsRequest: {
+            subject: string;
+            grade: string;
+            topic: string;
+            /** Format: int32 */
+            ticketCount: number | string;
+            /** Format: int32 */
+            questionsPerTicket: number | string;
+            practical: boolean;
+            notes: null | string;
+            language: string;
         };
         UpdateConversationRequest: {
             title: null | string;
@@ -2278,6 +2332,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["MethodicalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GenerateTickets: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketsRequest"];
             };
         };
         responses: {

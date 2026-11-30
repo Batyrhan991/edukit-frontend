@@ -40,6 +40,12 @@ export async function getKspLabels(): Promise<Record<Locale, Dictionary["ksp"]>>
   return { kk: kk.ksp, ru: ru.ksp, en: en.ksp };
 }
 
+/** Подписи экзаменационных билетов на всех языках: свои и общие подписи шапки (из тестов). */
+export async function getTicketsLabels(): Promise<Record<Locale, { tk: Dictionary["tickets"]; quiz: Dictionary["quiz"] }>> {
+  const [kk, ru, en] = await Promise.all([dictionaries.kk(), dictionaries.ru(), dictionaries.en()]);
+  return { kk: { tk: kk.tickets, quiz: kk.quiz }, ru: { tk: ru.tickets, quiz: ru.quiz }, en: { tk: en.tickets, quiz: en.quiz } };
+}
+
 /** Подписи методического материала на всех языках: свои и общие подписи шапки (из тестов). */
 export async function getMethodicalLabels(): Promise<Record<Locale, { met: Dictionary["methodical"]; quiz: Dictionary["quiz"] }>> {
   const [kk, ru, en] = await Promise.all([dictionaries.kk(), dictionaries.ru(), dictionaries.en()]);
