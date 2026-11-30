@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DocumentEditor } from "@/components/documents/document-editor";
-import { PresentationViewer } from "@/components/presentations/presentation-viewer";
+import { PresentationEditor } from "@/components/presentations/presentation-editor";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getDocument } from "@/lib/api/server";
@@ -11,7 +11,7 @@ import { isDeck } from "@/lib/slides";
 export default async function DocumentPage({ params }: PageProps<"/[locale]/teacher/documents/[id]">) {
   const { locale, t } = await getDictionary();
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
       <Link className="text-sm text-primary underline-offset-4 hover:underline" href={`/${locale}/teacher/documents`}>
         {t.documents.back}
       </Link>
@@ -40,15 +40,14 @@ async function Editor({ params }: { params: PageProps<"/[locale]/teacher/documen
   }
 
   if (document.data.contentSchema === "slides-v1") {
-    // Презентация (ADR-0057): просмотр слайдов; текстовый редактор её не открывает.
+    // Презентация (ADR-0057): редактор слайдов; текстовый редактор её не открывает.
     if (!isDeck(document.data.content)) return <StatePanel variant="error" title={t.documents.errors.notFound} />;
-    return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight">{document.data.title}</h1>
-        <PresentationViewer deck={document.data.content} t={t.presentation} />
-      </div>
-    );
+    return <PresentationEditor t={t.presentation} td={t.documents} locale={locale} initial={document.data} />;
   }
 
-  return <DocumentEditor t={t.documents} locale={locale} initial={document.data} />;
+  return (
+    <div className="max-w-5xl">
+      <DocumentEditor t={t.documents} locale={locale} initial={document.data} />
+    </div>
+  );
 }
