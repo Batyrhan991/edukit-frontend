@@ -82,6 +82,20 @@ test.describe("presentation generator (live, sample AI)", () => {
     await editor.getByRole("button", { name: "Сохранить", exact: true }).click();
     await expect(editor.getByTestId("save-state")).toHaveText("Сохранено");
 
+    // Картинка с открытой лицензией: поиск, выбор, обязательная подпись автора и лицензии, сохранение.
+    await editor.getByRole("button", { name: "Картинка", exact: true }).click();
+    const picker = page.getByTestId("image-picker");
+    await expect(picker).toBeVisible();
+    await picker.getByLabel(/Что ищем/).fill("books");
+    await picker.getByRole("button", { name: "Найти" }).click();
+    await expect(picker.getByTestId("image-result")).toHaveCount(6);
+    await picker.getByTestId("image-result").first().click();
+    await expect(picker).toBeHidden();
+    await expect(editor.getByTestId("image-credit")).toContainText("EduKit · CC BY 4.0 · Wikimedia Commons");
+    await expect(editor.getByTestId("element-list").getByRole("button", { name: /^Картинка: EduKit/ })).toBeVisible();
+    await editor.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await expect(editor.getByTestId("save-state")).toHaveText("Сохранено");
+
     // Скачивание сохранённой версии: PowerPoint и PDF.
     const downloads = editor.getByTestId("presentation-downloads");
     const [pptx] = await Promise.all([page.waitForEvent("download"), downloads.getByRole("link", { name: "Скачать PowerPoint" }).click()]);

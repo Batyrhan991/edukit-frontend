@@ -7,6 +7,7 @@ import {
   Circle,
   Copy,
   Download,
+  ImagePlus,
   Plus,
   Redo2,
   SendToBack,
@@ -26,6 +27,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { api, type DocumentData } from "@/lib/api/browser";
 import { fmt } from "@/lib/format";
 import {
+  addImage,
   addShape,
   addSlide,
   addText,
@@ -47,6 +49,7 @@ import {
   type History,
 } from "@/lib/slide-editor";
 import { isDeck, THEMES, type Deck, type TextElement, type ThemeId } from "@/lib/slides";
+import { ImagePicker } from "./image-picker";
 import { SlideView } from "./slide-view";
 
 // Konva рисует в canvas и нужен только в браузере.
@@ -59,6 +62,12 @@ type ErrorKey = keyof TD["errors"];
 const LAYOUTS = ["bullets", "two_columns", "quote", "title"] as const;
 const fieldClass =
   "w-full min-w-0 rounded-sm border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
+
+/** Заголовок слайда — запрос по умолчанию для поиска картинки. */
+function slideTitle(elements: Deck["slides"][number]["elements"]): string {
+  const title = elements.find((e): e is TextElement => e.type === "text" && e.role === "title");
+  return title ? title.text.replace(/\s+/g, " ").trim().slice(0, 100) : "";
+}
 
 /** Поле ввода в фокусе — горячие клавиши редактора не перехватывают ввод текста. */
 function typingInField(target: EventTarget | null): boolean {
@@ -79,6 +88,7 @@ export function PresentationEditor({ t, td, locale, initial }: { t: TP; td: TD; 
   const [error, setError] = useState<ErrorKey | null>(null);
   const [conflict, setConflict] = useState<DocumentData | null>(null);
   const [width, setWidth] = useState(0);
+  const [picker, setPicker] = useState(false);
   const holder = useRef<HTMLDivElement>(null);
 
   const slide = deck.slides.find((s) => s.id === slideId) ?? deck.slides[0];
@@ -194,6 +204,7 @@ export function PresentationEditor({ t, td, locale, initial }: { t: TP; td: TD; 
     const e = slide.elements.find((x) => x.id === id);
     if (!e) return id;
     if (e.type === "shape") return e.shape === "ellipse" ? te.ellipse : te.rect;
+    if (e.type === "image") return `${t.images.element}: ${e.credit.slice(0, 30)}`;
     return `${te.roles[e.role]}: ${e.text.split("\n")[0].slice(0, 30) || "…"}`;
   };
 
@@ -420,7 +431,25 @@ export function PresentationEditor({ t, td, locale, initial }: { t: TP; td: TD; 
               <Circle aria-hidden />
               {te.ellipse}
             </Button>
+            <Button variant="secondary" onClick={() => setPicker(true)} disabled={slide.elements.length >= MAX_ELEMENTS}>
+              <ImagePlus aria-hidden />
+              {t.images.add}
+            </Button>
           </div>
+          <ImagePicker
+            t={t.images}
+            open={picker}
+            initialQuery={slideTitle(slide.elements)}
+            onClose={() => setPicker(false)}
+            onPick={(image) => {
+              const r = addImage(deck, slide.id, image);
+              setPicker(false);
+              if (r.id) {
+                apply(r.deck);
+                setSelectedId(r.id);
+              }
+            }}
+          />
           <div
             ref={holder}
             tabIndex={0}
@@ -532,6 +561,13 @@ export function PresentationEditor({ t, td, locale, initial }: { t: TP; td: TD; 
                   </div>
                 </>
               ) : null}
+              {selected.type === "image" ? (
+                <div className="space-y-1 text-sm" data-testid="image-credit">
+                  <p className="font-medium">{t.images.credit}</p>
+                  <p>{selected.credit}</p>
+                  <p className="text-xs text-muted-foreground">{t.images.creditHint}</p>
+                </div>
+              ) : (
               <div role="group" aria-label={selected.type === "text" ? te.color : te.fill} className="space-y-1">
                 <p className="text-sm">{selected.type === "text" ? te.color : te.fill}</p>
                 <div className="flex flex-wrap gap-1">
@@ -552,6 +588,7 @@ export function PresentationEditor({ t, td, locale, initial }: { t: TP; td: TD; 
                   })}
                 </div>
               </div>
+              )}
               <div className="flex flex-wrap gap-1">
                 <Button variant="outline" size="icon" onClick={() => apply(reorderElement(deck, slide.id, selected.id, true))} aria-label={te.toFront} title={te.toFront}>
                   <BringToFront aria-hidden />

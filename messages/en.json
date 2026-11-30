@@ -1144,6 +1144,29 @@
       "selectHint": "Select an element to change it.",
       "quickSlide": "New list slide",
       "downloadPptx": "Download PowerPoint"
+    },
+    "images": {
+      "add": "Image",
+      "element": "Image",
+      "title": "Openly licensed image",
+      "close": "Close",
+      "hint": "Search Openverse (Wikimedia Commons, Flickr and others). Only images you may use and modify: CC0, public domain, CC BY, CC BY-SA. The author and licence are credited on the slide.",
+      "query": "What are you looking for? For example: books",
+      "search": "Search",
+      "more": "Show more",
+      "empty": "Nothing found. Try another word.",
+      "importing": "Saving the image…",
+      "credit": "Author and licence",
+      "creditHint": "The credit is required by the licence and is shown on the slide and in downloaded files.",
+      "licenses": "Images come from Openverse, an open catalogue of Creative Commons works.",
+      "errors": {
+        "required": "Type what to search for.",
+        "unavailable": "Image search is unavailable right now. Try again later.",
+        "tooMany": "Too many requests. Wait a minute.",
+        "importFailed": "Could not save the image. Choose another one or try later.",
+        "unsupported": "This image does not fit (JPEG or PNG up to 5 MB). Choose another one.",
+        "limit": "Too many images saved (up to 300)."
+      }
     }
   }
 }

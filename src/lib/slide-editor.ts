@@ -1,9 +1,11 @@
 import {
+  CREDIT_HEIGHT,
   layoutSlide,
   SLIDE_H,
   SLIDE_W,
   THEME_COLORS,
   type Deck,
+  type ImageElement,
   type ShapeElement,
   type Slide,
   type SlideElement,
@@ -130,6 +132,30 @@ export function addShape(deck: Deck, slideId: string, shape: "rect" | "ellipse")
   return { deck: mapSlide(deck, slideId, (s) => ({ ...s, elements: [...s.elements, element] })), id };
 }
 
+/** Картинки в презентации — не больше 100 разных (правило сервера). */
+export const MAX_IMAGES = 100;
+
+/**
+ * Вставить сохранённую картинку: рамка по пропорциям картинки шириной до 480 (и не выше 360), по центру слайда;
+ * подпись автора и лицензии — как выдал сервер (менять её нельзя).
+ */
+export function addImage(deck: Deck, slideId: string, image: { id: string; credit: string; width: number; height: number }): { deck: Deck; id: string | null } {
+  const slide = deck.slides.find((s) => s.id === slideId);
+  const distinct = new Set(deck.slides.flatMap((s) => s.elements.flatMap((e) => (e.type === "image" ? [e.imageId] : []))));
+  if (!slide || slide.elements.length >= MAX_ELEMENTS || (!distinct.has(image.id) && distinct.size >= MAX_IMAGES)) return { deck, id: null };
+  const ratio = image.width > 0 && image.height > 0 ? image.width / image.height : 4 / 3;
+  let w = 480;
+  let h = w / ratio + CREDIT_HEIGHT;
+  if (h > 360) {
+    h = 360;
+    w = (h - CREDIT_HEIGHT) * ratio;
+  }
+
+  const id = freshId("image", slide.elements.map((e) => e.id));
+  const element = clampBox<ImageElement>({ id, type: "image", x: (SLIDE_W - w) / 2, y: (SLIDE_H - h) / 2, w, h, imageId: image.id, credit: image.credit });
+  return { deck: mapSlide(deck, slideId, (s) => ({ ...s, elements: [...s.elements, element] })), id };
+}
+
 export function removeElement(deck: Deck, slideId: string, elementId: string): Deck {
   return mapSlide(deck, slideId, (s) => ({ ...s, elements: s.elements.filter((e) => e.id !== elementId) }));
 }
@@ -168,9 +194,11 @@ export function applyTheme(deck: Deck, theme: ThemeId): Deck {
         ...s,
         background: pick(s.background, titleSlide ? ["titleBackground", "background"] : ["background", "titleBackground"]) ?? undefined,
         elements: s.elements.map((e) =>
-          e.type === "text"
-            ? { ...e, color: pick(e.color, titleSlide ? ["titleText", "title", "text", "accent"] : ["title", "text", "accent", "titleText"]) ?? undefined }
-            : { ...e, fill: pick(e.fill, ["accent", "background", "titleBackground"]), stroke: pick(e.stroke, ["accent", "title", "text"]) },
+          e.type === "image"
+            ? e
+            : e.type === "text"
+              ? { ...e, color: pick(e.color, titleSlide ? ["titleText", "title", "text", "accent"] : ["title", "text", "accent", "titleText"]) ?? undefined }
+              : { ...e, fill: pick(e.fill, ["accent", "background", "titleBackground"]), stroke: pick(e.stroke, ["accent", "title", "text"]) },
         ),
       };
     }),
