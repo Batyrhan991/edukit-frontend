@@ -227,7 +227,8 @@
     "testLink": "Create test",
     "worksheetLink": "Create worksheet",
     "homeworkLink": "Create homework",
-    "lectureLink": "Create notes or lecture"
+    "lectureLink": "Create notes or lecture",
+    "labLink": "Create laboratory or practical work"
   },
   "sessions": {
     "title": "My sign-ins",
@@ -442,7 +443,8 @@
       "kindTest": "Test",
       "kindWorksheet": "Worksheet",
       "kindHomework": "Homework",
-      "kindLecture": "Notes/lecture"
+      "kindLecture": "Notes/lecture",
+      "kindLab": "Lab/practical"
     }
   },
   "sor": {
@@ -901,6 +903,58 @@
       "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator.",
       "unsupported": "Choose a value from the list.",
       "invalid": "AI returned notes with errors. Credits returned — please try again."
+    }
+  },
+  "lab": {
+    "title": "Laboratory or practical work",
+    "intro": "Set the topic — the AI writes a laboratory or practical work: goal, equipment, safety rules, procedure, result table, control questions and assessment criteria. The student sheet and the key with expected results are separate. Check the safety rules yourself before the experiment. Do not include student data.",
+    "back": "← Back to dashboard",
+    "price": "Work cost: {price}",
+    "kind": "Type of work",
+    "kinds": {
+      "lab": "Laboratory",
+      "practical": "Practical"
+    },
+    "notesHint": "For example: “only scales and measuring cylinders”, “2 task variants”. No names, phone numbers or IIN.",
+    "submit": "Create work",
+    "generating": "Creating the work…",
+    "mock": "Sample without AI: the text is a template.",
+    "saved": "Two documents saved.",
+    "openStudent": "Student sheet",
+    "openKey": "Teacher's key",
+    "goal": "Goal",
+    "equipment": "Equipment",
+    "safety": "Safety rules",
+    "theory": "Short theory",
+    "steps": "Procedure",
+    "tasks": "Tasks",
+    "expected": "Expected result",
+    "table": "Result table",
+    "questions": "Control questions",
+    "conclusion": "Conclusion",
+    "conclusionLine": "Conclusion: ____________________________________________",
+    "expectedConclusion": "Expected conclusion",
+    "criteria": "Assessment criteria",
+    "colStep": "Step",
+    "keyDoc": "Key: {title}",
+    "errors": {
+      "insufficient": "Not enough credits for generation.",
+      "tooMany": "Two generations are already running. Wait for them to finish.",
+      "conflict": "This request was already sent with different parameters. Refresh the page.",
+      "provider": "AI is unavailable right now. Credits returned — try again later.",
+      "timeout": "AI did not answer in time. Credits returned.",
+      "interrupted": "Generation was interrupted. Credits returned.",
+      "busy": "The service is busy. Credits returned — try again in a minute.",
+      "personal_data": "Looks like personal data (IIN, phone or email). Please remove it.",
+      "required": "Fill in this field.",
+      "too_long": "The text is too long.",
+      "out_of_range": "The value is out of the allowed range.",
+      "forbidden": "AI generators are available to teachers only.",
+      "disabled": "AI generators are turned off for now.",
+      "unknown": "Could not create the assessment. Please try again.",
+      "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator.",
+      "unsupported": "Choose a value from the list.",
+      "invalid": "AI returned work with errors. Credits returned — please try again."
     }
   }
 }
