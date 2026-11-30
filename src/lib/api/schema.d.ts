@@ -457,6 +457,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/generators/presentation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Запустить генерацию содержания презентации (слайды по макетам, заметки докладчика). Заголовок Idempotency-Key обязателен. */
+        post: operations["GeneratePresentation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/generations": {
         parameters: {
             query?: never;
@@ -1080,6 +1097,7 @@ export interface components {
             lab?: null | components["schemas"]["LabDocument"];
             methodical?: null | components["schemas"]["MethodicalDocument"];
             tickets?: null | components["schemas"]["TicketsDocument"];
+            presentation?: null | components["schemas"]["PresentationDocument"];
         };
         HomeworkDocument: {
             title: string;
@@ -1364,6 +1382,38 @@ export interface components {
         PasswordResetRequest: {
             email: string;
             locale: null | string;
+        };
+        PresentationDocument: {
+            title: string;
+            subject: string;
+            grade: string;
+            topic: string;
+            slides: components["schemas"]["PresentationSlide"][];
+            learningObjectives: components["schemas"]["KspLearningObjective"][];
+            sources: components["schemas"]["KspSource"][];
+            warnings: string[];
+        };
+        PresentationRequest: {
+            subject: string;
+            grade: string;
+            topic: string;
+            /** Format: int32 */
+            slideCount: number | string;
+            notes: null | string;
+            language: string;
+        };
+        PresentationSlide: {
+            /** Format: int32 */
+            number: number | string;
+            layout: string;
+            title: string;
+            subtitle: string;
+            bullets: string[];
+            left: string[];
+            right: string[];
+            text: string;
+            notes: string;
+            imageQuery: string;
         };
         QuizDocument: {
             title: string;
@@ -2376,6 +2426,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TicketsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GeneratePresentation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresentationRequest"];
             };
         };
         responses: {
