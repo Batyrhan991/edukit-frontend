@@ -1,4 +1,4 @@
-import { lines, SLIDE_H, SLIDE_W, type Slide, type SlideElement } from "@/lib/slides";
+import { CREDIT_FONT, CREDIT_HEIGHT, imageUrl, lines, SLIDE_H, SLIDE_W, type Slide, type SlideElement } from "@/lib/slides";
 
 const pct = (value: number, total: number) => `${(value / total) * 100}%`;
 
@@ -24,6 +24,22 @@ export function SlideView({ slide, label, className = "" }: { slide: Slide; labe
 
 function Element({ element: e }: { element: SlideElement }) {
   const box = { left: pct(e.x, SLIDE_W), top: pct(e.y, SLIDE_H), width: pct(e.w, SLIDE_W), height: pct(e.h, SLIDE_H) };
+  if (e.type === "image") {
+    return (
+      <figure className="absolute m-0 overflow-hidden" style={box}>
+        {/* Своя картинка с сервера EduKit; вписана целиком, как в PPTX и PDF. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imageUrl(e.imageId)} alt={e.credit} className="h-full w-full object-contain" loading="lazy" draggable={false} />
+        <figcaption
+          className="absolute inset-x-0 bottom-0 truncate bg-black/55 px-[0.6cqw] text-white"
+          style={{ height: pct(CREDIT_HEIGHT, e.h), fontSize: `${(CREDIT_FONT / SLIDE_W) * 100}cqw`, lineHeight: `${(CREDIT_HEIGHT / SLIDE_W) * 100}cqw` }}
+        >
+          {e.credit}
+        </figcaption>
+      </figure>
+    );
+  }
+
   if (e.type === "shape") {
     return (
       <div

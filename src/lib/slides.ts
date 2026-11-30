@@ -39,7 +39,34 @@ export type ShapeElement = {
   stroke?: string | null;
 };
 
-export type SlideElement = TextElement | ShapeElement;
+/** Картинка с открытой лицензией (ADR-0059): своя сохранённая картинка и обязательная подпись автора и лицензии. */
+export type ImageElement = {
+  id: string;
+  type: "image";
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  imageId: string;
+  credit: string;
+};
+
+export type SlideElement = TextElement | ShapeElement | ImageElement;
+
+/** Высота полоски подписи внизу рамки картинки и размер её шрифта (как в PPTX и PDF). */
+export const CREDIT_HEIGHT = 18;
+export const CREDIT_FONT = 9;
+
+/** Картинка вписывается в рамку целиком с сохранением пропорций, по центру (как в PPTX и PDF). */
+export function fitImage(box: { x: number; y: number; w: number; h: number }, width: number, height: number) {
+  if (width <= 0 || height <= 0) return box;
+  const scale = Math.min(box.w / width, box.h / height);
+  const w = width * scale;
+  const h = height * scale;
+  return { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
+}
+
+export const imageUrl = (imageId: string) => `/api/v1/images/${encodeURIComponent(imageId)}`;
 
 export type Slide = {
   id: string;

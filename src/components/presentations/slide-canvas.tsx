@@ -1,10 +1,10 @@
 "use client";
 
 import type Konva from "konva";
-import { useEffect, useRef } from "react";
-import { Ellipse, Group, Layer, Rect, Stage, Text, Transformer } from "react-konva";
+import { useEffect, useRef, useState } from "react";
+import { Ellipse, Group, Image as KonvaImage, Layer, Rect, Stage, Text, Transformer } from "react-konva";
 import { clampBox, MIN_SIZE } from "@/lib/slide-editor";
-import { lines, SLIDE_H, SLIDE_W, type Slide, type SlideElement } from "@/lib/slides";
+import { CREDIT_FONT, CREDIT_HEIGHT, fitImage, imageUrl, lines, SLIDE_H, SLIDE_W, type ImageElement, type Slide, type SlideElement } from "@/lib/slides";
 
 export const SLIDE_FONT = "Arial, 'Helvetica Neue', sans-serif";
 
@@ -104,7 +104,9 @@ function ElementNode({
       onDragEnd={(ev) => commit(ev.target)}
       onTransformEnd={(ev) => commit(ev.target)}
     >
-      {e.type === "shape" ? (
+      {e.type === "image" ? (
+        <ImageNode element={e} />
+      ) : e.type === "shape" ? (
         e.shape === "ellipse" ? (
           <Ellipse x={e.w / 2} y={e.h / 2} radiusX={e.w / 2} radiusY={e.h / 2} fill={e.fill ?? undefined} stroke={e.stroke ?? undefined} strokeWidth={e.stroke ? 2 : 0} />
         ) : (
@@ -130,5 +132,46 @@ function ElementNode({
         </>
       )}
     </Group>
+  );
+}
+
+/** Картинка загружается со своего адреса (тот же сайт), пока не загрузилась — светлая рамка. */
+function useLoadedImage(src: string): HTMLImageElement | null {
+  const [image, setImage] = useState<HTMLImageElement | null>(null);
+  useEffect(() => {
+    const img = new window.Image();
+    let alive = true;
+    img.onload = () => alive && setImage(img);
+    img.src = src;
+    return () => {
+      alive = false;
+    };
+  }, [src]);
+  return image?.src.endsWith(src) ? image : null;
+}
+
+/** Картинка целиком в рамке (как в PPTX и PDF) и полоска с подписью автора и лицензии внизу рамки. */
+function ImageNode({ element: e }: { element: ImageElement }) {
+  const image = useLoadedImage(imageUrl(e.imageId));
+  const fit = image ? fitImage({ x: 0, y: 0, w: e.w, h: e.h }, image.naturalWidth, image.naturalHeight) : null;
+  return (
+    <>
+      <Rect width={e.w} height={e.h} fill={image ? "rgba(0,0,0,0)" : "#E2E8F0"} />
+      {image && fit ? <KonvaImage image={image} x={fit.x} y={fit.y} width={fit.w} height={fit.h} /> : null}
+      <Rect y={e.h - CREDIT_HEIGHT} width={e.w} height={CREDIT_HEIGHT} fill="rgba(0,0,0,0.55)" />
+      <Text
+        x={6}
+        y={e.h - CREDIT_HEIGHT}
+        width={Math.max(0, e.w - 12)}
+        height={CREDIT_HEIGHT}
+        verticalAlign="middle"
+        text={e.credit}
+        fontSize={CREDIT_FONT}
+        fontFamily={SLIDE_FONT}
+        fill="#FFFFFF"
+        wrap="none"
+        ellipsis
+      />
+    </>
   );
 }

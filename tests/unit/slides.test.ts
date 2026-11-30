@@ -79,7 +79,7 @@ describe("slides", () => {
           expect(e.fontSize).toBeGreaterThanOrEqual(8);
           expect(e.fontSize).toBeLessThanOrEqual(96);
           if (e.color) expect(e.color).toMatch(color);
-        } else if (e.fill) {
+        } else if (e.type === "shape" && e.fill) {
           expect(e.fill).toMatch(color);
         }
       }

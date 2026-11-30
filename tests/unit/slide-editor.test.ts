@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addImage,
   addShape,
   addSlide,
   addText,
@@ -21,7 +22,7 @@ import {
   undo,
   updateElement,
 } from "@/lib/slide-editor";
-import { SLIDE_H, SLIDE_W, THEME_COLORS, type Deck, type TextElement } from "@/lib/slides";
+import { fitImage, SLIDE_H, SLIDE_W, THEME_COLORS, type Deck, type ImageElement, type TextElement } from "@/lib/slides";
 
 const deck = (): Deck => ({
   type: "slides",
@@ -148,5 +149,31 @@ describe("slide editor", () => {
     let long = historyOf(deck());
     for (let i = 0; i < 60; i++) long = commit(long, setNotes(long.present, "s1", String(i)));
     expect(long.past).toHaveLength(50);
+  });
+
+  it("inserts an image with its credit, centred and inside the canvas", () => {
+    const wide = addImage(deck(), "s2", { id: "11111111-1111-1111-1111-111111111111", credit: "Автор · CC BY 4.0 · Flickr", width: 1600, height: 900 });
+    const image = wide.deck.slides[1].elements.find((e) => e.id === wide.id) as ImageElement;
+    expect(image).toMatchObject({ type: "image", imageId: "11111111-1111-1111-1111-111111111111", credit: "Автор · CC BY 4.0 · Flickr", w: 480 });
+    expect(image.x + image.w / 2).toBeCloseTo(SLIDE_W / 2, 0);
+    expect(insideCanvas(wide.deck)).toBe(true);
+    const tall = addImage(deck(), "s2", { id: "22222222-2222-2222-2222-222222222222", credit: "c", width: 600, height: 1800 });
+    const t = tall.deck.slides[1].elements[0] as ImageElement;
+    expect(t.h).toBeLessThanOrEqual(360);
+    expect(t.w).toBeLessThan(200);
+  });
+
+  it("keeps images on theme change and limits distinct images", () => {
+    const r = addImage(deck(), "s1", { id: "33333333-3333-3333-3333-333333333333", credit: "c", width: 4, height: 3 });
+    const themed = applyTheme(r.deck, "bright");
+    expect(themed.slides[0].elements.find((e) => e.type === "image")).toEqual(r.deck.slides[0].elements.find((e) => e.type === "image"));
+    let d = deck();
+    for (let i = 0; i < 100; i++) d = addImage(d, `s${(i % 2) + 1}`, { id: `id-${i}`, credit: "c", width: 4, height: 3 }).deck;
+    expect(addImage(d, "s1", { id: "one-more", credit: "c", width: 4, height: 3 }).id).toBeNull(); // 101-я разная — нельзя
+  });
+
+  it("fits pictures inside their frame like the exports do", () => {
+    expect(fitImage({ x: 100, y: 100, w: 400, h: 300 }, 1600, 900)).toEqual({ x: 100, y: 137.5, w: 400, h: 225 });
+    expect(fitImage({ x: 100, y: 100, w: 400, h: 300 }, 200, 300)).toEqual({ x: 200, y: 100, w: 200, h: 300 });
   });
 });
