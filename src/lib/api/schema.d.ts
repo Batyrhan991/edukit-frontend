@@ -389,6 +389,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/generators/lecture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Запустить генерацию конспекта или лекции (план, разделы, словарь, вопросы). Заголовок Idempotency-Key обязателен. */
+        post: operations["GenerateLecture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/generations": {
         parameters: {
             query?: never;
@@ -1003,6 +1020,7 @@ export interface components {
             test?: null | components["schemas"]["QuizDocument"];
             worksheet?: null | components["schemas"]["WorksheetDocument"];
             homework?: null | components["schemas"]["HomeworkDocument"];
+            lecture?: null | components["schemas"]["LectureDocument"];
         };
         HomeworkDocument: {
             title: string;
@@ -1126,6 +1144,37 @@ export interface components {
             weekdays: (number | string)[];
             notes: null | string;
             language: string;
+        };
+        LectureDocument: {
+            title: string;
+            subject: string;
+            grade: string;
+            topic: string;
+            plan: string[];
+            sections: components["schemas"]["LectureSection"][];
+            glossary: components["schemas"]["LectureTerm"][];
+            questions: string[];
+            learningObjectives: components["schemas"]["KspLearningObjective"][];
+            sources: components["schemas"]["KspSource"][];
+            warnings: string[];
+        };
+        LectureRequest: {
+            subject: string;
+            grade: string;
+            topic: string;
+            format: string;
+            length: string;
+            notes: null | string;
+            language: string;
+        };
+        LectureSection: {
+            heading: string;
+            text: string;
+            keyPoints: string[];
+        };
+        LectureTerm: {
+            term: string;
+            definition: string;
         };
         LoginRequest: {
             login: string;
@@ -1978,6 +2027,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["HomeworkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GenerateLecture: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LectureRequest"];
             };
         };
         responses: {

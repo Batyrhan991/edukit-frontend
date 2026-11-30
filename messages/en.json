@@ -226,7 +226,8 @@
     "ktpLink": "Create KTP",
     "testLink": "Create test",
     "worksheetLink": "Create worksheet",
-    "homeworkLink": "Create homework"
+    "homeworkLink": "Create homework",
+    "lectureLink": "Create notes or lecture"
   },
   "sessions": {
     "title": "My sign-ins",
@@ -440,7 +441,8 @@
       "kindKtp": "KTP",
       "kindTest": "Test",
       "kindWorksheet": "Worksheet",
-      "kindHomework": "Homework"
+      "kindHomework": "Homework",
+      "kindLecture": "Notes/lecture"
     }
   },
   "sor": {
@@ -800,7 +802,7 @@
       "tooMany": "Two generations are already running. Wait for them to finish.",
       "conflict": "This request was already sent with different parameters. Refresh the page.",
       "provider": "AI is unavailable right now. Credits returned — try again later.",
-      "invalid": "Choose at least one question type.",
+      "invalid": "AI returned work with errors. Credits returned — please try again.",
       "timeout": "AI did not answer in time. Credits returned.",
       "interrupted": "Generation was interrupted. Credits returned.",
       "busy": "The service is busy. Credits returned — try again in a minute.",
@@ -840,7 +842,7 @@
       "tooMany": "Two generations are already running. Wait for them to finish.",
       "conflict": "This request was already sent with different parameters. Refresh the page.",
       "provider": "AI is unavailable right now. Credits returned — try again later.",
-      "invalid": "Choose at least one question type.",
+      "invalid": "AI returned work with errors. Credits returned — please try again.",
       "timeout": "AI did not answer in time. Credits returned.",
       "interrupted": "Generation was interrupted. Credits returned.",
       "busy": "The service is busy. Credits returned — try again in a minute.",
@@ -853,6 +855,52 @@
       "unknown": "Could not create the assessment. Please try again.",
       "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator.",
       "too_many": "More types than questions. Add questions or remove types."
+    }
+  },
+  "lecture": {
+    "title": "Lesson notes or lecture",
+    "intro": "Set the topic — the AI writes lesson notes or a lecture: a plan, sections with key points, a glossary and review questions. Do not include student data.",
+    "back": "← Back to dashboard",
+    "price": "Notes cost: {price}",
+    "format": "Type",
+    "formats": {
+      "notes": "Lesson notes",
+      "lecture": "Lecture"
+    },
+    "length": "Length",
+    "lengths": {
+      "short": "Short (3–4 sections)",
+      "medium": "Medium (5–6 sections)",
+      "long": "Detailed (7–9 sections)"
+    },
+    "notesHint": "For example: “more real-life examples”, “plain language”. No names, phone numbers or IIN.",
+    "submit": "Create notes",
+    "generating": "Creating notes…",
+    "mock": "Sample without AI: the text is a template.",
+    "saved": "Document saved.",
+    "open": "Open document",
+    "plan": "Plan",
+    "keyPoints": "Key points",
+    "glossary": "Glossary",
+    "questions": "Review questions",
+    "errors": {
+      "insufficient": "Not enough credits for generation.",
+      "tooMany": "Two generations are already running. Wait for them to finish.",
+      "conflict": "This request was already sent with different parameters. Refresh the page.",
+      "provider": "AI is unavailable right now. Credits returned — try again later.",
+      "timeout": "AI did not answer in time. Credits returned.",
+      "interrupted": "Generation was interrupted. Credits returned.",
+      "busy": "The service is busy. Credits returned — try again in a minute.",
+      "personal_data": "Looks like personal data (IIN, phone or email). Please remove it.",
+      "required": "Fill in this field.",
+      "too_long": "The text is too long.",
+      "out_of_range": "The value is out of the allowed range.",
+      "forbidden": "AI generators are available to teachers only.",
+      "disabled": "AI generators are turned off for now.",
+      "unknown": "Could not create the assessment. Please try again.",
+      "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator.",
+      "unsupported": "Choose a value from the list.",
+      "invalid": "AI returned notes with errors. Credits returned — please try again."
     }
   }
 }
