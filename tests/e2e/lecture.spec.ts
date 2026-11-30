@@ -69,7 +69,7 @@ test.describe("lecture generator (live, sample AI)", () => {
     await page.getByRole("button", { name: "Сохранить в мои документы" }).click();
     await expect(page.getByText("Документ сохранён.")).toBeVisible();
     await page.getByRole("link", { name: "Открыть документ" }).click();
-    await expect(page.getByText("Вопросы для закрепления")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Вопросы для закрепления" })).toBeVisible();
     await page.goto("/ru/teacher/documents?kind=lecture");
     await expect(page.getByRole("link", { name: /\[Учебный пример\] Конспект/ })).toBeVisible();
   });

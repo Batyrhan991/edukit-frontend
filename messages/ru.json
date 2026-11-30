@@ -1142,7 +1142,8 @@
       "toBack": "На задний план",
       "deleteElement": "Удалить элемент",
       "selectHint": "Выберите элемент, чтобы изменить его.",
-      "quickSlide": "Новый слайд со списком"
+      "quickSlide": "Новый слайд со списком",
+      "downloadPptx": "Скачать PowerPoint"
     }
   }
 }

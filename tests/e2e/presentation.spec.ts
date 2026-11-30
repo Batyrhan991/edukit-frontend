@@ -81,6 +81,13 @@ test.describe("presentation generator (live, sample AI)", () => {
     await expect(editor.getByTestId("save-state")).toHaveText("Есть несохранённые изменения");
     await editor.getByRole("button", { name: "Сохранить", exact: true }).click();
     await expect(editor.getByTestId("save-state")).toHaveText("Сохранено");
+
+    // Скачивание сохранённой версии: PowerPoint и PDF.
+    const downloads = editor.getByTestId("presentation-downloads");
+    const [pptx] = await Promise.all([page.waitForEvent("download"), downloads.getByRole("link", { name: "Скачать PowerPoint" }).click()]);
+    expect(pptx.suggestedFilename()).toMatch(/\.pptx$/);
+    const [pdf] = await Promise.all([page.waitForEvent("download"), downloads.getByRole("link", { name: "Скачать PDF" }).click()]);
+    expect(pdf.suggestedFilename()).toMatch(/\.pdf$/);
     await page.reload();
     await page.getByTestId("element-list").getByRole("button", { name: /^Заголовок: Мой заголовок/ }).click();
     await expect(page.getByLabel("Текст", { exact: true })).toHaveValue("Мой заголовок");

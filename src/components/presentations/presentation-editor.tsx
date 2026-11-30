@@ -6,6 +6,7 @@ import {
   BringToFront,
   Circle,
   Copy,
+  Download,
   Plus,
   Redo2,
   SendToBack,
@@ -241,6 +242,30 @@ export function PresentationEditor({ t, td, locale, initial }: { t: TP; td: TD; 
         <Button variant="outline" onClick={remove}>
           {td.delete}
         </Button>
+      </div>
+
+      {/* Скачивание — сохранённой версии с сервера (ADR-0058); с несохранёнными правками сначала сохранить. */}
+      <div className="flex flex-wrap items-center gap-2" data-testid="presentation-downloads">
+        {(["pptx", "pdf"] as const).map((format) =>
+          state === "saved" ? (
+            <Button key={format} asChild variant="secondary">
+              <a href={`/api/v1/documents/${initial.id}/export?format=${format}`} download>
+                <Download aria-hidden />
+                {format === "pptx" ? te.downloadPptx : td.downloadPdf}
+              </a>
+            </Button>
+          ) : (
+            <Button key={format} variant="secondary" disabled aria-describedby="slides-download-hint">
+              <Download aria-hidden />
+              {format === "pptx" ? te.downloadPptx : td.downloadPdf}
+            </Button>
+          ),
+        )}
+        {state !== "saved" ? (
+          <p id="slides-download-hint" className="text-sm text-muted-foreground">
+            {td.saveBeforeDownload}
+          </p>
+        ) : null}
       </div>
 
       {error ? <StatePanel variant="error" title={td.errors[error]} /> : null}

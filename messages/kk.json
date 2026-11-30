@@ -1142,7 +1142,8 @@
       "toBack": "Артқы жоспарға",
       "deleteElement": "Элементті жою",
       "selectHint": "Өзгерту үшін элементті таңдаңыз.",
-      "quickSlide": "Тізімі бар жаңа слайд"
+      "quickSlide": "Тізімі бар жаңа слайд",
+      "downloadPptx": "PowerPoint-ке жүктеу"
     }
   }
 }
