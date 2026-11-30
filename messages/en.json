@@ -230,7 +230,8 @@
     "lectureLink": "Create notes or lecture",
     "labLink": "Create laboratory or practical work",
     "methodicalLink": "Create methodological material",
-    "ticketsLink": "Create exam tickets"
+    "ticketsLink": "Create exam tickets",
+    "presentationLink": "Create presentation"
   },
   "sessions": {
     "title": "My sign-ins",
@@ -448,7 +449,8 @@
       "kindLecture": "Notes/lecture",
       "kindLab": "Lab/practical",
       "kindMethodical": "Methodological material",
-      "kindTickets": "Exam tickets"
+      "kindTickets": "Exam tickets",
+      "kindPresentation": "Presentation"
     }
   },
   "sor": {
@@ -1047,6 +1049,49 @@
       "disabled": "AI generators are turned off for now.",
       "unknown": "Could not create the assessment. Please try again.",
       "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator."
+    }
+  },
+  "presentation": {
+    "title": "Presentation",
+    "intro": "Set the topic — the AI writes the content of a lesson presentation: slides with short points, comparisons and quotes, and speaker notes for every slide. You choose the design. Do not include student data.",
+    "back": "← Back to dashboard",
+    "price": "Presentation cost: {price}",
+    "slideCount": "Number of slides (5–20)",
+    "theme": "Design",
+    "themes": {
+      "ocean": "Ocean Blue",
+      "classic": "Light and strict",
+      "bright": "Bright (primary school)"
+    },
+    "notesHint": "For example: “more comparisons”, “simple words for grade 5”. No names, phone numbers or IIN.",
+    "submit": "Create presentation",
+    "generating": "Creating the presentation…",
+    "mock": "Sample without AI: the text is a template.",
+    "saved": "Presentation saved.",
+    "open": "Open presentation",
+    "slideLabel": "Slide {n} of {total}",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "speakerNotes": "Speaker notes",
+    "thumbnails": "All slides",
+    "errors": {
+      "insufficient": "Not enough credits for generation.",
+      "tooMany": "Two generations are already running. Wait for them to finish.",
+      "conflict": "This request was already sent with different parameters. Refresh the page.",
+      "provider": "AI is unavailable right now. Credits returned — try again later.",
+      "invalid": "AI returned a presentation with errors. Credits returned — please try again.",
+      "timeout": "AI did not answer in time. Credits returned.",
+      "interrupted": "Generation was interrupted. Credits returned.",
+      "busy": "The service is busy. Credits returned — try again in a minute.",
+      "personal_data": "Looks like personal data (IIN, phone or email). Please remove it.",
+      "required": "Fill in this field.",
+      "too_long": "The text is too long.",
+      "out_of_range": "The value is out of the allowed range.",
+      "forbidden": "AI generators are available to teachers only.",
+      "disabled": "AI generators are turned off for now.",
+      "unknown": "Could not create the assessment. Please try again.",
+      "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator.",
+      "unsupported": "Choose a value from the list."
     }
   }
 }

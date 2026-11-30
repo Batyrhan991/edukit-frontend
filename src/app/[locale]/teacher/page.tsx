@@ -94,6 +94,9 @@ async function TeacherHome() {
             <Button asChild>
               <Link href={`/${locale}/teacher/tickets`}>{t.cabinet.ticketsLink}</Link>
             </Button>
+            <Button asChild>
+              <Link href={`/${locale}/teacher/presentation`}>{t.cabinet.presentationLink}</Link>
+            </Button>
             <Button asChild variant="secondary">
               <Link href={`/${locale}/teacher/documents`}>{t.cabinet.documentsLink}</Link>
             </Button>
