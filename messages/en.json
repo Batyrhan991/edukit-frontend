@@ -229,7 +229,8 @@
     "homeworkLink": "Create homework",
     "lectureLink": "Create notes or lecture",
     "labLink": "Create laboratory or practical work",
-    "methodicalLink": "Create methodological material"
+    "methodicalLink": "Create methodological material",
+    "ticketsLink": "Create exam tickets"
   },
   "sessions": {
     "title": "My sign-ins",
@@ -446,7 +447,8 @@
       "kindHomework": "Homework",
       "kindLecture": "Notes/lecture",
       "kindLab": "Lab/practical",
-      "kindMethodical": "Methodological material"
+      "kindMethodical": "Methodological material",
+      "kindTickets": "Exam tickets"
     }
   },
   "sor": {
@@ -1003,6 +1005,48 @@
       "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator.",
       "unsupported": "Choose a value from the list.",
       "invalid": "AI returned material with errors. Credits returned — please try again."
+    }
+  },
+  "tickets": {
+    "title": "Exam tickets",
+    "intro": "List the exam topics — the AI writes tickets of similar difficulty and a separate key with short answers and grading criteria. Do not include student data.",
+    "back": "← Back to dashboard",
+    "price": "Tickets cost: {price}",
+    "topics": "Exam topics or units",
+    "ticketCount": "Number of tickets (5–30)",
+    "questionsPerTicket": "Questions per ticket (2–4)",
+    "practical": "Practical task",
+    "practicalHint": "The last question of every ticket is a problem, a text analysis or another practical task.",
+    "notesHint": "For example: “oral exam tickets”, “more questions on the second semester”. No names, phone numbers or IIN.",
+    "submit": "Create tickets",
+    "generating": "Creating tickets…",
+    "mock": "Sample without AI: questions are a template.",
+    "saved": "Two documents saved.",
+    "openStudent": "Tickets to print",
+    "openKey": "Teacher's key",
+    "ticketTitle": "Ticket No. {n}",
+    "practiceLabel": "Practical task",
+    "question": "Question",
+    "answer": "Answer",
+    "criteria": "Criteria",
+    "keyDoc": "Key: {title}",
+    "errors": {
+      "insufficient": "Not enough credits for generation.",
+      "tooMany": "Two generations are already running. Wait for them to finish.",
+      "conflict": "This request was already sent with different parameters. Refresh the page.",
+      "provider": "AI is unavailable right now. Credits returned — try again later.",
+      "invalid": "AI returned tickets with errors. Credits returned — please try again.",
+      "timeout": "AI did not answer in time. Credits returned.",
+      "interrupted": "Generation was interrupted. Credits returned.",
+      "busy": "The service is busy. Credits returned — try again in a minute.",
+      "personal_data": "Looks like personal data (IIN, phone or email). Please remove it.",
+      "required": "Fill in this field.",
+      "too_long": "The text is too long.",
+      "out_of_range": "The value is out of the allowed range.",
+      "forbidden": "AI generators are available to teachers only.",
+      "disabled": "AI generators are turned off for now.",
+      "unknown": "Could not create the assessment. Please try again.",
+      "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator."
     }
   }
 }
