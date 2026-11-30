@@ -1092,6 +1092,57 @@
       "unknown": "Could not create the assessment. Please try again.",
       "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator.",
       "unsupported": "Choose a value from the list."
+    },
+    "editor": {
+      "theme": "Design",
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Y)",
+      "moveUp": "Move slide up",
+      "moveDown": "Move slide down",
+      "duplicate": "Duplicate slide",
+      "deleteSlide": "Delete slide",
+      "addSlide": "Add slide",
+      "chooseLayout": "Choose a layout…",
+      "layouts": {
+        "bullets": "List",
+        "two_columns": "Two columns",
+        "quote": "Quote",
+        "title": "Title"
+      },
+      "newTitle": "New slide",
+      "newText": "New text",
+      "addText": "Text",
+      "rect": "Rectangle",
+      "ellipse": "Ellipse",
+      "canvasHint": "Select an element on the slide or in the list on the right. Drag it and pull the corners; arrow keys move it (with Shift — further), Delete removes it.",
+      "properties": "Properties",
+      "elements": "Slide elements",
+      "roles": {
+        "title": "Title",
+        "subtitle": "Subtitle",
+        "body": "Text",
+        "caption": "Caption"
+      },
+      "text": "Text",
+      "bulletsHint": "Each line is a separate list item.",
+      "fontSize": "Font size (8–96)",
+      "style": "Style",
+      "bold": "Bold",
+      "italic": "Italic",
+      "bullets": "List",
+      "align": "Alignment",
+      "aligns": {
+        "left": "Left",
+        "center": "Center",
+        "right": "Right"
+      },
+      "color": "Text colour",
+      "fill": "Fill colour",
+      "toFront": "Bring to front",
+      "toBack": "Send to back",
+      "deleteElement": "Delete element",
+      "selectHint": "Select an element to change it.",
+      "quickSlide": "New list slide"
     }
   }
 }

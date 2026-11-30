@@ -60,7 +60,7 @@ export type ThemeColors = { background: string; titleBackground: string; title: 
 export const THEME_COLORS: Record<ThemeId, ThemeColors> = {
   ocean: { background: "#F8FAFC", titleBackground: "#1E3A8A", title: "#1E3A8A", text: "#0F172A", accent: "#2563EB", titleText: "#FFFFFF" },
   classic: { background: "#FFFFFF", titleBackground: "#F1F5F9", title: "#111827", text: "#334155", accent: "#64748B", titleText: "#111827" },
-  bright: { background: "#FFFBEB", titleBackground: "#F59E0B", title: "#C2410C", text: "#1F2937", accent: "#F59E0B", titleText: "#1F2937" },
+  bright: { background: "#FFFBEB", titleBackground: "#FDE68A", title: "#C2410C", text: "#1F2937", accent: "#F59E0B", titleText: "#7C2D12" },
 };
 
 /** Размер шрифта списка: чем больше текста, тем мельче (не меньше 16), чтобы список поместился в блок. */

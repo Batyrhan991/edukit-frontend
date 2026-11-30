@@ -70,7 +70,20 @@ test.describe("presentation generator (live, sample AI)", () => {
     await page.getByRole("button", { name: "Сохранить в мои документы" }).click();
     await expect(page.getByText("Презентация сохранена.")).toBeVisible();
     await page.getByRole("link", { name: "Открыть презентацию" }).click();
-    await expect(page.getByTestId("presentation-viewer")).toBeVisible();
+
+    // Редактор слайдов: изменить заголовок титульного слайда, сохранить и увидеть правку после перезагрузки.
+    const editor = page.getByTestId("presentation-editor");
+    await expect(editor).toBeVisible();
+    await expect(editor.getByTestId("editor-thumbnail")).toHaveCount(6);
+    await expect(editor.getByTestId("slide-canvas").locator("canvas").first()).toBeVisible();
+    await editor.getByTestId("element-list").getByRole("button", { name: /^Заголовок:/ }).click();
+    await editor.getByLabel("Текст", { exact: true }).fill("Мой заголовок");
+    await expect(editor.getByTestId("save-state")).toHaveText("Есть несохранённые изменения");
+    await editor.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await expect(editor.getByTestId("save-state")).toHaveText("Сохранено");
+    await page.reload();
+    await page.getByTestId("element-list").getByRole("button", { name: /^Заголовок: Мой заголовок/ }).click();
+    await expect(page.getByLabel("Текст", { exact: true })).toHaveValue("Мой заголовок");
     await page.goto("/ru/teacher/documents?kind=presentation");
     await expect(page.getByRole("link", { name: /\[Учебный пример\] Презентация/ })).toBeVisible();
   });
