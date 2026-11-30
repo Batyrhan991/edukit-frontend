@@ -406,6 +406,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/generators/lab": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Запустить генерацию лабораторной или практической работы (бланк и ключ). Заголовок Idempotency-Key обязателен. */
+        post: operations["GenerateLab"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/generations": {
         parameters: {
             query?: never;
@@ -1021,6 +1038,7 @@ export interface components {
             worksheet?: null | components["schemas"]["WorksheetDocument"];
             homework?: null | components["schemas"]["HomeworkDocument"];
             lecture?: null | components["schemas"]["LectureDocument"];
+            lab?: null | components["schemas"]["LabDocument"];
         };
         HomeworkDocument: {
             title: string;
@@ -1144,6 +1162,53 @@ export interface components {
             weekdays: (number | string)[];
             notes: null | string;
             language: string;
+        };
+        LabCriterion: {
+            text: string;
+            /** Format: int32 */
+            points: number | string;
+        };
+        LabDocument: {
+            title: string;
+            subject: string;
+            grade: string;
+            topic: string;
+            kind: string;
+            goal: string;
+            equipment: string[];
+            safety: string[];
+            theory: string;
+            steps: components["schemas"]["LabStep"][];
+            resultTable: components["schemas"]["LabTable"];
+            questions: components["schemas"]["LabQuestion"][];
+            conclusion: string;
+            criteria: components["schemas"]["LabCriterion"][];
+            learningObjectives: components["schemas"]["KspLearningObjective"][];
+            sources: components["schemas"]["KspSource"][];
+            warnings: string[];
+        };
+        LabQuestion: {
+            text: string;
+            answer: string;
+        };
+        LabRequest: {
+            subject: string;
+            grade: string;
+            topic: string;
+            kind: string;
+            notes: null | string;
+            language: string;
+        };
+        LabStep: {
+            /** Format: int32 */
+            number: number | string;
+            text: string;
+            expected: string;
+        };
+        LabTable: {
+            columns: string[];
+            /** Format: int32 */
+            rows: number | string;
         };
         LectureDocument: {
             title: string;
@@ -2071,6 +2136,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["LectureRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GenerateLab: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabRequest"];
             };
         };
         responses: {
