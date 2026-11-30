@@ -20,6 +20,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Field, TextInput } from "@/components/auth/form-parts";
+import { PublishButton } from "@/components/library/publish-button";
 import { StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -75,7 +76,7 @@ function typingInField(target: EventTarget | null): boolean {
 }
 
 /** Редактор презентации (часть 4.2): слайды, холст Konva, свойства, заметки; сохранение по версии, как у документов. */
-export function PresentationEditor({ t, td, locale, initial }: { t: TP; td: TD; locale: Locale; initial: DocumentData }) {
+export function PresentationEditor({ t, td, tpub, locale, initial }: { t: TP; td: TD; tpub: Dictionary["publish"]; locale: Locale; initial: DocumentData }) {
   const te = t.editor;
   const router = useRouter();
   const [history, setHistory] = useState<History>(() => historyOf(initial.content as Deck));
@@ -278,6 +279,8 @@ export function PresentationEditor({ t, td, locale, initial }: { t: TP; td: TD; 
           </p>
         ) : null}
       </div>
+
+      <PublishButton documentId={initial.id} saved={state === "saved"} locale={locale} t={tpub} />
 
       {error ? <StatePanel variant="error" title={td.errors[error]} /> : null}
       {conflict ? (

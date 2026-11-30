@@ -15,6 +15,10 @@ export type DocumentListItem = components["schemas"]["DocumentListItem"];
 export type DocumentPage = components["schemas"]["DocumentPage"];
 export type AdminOverview = components["schemas"]["AdminOverviewResponse"];
 export type AuditEntry = components["schemas"]["AuditEntryResponse"];
+export type LibraryPage = components["schemas"]["LibraryPage"];
+export type LibraryItem = components["schemas"]["LibraryItemResponse"];
+export type MyLibraryItem = components["schemas"]["MyLibraryItem"];
+export type ModerationItem = components["schemas"]["ModerationItem"];
 
 const SESSION_COOKIE = "edukit_session";
 
@@ -122,4 +126,29 @@ export async function getAuditLog(limit = 50): Promise<ApiResult<AuditEntry[]>> 
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/admin/audit", { params: { query: { limit } }, signal: AbortSignal.timeout(5000) }));
+}
+
+/** Общая библиотека (ADR-0060): только опубликованное; поиск, вид, страница (limit до 50). */
+export async function browseLibrary(query: { q?: string; kind?: string; offset?: number; limit?: number } = {}): Promise<ApiResult<LibraryPage>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/library", { params: { query }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function myLibraryItems(): Promise<ApiResult<MyLibraryItem[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/library/mine", { signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getLibraryItem(id: string): Promise<ApiResult<LibraryItem>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/library/{id}", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getModerationQueue(status: "review" | "removed" = "review"): Promise<ApiResult<ModerationItem[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/admin/library", { params: { query: { status } }, signal: AbortSignal.timeout(5000) }));
 }

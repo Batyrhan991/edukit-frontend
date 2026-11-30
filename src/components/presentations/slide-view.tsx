@@ -6,7 +6,8 @@ const pct = (value: number, total: number) => `${(value / total) * 100}%`;
  * Слайд только для просмотра: элементы в процентах от холста 960×540, размер шрифта — в единицах ширины контейнера (cqw),
  * поэтому миниатюра и большой слайд выглядят одинаково. Текст AI выводится только как текст.
  */
-export function SlideView({ slide, label, className = "" }: { slide: Slide; label?: string; className?: string }) {
+/** imageSrc — адрес картинки по её id (в общей библиотеке — через материал, а не напрямую). */
+export function SlideView({ slide, label, className = "", imageSrc = imageUrl }: { slide: Slide; label?: string; className?: string; imageSrc?: (imageId: string) => string }) {
   return (
     <div
       className={`relative aspect-video w-full overflow-hidden border border-border [container-type:inline-size] ${className}`}
@@ -16,20 +17,20 @@ export function SlideView({ slide, label, className = "" }: { slide: Slide; labe
       data-testid="slide"
     >
       {slide.elements.map((e) => (
-        <Element key={e.id} element={e} />
+        <Element key={e.id} element={e} imageSrc={imageSrc} />
       ))}
     </div>
   );
 }
 
-function Element({ element: e }: { element: SlideElement }) {
+function Element({ element: e, imageSrc }: { element: SlideElement; imageSrc: (imageId: string) => string }) {
   const box = { left: pct(e.x, SLIDE_W), top: pct(e.y, SLIDE_H), width: pct(e.w, SLIDE_W), height: pct(e.h, SLIDE_H) };
   if (e.type === "image") {
     return (
       <figure className="absolute m-0 overflow-hidden" style={box}>
         {/* Своя картинка с сервера EduKit; вписана целиком, как в PPTX и PDF. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageUrl(e.imageId)} alt={e.credit} className="h-full w-full object-contain" loading="lazy" draggable={false} />
+        <img src={imageSrc(e.imageId)} alt={e.credit} className="h-full w-full object-contain" loading="lazy" draggable={false} />
         <figcaption
           className="absolute inset-x-0 bottom-0 truncate bg-black/55 px-[0.6cqw] text-white"
           style={{ height: pct(CREDIT_HEIGHT, e.h), fontSize: `${(CREDIT_FONT / SLIDE_W) * 100}cqw`, lineHeight: `${(CREDIT_HEIGHT / SLIDE_W) * 100}cqw` }}

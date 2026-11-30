@@ -105,7 +105,23 @@ test.describe("presentation generator (live, sample AI)", () => {
     await page.reload();
     await page.getByTestId("element-list").getByRole("button", { name: /^Заголовок: Мой заголовок/ }).click();
     await expect(page.getByLabel("Текст", { exact: true })).toHaveValue("Мой заголовок");
+    // Публикация в общей библиотеке: сразу в каталоге, затем копия себе.
+    await editor.getByTestId("publish").getByRole("button", { name: "Опубликовать в общей библиотеке" }).click();
+    await editor.getByLabel("Описание (необязательно)").fill("Для 7 класса");
+    await editor.getByRole("button", { name: "Опубликовать", exact: true }).click();
+    await expect(editor.getByText("Опубликовано в общей библиотеке.")).toBeVisible();
+    await editor.getByRole("link", { name: "Открыть в библиотеке" }).click();
+    const item = page.getByTestId("library-item");
+    await expect(item.getByText("Автор: Тест Учитель")).toBeVisible();
+    await expect(item.getByTestId("presentation-viewer")).toBeVisible();
+    await item.getByRole("button", { name: "Скопировать себе" }).click();
+    await expect(item.getByText("Скопировано в «Мои документы».")).toBeVisible();
+    await page.goto("/ru/teacher/library");
+    await expect(page.getByTestId("my-publications").getByTestId("publication-status").first()).toHaveText("Опубликовано");
+    await expect(page.getByTestId("library-catalog")).toContainText("Для 7 класса");
+
     await page.goto("/ru/teacher/documents?kind=presentation");
-    await expect(page.getByRole("link", { name: /\[Учебный пример\] Презентация/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /\[Учебный пример\] Презентация/ }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /\(из библиотеки\)/ })).toBeVisible(); // копия из общей библиотеки
   });
 });

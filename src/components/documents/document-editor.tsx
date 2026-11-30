@@ -7,6 +7,7 @@ import { Bold, Download, Heading2, Heading3, Italic, List, ListOrdered, Redo2, U
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Field, TextInput } from "@/components/auth/form-parts";
+import { PublishButton } from "@/components/library/publish-button";
 import { StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -30,7 +31,7 @@ export const editorExtensions = [
   TableCell,
 ];
 
-const contentClass = cn(
+export const contentClass = cn(
   "min-h-[50vh] px-4 py-3 outline-none",
   "[&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-semibold",
   "[&_h3]:mb-1 [&_h3]:mt-4 [&_h3]:font-semibold [&_h4]:font-semibold [&_p]:my-1.5",
@@ -89,7 +90,7 @@ function Toolbar({ editor, t }: { editor: Editor; t: T["toolbar"] }) {
 }
 
 /** Редактор документа: правка, сохранение по версии, восстановление при конфликте (ADR-0039). */
-export function DocumentEditor({ t, locale, initial }: { t: T; locale: Locale; initial: DocumentData }) {
+export function DocumentEditor({ t, tp, locale, initial }: { t: T; tp: Dictionary["publish"]; locale: Locale; initial: DocumentData }) {
   const router = useRouter();
   const [title, setTitle] = useState(initial.title);
   const [version, setVersion] = useState(Number(initial.version));
@@ -226,6 +227,8 @@ export function DocumentEditor({ t, locale, initial }: { t: T; locale: Locale; i
           </p>
         ) : null}
       </div>
+
+      <PublishButton documentId={initial.id} saved={state === "saved"} locale={locale} t={tp} />
 
       {error ? <StatePanel variant="error" title={t.errors[error]} /> : null}
       {conflict ? (
