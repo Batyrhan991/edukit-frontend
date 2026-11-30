@@ -98,6 +98,7 @@ async function Library({ searchParams }: { searchParams: SearchParams }) {
             <option value="homework">{l.kindHomework}</option>
             <option value="lecture">{l.kindLecture}</option>
             <option value="lab">{l.kindLab}</option>
+            <option value="methodical">{l.kindMethodical}</option>
             <option value="text">{l.kindText}</option>
           </select>
         </label>
@@ -129,7 +130,7 @@ async function Library({ searchParams }: { searchParams: SearchParams }) {
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{d.title}</span>
                   <span className="block text-sm text-muted-foreground">
-                    {d.kind === "ksp" ? l.kindKsp : d.kind === "sor" ? l.kindSor : d.kind === "ktp" ? l.kindKtp : d.kind === "test" ? l.kindTest : d.kind === "worksheet" ? l.kindWorksheet : d.kind === "homework" ? l.kindHomework : d.kind === "lecture" ? l.kindLecture : d.kind === "lab" ? l.kindLab : l.kindText} ·{" "}
+                    {d.kind === "ksp" ? l.kindKsp : d.kind === "sor" ? l.kindSor : d.kind === "ktp" ? l.kindKtp : d.kind === "test" ? l.kindTest : d.kind === "worksheet" ? l.kindWorksheet : d.kind === "homework" ? l.kindHomework : d.kind === "lecture" ? l.kindLecture : d.kind === "lab" ? l.kindLab : d.kind === "methodical" ? l.kindMethodical : l.kindText} ·{" "}
                     {fmt(t.documents.updated, { date: formatDateTime(d.updatedAt, intlLocale[locale]) })}
                   </span>
                 </span>

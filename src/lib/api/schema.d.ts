@@ -423,6 +423,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/generators/methodical": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Запустить генерацию методических рекомендаций или методической разработки. Заголовок Idempotency-Key обязателен. */
+        post: operations["GenerateMethodical"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/generations": {
         parameters: {
             query?: never;
@@ -1039,6 +1056,7 @@ export interface components {
             homework?: null | components["schemas"]["HomeworkDocument"];
             lecture?: null | components["schemas"]["LectureDocument"];
             lab?: null | components["schemas"]["LabDocument"];
+            methodical?: null | components["schemas"]["MethodicalDocument"];
         };
         HomeworkDocument: {
             title: string;
@@ -1260,6 +1278,42 @@ export interface components {
             baseRole: string;
             locale: string;
             mfaEnabled: boolean;
+        };
+        MethodicalDocument: {
+            title: string;
+            subject: string;
+            grade: string;
+            topic: string;
+            kind: string;
+            annotation: string;
+            goals: string[];
+            sections: components["schemas"]["MethodicalSection"][];
+            stages: components["schemas"]["MethodicalStage"][];
+            resources: string[];
+            expectedResults: string[];
+            learningObjectives: components["schemas"]["KspLearningObjective"][];
+            sources: components["schemas"]["KspSource"][];
+            warnings: string[];
+        };
+        MethodicalRequest: {
+            subject: string;
+            grade: string;
+            topic: string;
+            kind: string;
+            notes: null | string;
+            language: string;
+        };
+        MethodicalSection: {
+            heading: string;
+            text: string;
+            points: string[];
+        };
+        MethodicalStage: {
+            name: string;
+            /** Format: int32 */
+            minutes: number | string;
+            teacherActivity: string;
+            studentActivity: string;
         };
         MfaCodeRequest: {
             code: string;
@@ -2180,6 +2234,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["LabRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GenerateMethodical: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MethodicalRequest"];
             };
         };
         responses: {
