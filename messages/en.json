@@ -228,7 +228,8 @@
     "worksheetLink": "Create worksheet",
     "homeworkLink": "Create homework",
     "lectureLink": "Create notes or lecture",
-    "labLink": "Create laboratory or practical work"
+    "labLink": "Create laboratory or practical work",
+    "methodicalLink": "Create methodological material"
   },
   "sessions": {
     "title": "My sign-ins",
@@ -444,7 +445,8 @@
       "kindWorksheet": "Worksheet",
       "kindHomework": "Homework",
       "kindLecture": "Notes/lecture",
-      "kindLab": "Lab/practical"
+      "kindLab": "Lab/practical",
+      "kindMethodical": "Methodological material"
     }
   },
   "sor": {
@@ -955,6 +957,52 @@
       "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator.",
       "unsupported": "Choose a value from the list.",
       "invalid": "AI returned work with errors. Credits returned — please try again."
+    }
+  },
+  "methodical": {
+    "title": "Methodological materials",
+    "intro": "Set the topic — the AI writes methodological recommendations for teachers or a methodological development of a lesson or event: annotation, goals, sections, stages, resources and expected results. Do not include student data.",
+    "back": "← Back to dashboard",
+    "price": "Material cost: {price}",
+    "kind": "Type of material",
+    "kinds": {
+      "recommendations": "Methodological recommendations",
+      "development": "Methodological development"
+    },
+    "notesHint": "For example: “open lesson”, “mixed-ability class”, “60-minute extracurricular event”. No names, phone numbers or IIN.",
+    "submit": "Create material",
+    "generating": "Creating the material…",
+    "mock": "Sample without AI: the text is a template.",
+    "saved": "Document saved.",
+    "open": "Open document",
+    "annotation": "Annotation",
+    "goals": "Goals",
+    "stages": "Procedure",
+    "colStage": "Stage",
+    "colMinutes": "Time, min",
+    "colTeacher": "Teacher's activity",
+    "colStudents": "Students' activity",
+    "totalMinutes": "Total: {n} min",
+    "resources": "Resources and equipment",
+    "expectedResults": "Expected results",
+    "errors": {
+      "insufficient": "Not enough credits for generation.",
+      "tooMany": "Two generations are already running. Wait for them to finish.",
+      "conflict": "This request was already sent with different parameters. Refresh the page.",
+      "provider": "AI is unavailable right now. Credits returned — try again later.",
+      "timeout": "AI did not answer in time. Credits returned.",
+      "interrupted": "Generation was interrupted. Credits returned.",
+      "busy": "The service is busy. Credits returned — try again in a minute.",
+      "personal_data": "Looks like personal data (IIN, phone or email). Please remove it.",
+      "required": "Fill in this field.",
+      "too_long": "The text is too long.",
+      "out_of_range": "The value is out of the allowed range.",
+      "forbidden": "AI generators are available to teachers only.",
+      "disabled": "AI generators are turned off for now.",
+      "unknown": "Could not create the assessment. Please try again.",
+      "budget": "The monthly AI limit is used up. Credits returned — try next month or contact the administrator.",
+      "unsupported": "Choose a value from the list.",
+      "invalid": "AI returned material with errors. Credits returned — please try again."
     }
   }
 }
