@@ -53,7 +53,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <section id="demo" aria-labelledby="demo-title" className="scroll-mt-4 bg-tint">
+      <section id="demo" aria-labelledby="demo-title" className="scroll-mt-4 overflow-x-clip bg-tint">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-[0.8fr_1.2fr] md:py-24">
           <Reveal from="left" className="space-y-6">
             <h2 id="demo-title" className="max-w-[14ch] text-3xl font-bold tracking-tight [text-wrap:balance] sm:text-4xl">
@@ -107,7 +107,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <section id="features" aria-labelledby="features-title" className="scroll-mt-4">
+      <section id="features" aria-labelledby="features-title" className="scroll-mt-4 overflow-x-clip">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
           <Reveal from="left">
             <h2 id="features-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -136,7 +136,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-4 bg-tint">
+      <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-4 overflow-x-clip bg-tint">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
           <Reveal from="left">
             <h2 id="pricing-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -166,7 +166,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <section id="faq" aria-labelledby="faq-title" className="scroll-mt-4 bg-card">
+      <section id="faq" aria-labelledby="faq-title" className="scroll-mt-4 overflow-x-clip bg-card">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[0.8fr_1.2fr] md:py-24">
           <Reveal from="left" className="space-y-8">
             <h2 id="faq-title" className="text-3xl font-bold tracking-tight sm:text-4xl">

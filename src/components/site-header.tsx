@@ -23,7 +23,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
           EduKit
         </Link>
         <nav aria-label={t.nav.main} className="order-3 w-full md:order-none md:w-auto">
-          <ul className="flex gap-6 overflow-x-auto text-sm">
+          <ul className="flex gap-6 overflow-x-auto text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {links.map(([label, hash]) => (
               <li key={hash}>
                 <Link className="inline-flex min-h-9 items-center text-muted-foreground transition-colors hover:text-foreground" href={`/${locale}${hash}`}>
@@ -33,7 +33,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <Suspense fallback={<LocaleLinks current={locale} label={t.nav.language} pathname={`/${locale}`} />}>
             <LocaleSwitcher current={locale} label={t.nav.language} />
           </Suspense>
