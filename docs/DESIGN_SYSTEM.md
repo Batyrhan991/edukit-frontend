@@ -1,5 +1,7 @@
 # Дизайн-система Ocean Blue
 
+> С 01.12.2026 значения взяты из макета Figma «EduKit · Единый макет» (ADR-0064): primary #2159D0, navy #0B213E, tint #ECF5FF; тёмная тема — #081522 / #10243A, primary #A8D1FF. Акцент заголовков — Noto Serif Italic. Главная — появление блоков сбоку при прокрутке (компонент `Reveal`), с учётом prefers-reduced-motion.
+
 Источник значений — [src/app/globals.css](../src/app/globals.css). Живой пример — страница `/{locale}/design`. Контраст токенов проверяет [tests/unit/contrast.test.ts](../tests/unit/contrast.test.ts).
 
 ## Принципы

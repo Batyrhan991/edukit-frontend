@@ -18,69 +18,123 @@
     "themeSystem": "System",
     "signIn": "Sign in",
     "signUp": "Sign up",
-    "cabinet": "My account"
+    "cabinet": "My account",
+    "demo": "Example",
+    "contacts": "Contacts"
   },
   "landing": {
-    "badge": "In development. Closed pilot",
-    "title": "Less routine, more time for students",
-    "subtitle": "EduKit helps teachers in Kazakhstan prepare lessons, run classroom games, check student work and keep a gradebook in Kazakh, Russian and English.",
-    "pilotNote": "The platform is in development. Sign-up will open for closed pilot participants; working features will be enabled step by step.",
-    "featuresTitle": "What EduKit will offer",
-    "plannedLabel": "Planned",
-    "features": {
-      "ai": {
-        "title": "AI generators",
-        "text": "12 categories of teaching materials: lesson plans, term plans, summative assessments, tests, presentations and more. Every result is editable."
+    "title": "Manage teaching in a new {accent}",
+    "titleAccent": "format",
+    "subtitle": "Lesson plans, assignments and games for teachers in Kazakhstan — in Kazakh, Russian and English.",
+    "ctaPrimary": "Try it free",
+    "ctaSecondary": "See an example",
+    "ctaCabinet": "Go to my dashboard",
+    "pilotNote": "The project is in pilot development. Use practice data only, never real student data.",
+    "art": {
+      "plan": "Lesson plan",
+      "planRows": [
+        "Lesson goal",
+        "Lesson flow",
+        "Materials"
+      ],
+      "quiz": "Class quiz",
+      "quizQuestion": "What is evaporation?",
+      "quizRight": "Water turns into vapour",
+      "quizWrong": "Vapour turns into water",
+      "label": "Illustration: a lesson plan and a quiz above an open book"
+    },
+    "flowTitle": "From a topic to a ready lesson",
+    "flowSteps": [
+      "Choose the topic and grade",
+      "Review the draft",
+      "Save the material"
+    ],
+    "flowDemo": {
+      "app": "EduKit",
+      "nav": [
+        "Lessons",
+        "Materials",
+        "Quizzes",
+        "Classes"
+      ],
+      "title": "The water cycle",
+      "subject": "Science · Grade 5",
+      "tabs": [
+        "Plan",
+        "Task",
+        "Quiz"
+      ],
+      "rows": [
+        [
+          "Lesson goal",
+          "Explain the water cycle."
+        ],
+        [
+          "Lesson stages",
+          "Observation, discussion and practice."
+        ],
+        [
+          "Materials",
+          "A water cycle diagram and cards."
+        ]
+      ],
+      "caption": "Example screen: a lesson plan draft before it is saved."
+    },
+    "toolsTitle": "Tools for the lesson",
+    "tools": {
+      "ksp": {
+        "title": "Lesson plans and materials",
+        "text": "Lesson and term plans, assessments, tests, worksheets and presentations following the curriculum. Edit any draft to fit your lesson."
+      },
+      "assess": {
+        "title": "Assignments and grading",
+        "text": "Assign work to a class, review submissions and confirm final grades."
       },
       "games": {
-        "title": "Classroom games",
-        "text": "14 game templates for classes of up to 30 participants. Game results never affect grades."
-      },
-      "assessment": {
-        "title": "Assignments and gradebook",
-        "text": "Assignments, AI-assisted checking and a gradebook. The teacher approves every grade."
-      },
-      "organizations": {
-        "title": "Schools and classes",
-        "text": "Workspaces for directors, deputies, homeroom teachers, teachers and students with separated access."
+        "title": "Games and quizzes",
+        "text": "Individual and team games: students join with a PIN or a QR code."
       }
     },
-    "pricingTitle": "Pricing",
-    "pricingNote": "Prices are approved. The amount of AI credits in each plan will be set after measurements during the pilot. EduKit is free for students.",
+    "soon": "In development",
+    "pricingTitle": "Plans for teachers",
+    "pricingNote": "Prices in tenge. AI credit amounts are preliminary. EduKit is free for students.",
     "perMonth": "per month",
+    "free": "free",
     "plans": {
-      "free": "Free",
-      "pro": "Pro",
-      "premium": "Premium"
+      "free": {
+        "name": "Free",
+        "text": "To get to know the platform"
+      },
+      "pro": {
+        "name": "Pro",
+        "text": "For regular lesson preparation"
+      },
+      "premium": {
+        "name": "Premium",
+        "text": "For intensive work with materials"
+      }
     },
     "faqTitle": "Frequently asked questions",
     "faq": [
       {
-        "q": "When can I sign up?",
-        "a": "The platform will first open for a closed pilot with teachers. The date will be announced separately."
+        "q": "Which languages does the platform support?",
+        "a": "Kazakh, Russian and English."
       },
       {
-        "q": "Do students pay?",
-        "a": "No. Students use EduKit for free and have no access to paid features."
+        "q": "Can I see an example without signing up?",
+        "a": "Yes, an example lesson plan is shown on this page. Generating materials requires signing in."
       },
       {
-        "q": "Where is data stored?",
-        "a": "Personal data is planned to be stored in Kazakhstan. The cloud provider is still being selected; real student data is not used until the review is complete."
+        "q": "Who confirms the final grade?",
+        "a": "The teacher always confirms the final grade."
+      },
+      {
+        "q": "Do students need a paid subscription?",
+        "a": "No. The student dashboard is free."
       }
     ],
-    "sample": {
-      "caption": "This is how a generated lesson plan will be structured. Example without real data.",
-      "subject": "Mathematics, grade 6",
-      "rows": [
-        "Lesson topic",
-        "Learning objectives",
-        "Assessment criteria",
-        "Lesson flow",
-        "Differentiation",
-        "Reflection",
-        "Homework"
-      ]
-    }
+    "contactsTitle": "Contacts",
+    "contactsText": "Questions about the platform, plans and partnerships."
   },
   "status": {
     "title": "System status",

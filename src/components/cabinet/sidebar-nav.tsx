@@ -28,7 +28,7 @@ export function SidebarNav(props: Props) {
 export function SidebarLinks({ locale, labels, label, isAdmin, billing = false, active = null }: Props & { active?: CabinetSection | null }) {
   return (
     <nav aria-label={label}>
-      <ul className="space-y-1">
+      <ul className="space-y-0.5">
         {CABINET_SECTIONS.filter((s) => (s !== "admin" || isAdmin) && (s !== "billing" || billing)).map((section) => {
           const Icon = ICONS[section];
           const current = active === section;
@@ -38,13 +38,11 @@ export function SidebarLinks({ locale, labels, label, isAdmin, billing = false, 
                 href={`/${locale}${cabinetHref(section)}`}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 border-l-2 px-3 text-sm font-medium transition-colors duration-150",
-                  current
-                    ? "border-primary bg-secondary text-secondary-foreground"
-                    : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+                  "flex min-h-11 items-center gap-3 px-3 text-sm transition-colors duration-150",
+                  current ? "bg-navy-active font-semibold text-navy-foreground" : "font-medium text-navy-muted hover:bg-navy-active/60 hover:text-navy-foreground",
                 )}
               >
-                <Icon aria-hidden className={cn("size-5 shrink-0", current && "text-primary")} />
+                <Icon aria-hidden className="size-4 shrink-0" />
                 {labels[section]}
               </Link>
             </li>

@@ -67,14 +67,14 @@ export function PasswordInput({
   );
 }
 
-/** Карточка формы на «тетрадном» фоне: тот же фирменный приём, что на главной. */
+/** Форма входа и регистрации по макету Figma (ADR-0064): крупный заголовок, пояснение и форма в рамке. */
 export function AuthCard({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   return (
-    <div className="squared-paper flex flex-1 items-start justify-center px-4 py-10 sm:py-16">
-      <section className="w-full max-w-md border border-border bg-card p-6 shadow-[6px_6px_0_0_var(--primary)] sm:p-8">
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-        {intro ? <p className="mt-2 text-muted-foreground">{intro}</p> : null}
-        <div className="mt-6">{children}</div>
+    <div className="flex flex-1 items-start justify-center px-4 py-10 sm:py-16">
+      <section className="w-full max-w-lg">
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+        {intro ? <p className="mt-3 max-w-prose text-lg text-muted-foreground">{intro}</p> : null}
+        <div className="mt-8 border border-border bg-card p-6 sm:p-8">{children}</div>
       </section>
     </div>
   );

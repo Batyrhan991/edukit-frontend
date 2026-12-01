@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 const titles = {
-  kk: "Күнделікті жұмыс азаяды — оқушыларға уақыт көбейеді",
-  ru: "Меньше рутины — больше времени на учеников",
-  en: "Less routine, more time for students",
+  kk: "Оқытуды жаңа форматта басқарыңыз",
+  ru: "Управляйте обучением в новом формате",
+  en: "Manage teaching in a new format",
 } as const;
 
 test.describe("locale routing", () => {

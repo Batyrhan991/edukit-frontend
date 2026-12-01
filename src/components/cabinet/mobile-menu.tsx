@@ -30,7 +30,7 @@ export function MobileMenu({ openLabel, closeLabel, children }: { openLabel: str
       <dialog
         ref={ref}
         aria-label={openLabel}
-        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none overflow-hidden w-[min(20rem,85vw)] max-w-none border-r border-border bg-card p-0 text-foreground backdrop:bg-foreground/40"
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(20rem,85vw)] max-w-none overflow-hidden border-r border-navy-border bg-navy p-0 text-navy-foreground backdrop:bg-black/50"
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close(); // нажатие по затемнению
           else if ((e.target as HTMLElement).closest("a")) e.currentTarget.close();
@@ -41,7 +41,7 @@ export function MobileMenu({ openLabel, closeLabel, children }: { openLabel: str
             <button
               type="button"
               onClick={() => ref.current?.close()}
-              className="flex size-11 items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="flex size-11 items-center justify-center text-navy-muted hover:bg-navy-active hover:text-navy-foreground"
             >
               <X aria-hidden className="size-5" />
               <span className="sr-only">{closeLabel}</span>
