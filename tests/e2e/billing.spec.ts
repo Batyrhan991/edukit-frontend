@@ -70,6 +70,7 @@ test.describe("plans and practice payment (live)", () => {
     await expect(page.getByTestId("payment-summary")).toContainText("1 990 ₸");
     await page.getByRole("button", { name: "Оплатить (учебно)" }).click();
     await expect(page.getByText(/Оплачено\. Тариф Pro действует до/)).toBeVisible();
+    await expect(page.getByText(/г\.\./)).toHaveCount(0); // без двойной точки после даты
 
     await page.getByRole("link", { name: "К тарифам" }).click();
     await expect(page.getByTestId("current-plan")).toContainText("Pro");
@@ -79,7 +80,8 @@ test.describe("plans and practice payment (live)", () => {
     const credits = await (await page.request.get("/api/v1/credits")).json();
     expect(credits.balance).toBe(300);
     // Дешевле действующего — только после окончания периода; Premium — сразу.
-    await expect(plans.getByRole("button", { name: "Продлить Pro" })).toBeVisible();
+    // Вернулись на страницу тарифов — кнопки не «крутятся» после прошлого нажатия.
+    await expect(plans.getByRole("button", { name: "Продлить Pro" })).toBeEnabled();
     await expect(plans.getByRole("button", { name: "Выбрать Premium" })).toBeVisible();
     if ((page.viewportSize()?.width ?? 0) >= 1024) {
       await expect(page.getByRole("navigation", { name: "Разделы кабинета" }).filter({ visible: true }).getByRole("link", { name: "Тариф" })).toHaveAttribute("aria-current", "page");
