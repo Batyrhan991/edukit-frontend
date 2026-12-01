@@ -60,6 +60,7 @@ test.describe("lesson plan generator (live, sample AI)", () => {
 
   test("teacher creates a plan; credits are charged once; personal data is refused", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать КСП" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/ksp$/);
     const credits = page.getByTestId("credits");
@@ -152,6 +153,7 @@ test.describe("lesson plan generator (live, sample AI)", () => {
 
   test("unit assessment: tasks, hidden key, credits, two documents without answers for students", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать СОР/СОЧ" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/sor$/);
     const credits = page.getByTestId("credits");

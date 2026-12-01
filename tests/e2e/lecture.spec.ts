@@ -47,6 +47,7 @@ test.describe("lecture generator (live, sample AI)", () => {
 
   test("teacher creates lecture notes and saves one document", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать конспект или лекцию" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/lecture$/);
     await expect(page.getByTestId("credits")).toContainText("Стоимость конспекта: 2");

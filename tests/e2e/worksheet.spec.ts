@@ -47,6 +47,7 @@ test.describe("worksheet generator (live, sample AI)", () => {
 
   test("teacher creates a worksheet with a reminder and saves the sheet and the key", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать рабочий лист" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/worksheet$/);
     await expect(page.getByTestId("credits")).toContainText("Стоимость рабочего листа: 2");

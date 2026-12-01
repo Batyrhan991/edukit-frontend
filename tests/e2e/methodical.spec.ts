@@ -47,6 +47,7 @@ test.describe("methodical generator (live, sample AI)", () => {
 
   test("teacher creates a methodological development and saves one document", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать методический материал" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/methodical$/);
     await expect(page.getByTestId("credits")).toContainText("Стоимость материала: 2");

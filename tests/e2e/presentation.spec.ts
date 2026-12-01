@@ -47,6 +47,7 @@ test.describe("presentation generator (live, sample AI)", () => {
 
   test("teacher creates a presentation, flips slides and saves it", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать презентацию" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/presentation$/);
     await expect(page.getByTestId("credits")).toContainText("Стоимость презентации: 3");

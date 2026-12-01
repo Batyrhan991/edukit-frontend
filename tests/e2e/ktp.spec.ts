@@ -47,6 +47,7 @@ test.describe("KTP generator (live, sample AI)", () => {
 
   test("teacher creates a first-term plan with calendar dates and saves it", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать КТП" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/ktp$/);
     const credits = page.getByTestId("credits");

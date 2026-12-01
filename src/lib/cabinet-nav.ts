@@ -1,17 +1,19 @@
 /** Разделы бокового меню кабинета учителя. Порядок — как в меню. */
-export const CABINET_SECTIONS = ["home", "tools", "documents", "presentations", "library", "billing", "admin"] as const;
+export const CABINET_SECTIONS = ["home", "tools", "chat", "documents", "presentations", "library", "billing", "admin"] as const;
 export type CabinetSection = (typeof CABINET_SECTIONS)[number];
 
 /** Страницы генераторов (кроме презентаций — у них свой пункт меню). */
 export const GENERATOR_ROUTES = ["ksp", "sor", "ktp", "test", "worksheet", "homework", "lecture", "lab", "methodical", "tickets"] as const;
 
-/** Адрес раздела без языка: `/${locale}${cabinetHref(section)}`. Инструменты — якорь на главной кабинета. */
+/** Адрес раздела без языка: `/${locale}${cabinetHref(section)}`. */
 export function cabinetHref(section: CabinetSection): string {
   switch (section) {
     case "home":
       return "/teacher";
     case "tools":
-      return "/teacher#tools";
+      return "/teacher/tools";
+    case "chat":
+      return "/teacher/chat";
     case "documents":
       return "/teacher/documents";
     case "presentations":
@@ -33,6 +35,8 @@ export function activeSection(pathname: string | null | undefined): CabinetSecti
   if (parts[0] !== "teacher") return null;
   const page = parts[1];
   if (page === undefined) return "home";
+  if (page === "tools") return "tools";
+  if (page === "chat") return "chat";
   if (page === "documents") return "documents";
   if (page === "presentation") return "presentations";
   if (page === "library") return "library";
