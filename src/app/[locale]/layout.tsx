@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans } from "next/font/google";
+import { Noto_Sans, Noto_Serif } from "next/font/google";
 import { OfflineBanner } from "@/components/offline-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -12,6 +12,15 @@ import "../globals.css";
 const notoSans = Noto_Sans({
   variable: "--font-noto-sans",
   subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  display: "swap",
+});
+
+// Курсивное слово в заголовке главной — Noto Serif Italic (макет Figma, ADR-0064); казахские буквы есть.
+const notoSerif = Noto_Serif({
+  variable: "--font-noto-serif",
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  style: ["italic"],
+  weight: ["500"],
   display: "swap",
 });
 
@@ -37,7 +46,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const { locale, t } = await getDictionarySafe();
 
   return (
-    <html lang={locale} className={`${notoSans.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang={locale} className={`${notoSans.variable} ${notoSerif.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <a

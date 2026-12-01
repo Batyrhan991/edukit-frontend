@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 const titles = {
-  kk: "Күнделікті жұмыс азаяды — оқушыларға уақыт көбейеді",
-  ru: "Меньше рутины — больше времени на учеников",
-  en: "Less routine, more time for students",
+  kk: "Оқытуды жаңа форматта басқарыңыз",
+  ru: "Управляйте обучением в новом формате",
+  en: "Manage teaching in a new format",
 } as const;
 
 test.describe("locale routing", () => {
@@ -92,6 +92,8 @@ test("unknown page shows branded 404 with a way home", async ({ page }) => {
 for (const path of ["/kk", "/ru/design", "/en/status"]) {
   test(`no horizontal scroll on ${path}`, async ({ page }) => {
     await page.goto(path);
+    // После загрузки скриптов: блоки главной, ждущие прокрутки, стоят сдвинутыми вбок (Reveal) — и не должны расширять страницу.
+    await page.waitForLoadState("networkidle");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });

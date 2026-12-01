@@ -42,6 +42,14 @@ const textPairs: [string, string][] = [
   ["warning-foreground", "warning"],
   ["primary", "background"],
   ["primary", "card"],
+  ["primary", "tint"],
+  ["foreground", "tint"],
+  ["muted-foreground", "tint"],
+  ["navy-foreground", "navy"],
+  ["navy-muted", "navy"],
+  ["navy-foreground", "navy-active"],
+  ["navy-foreground", "navy-surface"],
+  ["navy-muted", "navy-surface"],
 ];
 
 // Нетекстовые элементы (границы полей, кольцо фокуса) — минимум 3:1.
@@ -66,17 +74,20 @@ describe.each([":root", ".dark"])("Ocean Blue tokens in %s", (selector) => {
   });
 });
 
-describe("brand palette from the spec", () => {
-  it("light theme uses the approved Ocean Blue colors", () => {
+describe("brand palette from the Figma mockup (ADR-0064)", () => {
+  it("light theme uses the approved colors", () => {
     const light = readTokens(":root");
-    expect(light.primary.toLowerCase()).toBe("#2563eb");
-    expect(light.secondary.toLowerCase()).toBe("#dbeafe");
+    expect(light.primary.toLowerCase()).toBe("#2159d0");
+    expect(light.navy.toLowerCase()).toBe("#0b213e");
+    expect(light.tint.toLowerCase()).toBe("#ecf5ff");
     expect(light.background.toLowerCase()).toBe("#f8fafc");
     expect(light.foreground.toLowerCase()).toBe("#0f172a");
   });
 
-  it("dark theme uses the approved accent #60A5FA as primary", () => {
-    expect(readTokens(".dark").primary.toLowerCase()).toBe("#60a5fa");
+  it("dark theme uses the light blue #A8D1FF as primary on deep navy", () => {
+    const dark = readTokens(".dark");
+    expect(dark.primary.toLowerCase()).toBe("#a8d1ff");
+    expect(dark.background.toLowerCase()).toBe("#081522");
   });
 
   it("corner radius stays within 0–4 px", () => {

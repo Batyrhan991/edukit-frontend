@@ -23,6 +23,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LogoutButton } from "@/components/auth/account-actions";
+import { HeroArt } from "@/components/landing/hero-art";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
 import { intlLocale, type Locale } from "@/i18n/config";
@@ -110,11 +111,10 @@ async function TeacherHome() {
 function Hero({ locale, t }: Props) {
   const d = t.shell.dash;
   return (
-    <div className="grid overflow-hidden border border-border bg-card md:grid-cols-[3fr_2fr]">
+    <div className="grid items-center overflow-hidden border border-border bg-gradient-to-br from-tint to-card md:grid-cols-[1.1fr_1fr]">
       <div className="space-y-4 p-6 sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">{d.eyebrow}</p>
-        <h2 className="max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-          {d.heroTitle} <span className="text-primary">{d.heroAccent}</span>
+        <h2 className="max-w-xl text-3xl font-bold leading-tight tracking-tight [text-wrap:balance] sm:text-4xl">
+          {d.heroTitle} <span className="font-serif font-medium italic tracking-normal text-primary">{d.heroAccent}</span>
         </h2>
         <p className="max-w-prose text-muted-foreground">{d.heroText}</p>
         <Button asChild size="lg" className="h-11">
@@ -124,20 +124,10 @@ function Hero({ locale, t }: Props) {
           </Link>
         </Button>
       </div>
-      {/* Вместо фотографии — «тетрадь в клетку» с карточками материалов: декоративно, скрыто от чтения с экрана. */}
-      <div aria-hidden className="squared-paper relative hidden min-h-56 border-l border-border md:block">
-        <div className="absolute left-[12%] top-[14%] w-[58%] space-y-2 border border-border bg-card p-4">
-          <ClipboardList className="size-6 text-primary" />
-          <div className="h-2 w-3/4 bg-secondary" />
-          <div className="h-2 w-1/2 bg-muted" />
-          <div className="h-2 w-2/3 bg-muted" />
-        </div>
-        <div className="absolute bottom-[12%] right-[10%] w-[52%] space-y-2 border border-primary bg-card p-4">
-          <Presentation className="size-6 text-primary" />
-          <div className="aspect-video border border-border bg-secondary" />
-        </div>
-        <div className="absolute bottom-[18%] left-[10%] flex size-12 items-center justify-center bg-primary text-primary-foreground">
-          <Sparkles className="size-6" />
+      {/* Та же иллюстрация, что на главной сайта (ADR-0064): декоративная. */}
+      <div aria-hidden className="hidden px-6 py-4 md:block">
+        <div className="mx-auto max-w-sm">
+          <HeroArt t={t.landing.art} />
         </div>
       </div>
     </div>
@@ -296,7 +286,7 @@ function Tools({ locale, t }: Props) {
       </div>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {TOOLS.map(({ key, route, link, Icon }) => (
-          <li key={key} className="group relative flex gap-3 border border-border bg-card p-4 transition-colors duration-150 focus-within:border-primary hover:border-primary">
+          <li key={key} className="group relative flex gap-3 border border-border border-t-2 border-t-primary bg-card p-4 transition-colors duration-150 focus-within:border-primary hover:border-primary">
             <span aria-hidden className="flex size-10 shrink-0 items-center justify-center bg-secondary text-primary group-hover:bg-primary group-hover:text-primary-foreground">
               <Icon className="size-5" />
             </span>
