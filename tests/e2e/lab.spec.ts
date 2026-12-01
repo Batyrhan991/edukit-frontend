@@ -47,6 +47,7 @@ test.describe("lab generator (live, sample AI)", () => {
 
   test("teacher creates a laboratory work and saves the sheet and the key", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать лабораторную или практическую" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/lab$/);
     await expect(page.getByTestId("credits")).toContainText("Стоимость работы: 2");

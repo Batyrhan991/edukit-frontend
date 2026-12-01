@@ -9,6 +9,8 @@ describe("cabinet navigation", () => {
     expect(activeSection("/ru/teacher")).toBe("home");
     expect(activeSection("/kk/teacher/")).toBe("home");
     expect(activeSection("/ru/teacher/ksp")).toBe("tools");
+    expect(activeSection("/ru/teacher/tools")).toBe("tools");
+    expect(activeSection("/kk/teacher/chat")).toBe("chat");
     expect(activeSection("/en/teacher/tickets")).toBe("tools");
     expect(activeSection("/ru/teacher/documents/abc")).toBe("documents");
     expect(activeSection("/ru/teacher/presentation")).toBe("presentations");

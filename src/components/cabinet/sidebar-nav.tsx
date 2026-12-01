@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, FolderOpen, LayoutDashboard, Library, Presentation, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
+import { CreditCard, FolderOpen, LayoutDashboard, Library, MessageSquare, Presentation, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const ICONS: Record<CabinetSection, LucideIcon> = {
   home: LayoutDashboard,
   tools: Sparkles,
+  chat: MessageSquare,
   documents: FolderOpen,
   presentations: Presentation,
   library: Library,
@@ -17,7 +18,7 @@ const ICONS: Record<CabinetSection, LucideIcon> = {
   admin: ShieldCheck,
 };
 
-type Props = { locale: Locale; labels: Record<CabinetSection, string>; label: string; isAdmin: boolean; billing?: boolean };
+type Props = { locale: Locale; labels: Record<CabinetSection, string>; label: string; isAdmin: boolean; billing?: boolean; chat?: boolean };
 
 /** Пункты меню с подсветкой текущего раздела. «Администрирование» — только администратору, «Тариф» — при включённой оплате (права проверяет API). */
 export function SidebarNav(props: Props) {
@@ -25,11 +26,11 @@ export function SidebarNav(props: Props) {
 }
 
 /** Те же пункты без подсветки — пока адрес страницы неизвестен (внутри Suspense). */
-export function SidebarLinks({ locale, labels, label, isAdmin, billing = false, active = null }: Props & { active?: CabinetSection | null }) {
+export function SidebarLinks({ locale, labels, label, isAdmin, billing = false, chat = false, active = null }: Props & { active?: CabinetSection | null }) {
   return (
     <nav aria-label={label}>
       <ul className="space-y-0.5">
-        {CABINET_SECTIONS.filter((s) => (s !== "admin" || isAdmin) && (s !== "billing" || billing)).map((section) => {
+        {CABINET_SECTIONS.filter((s) => (s !== "admin" || isAdmin) && (s !== "billing" || billing) && (s !== "chat" || chat)).map((section) => {
           const Icon = ICONS[section];
           const current = active === section;
           return (

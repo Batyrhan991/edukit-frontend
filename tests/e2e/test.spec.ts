@@ -47,6 +47,7 @@ test.describe("test generator (live, sample AI)", () => {
 
   test("teacher creates a test, the key is hidden, two documents are saved", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать тест" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/test$/);
     await expect(page.getByTestId("credits")).toContainText("Стоимость теста: 3");

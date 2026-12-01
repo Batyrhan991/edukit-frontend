@@ -38,8 +38,8 @@ async function signedInTeacher(page: Page) {
 }
 
 test("guests do not get the AI assistant", async ({ page }) => {
-  await page.goto("/ru");
-  await expect(page.getByTestId("chat-open")).toHaveCount(0);
+  await page.goto("/ru/teacher/chat");
+  await expect(page).toHaveURL(/\/ru\/login/);
 });
 
 test.describe("AI assistant (live, sample AI)", () => {
@@ -47,7 +47,7 @@ test.describe("AI assistant (live, sample AI)", () => {
 
   test("teacher asks, gets an answer, saves a preference and deletes the conversation", async ({ page }) => {
     await signedInTeacher(page);
-    await page.getByTestId("chat-open").click();
+    await page.goto("/ru/teacher/chat");
     const panel = page.getByTestId("chat-panel");
     await expect(panel).toBeVisible();
     await expect(panel.getByTestId("chat-price")).toContainText("Вопрос стоит 1 кр.");
@@ -73,7 +73,6 @@ test.describe("AI assistant (live, sample AI)", () => {
     await answer.getByRole("button", { name: /Запомнить/ }).click();
     await expect(answer.getByRole("button", { name: /Запомнить/ })).toHaveCount(0);
 
-    // Панель остаётся открытой при переходе по кабинету; Esc закрывает её.
     await panel.getByRole("button", { name: "Все беседы" }).click();
     await expect(panel.getByTestId("chat-conversations")).toContainText("Запомни: веду русскую литературу");
     await panel.getByRole("button", { name: "Мои предпочтения" }).click();
@@ -87,14 +86,15 @@ test.describe("AI assistant (live, sample AI)", () => {
     await panel.getByRole("button", { name: "Да, удалить" }).click();
     await expect(panel.getByText("Бесед пока нет")).toBeVisible();
 
-    await panel.press("Escape");
-    await expect(panel).toHaveCount(0);
-    await expect(page.getByTestId("chat-open")).toBeFocused();
+    // AI-чат — отдельная страница кабинета со своим пунктом меню (ADR-0065).
+    if ((page.viewportSize()?.width ?? 0) >= 1024) {
+      await expect(page.getByRole("navigation", { name: "Разделы кабинета" }).filter({ visible: true }).getByRole("link", { name: "AI-чат" })).toHaveAttribute("aria-current", "page");
+    }
   });
 
   test("teacher attaches a text file, the answer uses it, and wrong files are refused", async ({ page }) => {
     await signedInTeacher(page);
-    await page.getByTestId("chat-open").click();
+    await page.goto("/ru/teacher/chat");
     const panel = page.getByTestId("chat-panel");
     await panel.getByRole("button", { name: "Новая беседа" }).click();
 
@@ -117,7 +117,7 @@ test.describe("AI assistant (live, sample AI)", () => {
 
   test("teacher searches the web: sample results with links, two credits", async ({ page }) => {
     await signedInTeacher(page);
-    await page.getByTestId("chat-open").click();
+    await page.goto("/ru/teacher/chat");
     const panel = page.getByTestId("chat-panel");
     await expect(panel.getByTestId("chat-price")).toContainText("баланс 30 кр.");
     await panel.getByRole("button", { name: "Новая беседа" }).click();

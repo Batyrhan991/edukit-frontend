@@ -736,7 +736,9 @@
     "webLimit": "The web search limit is used up — answered without the web at the normal price.",
     "webUnavailable": "Web search is unavailable right now — answered without the web at the normal price.",
     "openLink": "{title} (opens in a new tab)",
-    "webPrice": "{price} cr."
+    "webPrice": "{price} cr.",
+    "pick": "Choose a conversation from the list or start a new one.",
+    "pageIntro": "The AI assistant’s own page: conversations, files and your preferences."
   },
   "ktp": {
     "title": "Calendar-thematic plan (KTP)",
@@ -1362,7 +1364,8 @@
       "searchLabel": "Search my documents",
       "searchPlaceholder": "Find a document…",
       "search": "Search",
-      "billing": "Plan"
+      "billing": "Plan",
+      "chat": "AI chat"
     },
     "roles": {
       "Staff": "Teacher",
@@ -1410,6 +1413,11 @@
       "methodical": "Recommendations or a lesson development",
       "tickets": "Tickets and a key with criteria",
       "presentation": "Slides with speaker notes"
+    },
+    "toolsPage": {
+      "title": "AI tools",
+      "intro": "Choose what to prepare: materials follow the curriculum and are saved in “My documents”.",
+      "openChat": "Open AI chat"
     }
   },
   "billing": {

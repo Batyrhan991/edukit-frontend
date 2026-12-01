@@ -47,6 +47,7 @@ test.describe("homework generator (live, sample AI)", () => {
 
   test("teacher creates three-level homework and saves the sheet and the key", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать домашнее задание" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/homework$/);
     await expect(page.getByTestId("credits")).toContainText("Стоимость домашнего задания: 2");

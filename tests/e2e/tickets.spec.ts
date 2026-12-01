@@ -47,6 +47,7 @@ test.describe("tickets generator (live, sample AI)", () => {
 
   test("teacher creates exam tickets and saves the tickets and the key", async ({ page }) => {
     await signedInTeacher(page);
+    await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать экзаменационные билеты" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/tickets$/);
     await expect(page.getByTestId("credits")).toContainText("Стоимость билетов: 3");

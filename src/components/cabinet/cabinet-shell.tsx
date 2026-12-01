@@ -45,6 +45,7 @@ function SidebarContent({ locale, t, mobile = false }: Props & { mobile?: boolea
   const labels: Record<CabinetSection, string> = {
     home: s.nav.home,
     tools: s.nav.tools,
+    chat: s.nav.chat,
     documents: s.nav.documents,
     presentations: s.nav.presentations,
     library: s.nav.library,
@@ -93,6 +94,7 @@ async function Nav({ locale, t, labels }: Props & { labels: Record<CabinetSectio
       label={t.shell.nav.sections}
       isAdmin={me.ok && me.data.baseRole === "PlatformAdmin"}
       billing={info.ok && info.data.features.billing === true}
+      chat={info.ok && info.data.features["ai.chat"] === true && me.ok && me.data.baseRole !== "Student"}
     />
   );
 }

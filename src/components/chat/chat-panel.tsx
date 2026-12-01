@@ -3,6 +3,7 @@
 import { ArrowLeft, BookOpen, ExternalLink, FileText, Globe, LoaderCircle, MessageSquarePlus, Paperclip, Plus, Send, Sparkles, Trash2, TriangleAlert, X } from "lucide-react";
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { intlLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { api, fieldErrors, readProblem, type Credits } from "@/lib/api/browser";
@@ -41,76 +42,40 @@ function newKey(): string {
 }
 
 /**
- * AI-помощник учителя справа (ТЗ FR-03, ADR-0045). Панель не модальная: учитель может работать со страницей и
- * спрашивать одновременно. Права, кредиты и лимиты проверяет сервер; панель только показывает его ответы.
+ * AI-помощник учителя на отдельной странице (ТЗ FR-03, ADR-0045, ADR-0065): слева беседы и «Мои предпочтения», справа
+ * открытая беседа; на узком экране — по очереди. Права, кредиты и лимиты проверяет сервер; страница только показывает
+ * его ответы.
  */
-export function ChatPanel({ t, locale }: { t: T; locale: Locale }) {
-  const [open, setOpen] = useState(false);
+export function ChatWorkspace({ t, locale }: { t: T; locale: Locale }) {
   const [view, setView] = useState<View>({ kind: "list" });
-  const titleId = useId();
-  const openerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
-
-  // Панель живёт в макете кабинета: при переходах между страницами учителя она остаётся открытой.
-  const returnFocus = useRef(false);
-  const toggle = (next: boolean) => {
-    setOpen(next);
-    returnFocus.current = !next;
-  };
-
-  // Фокус — в панель при открытии и обратно на кнопку при закрытии (после того как элемент появился на странице).
-  useEffect(() => {
-    if (open) panelRef.current?.focus();
-    else if (returnFocus.current) openerRef.current?.focus();
-    // На широком экране страница сдвигается влево и не прячется под панелью (globals.css, html.chat-open).
-    document.documentElement.classList.toggle("chat-open", open);
-    return () => document.documentElement.classList.remove("chat-open");
-  }, [open]);
+  // Список перечитывается при каждой смене вида: новые беседы и названия видны сразу.
+  const listKey = view.kind === "conversation" ? `c-${view.id}` : view.kind;
 
   return (
-    <>
-      {!open ? (
-        <button
-          ref={openerRef}
-          type="button"
-          onClick={() => toggle(true)}
-          className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-sm bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          data-testid="chat-open"
-        >
-          <Sparkles aria-hidden className="size-4" />
-          {t.open}
-        </button>
-      ) : null}
-      {open ? (
-        <aside
-          ref={panelRef}
-          tabIndex={-1}
-          aria-labelledby={titleId}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") toggle(false);
-          }}
-          className="fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-border bg-background shadow-2xl outline-none sm:w-[28rem]"
-          data-testid="chat-panel"
-        >
-          <header className="flex items-center gap-2 border-b border-border px-4 py-3">
-            <Sparkles aria-hidden className="size-5 text-primary" />
-            <h2 id={titleId} className="flex-1 text-lg font-semibold">
-              {t.title}
-            </h2>
-            <Button variant="ghost" size="icon" aria-label={t.close} onClick={() => toggle(false)}>
-              <X aria-hidden />
-            </Button>
-          </header>
-          {view.kind === "list" ? (
-            <ConversationList t={t} locale={locale} onOpen={(id) => setView({ kind: "conversation", id })} onMemory={() => setView({ kind: "memory" })} />
-          ) : view.kind === "conversation" ? (
-            <Conversation key={view.id} t={t} locale={locale} id={view.id} onBack={() => setView({ kind: "list" })} />
-          ) : (
-            <Memory t={t} onBack={() => setView({ kind: "list" })} />
-          )}
-        </aside>
-      ) : null}
-    </>
+    <section className="flex min-h-[32rem] flex-1 border border-border bg-card" data-testid="chat-panel" aria-label={t.title}>
+      <div className={cn("w-full min-w-0 flex-col border-border lg:flex lg:w-80 lg:shrink-0 lg:border-r", view.kind === "list" ? "flex" : "hidden")}>
+        <ConversationList
+          key={listKey}
+          t={t}
+          locale={locale}
+          activeId={view.kind === "conversation" ? view.id : null}
+          onOpen={(id) => setView({ kind: "conversation", id })}
+          onMemory={() => setView({ kind: "memory" })}
+        />
+      </div>
+      <div className={cn("min-w-0 flex-1 flex-col lg:flex", view.kind === "list" ? "hidden" : "flex")}>
+        {view.kind === "conversation" ? (
+          <Conversation key={view.id} t={t} locale={locale} id={view.id} onBack={() => setView({ kind: "list" })} />
+        ) : view.kind === "memory" ? (
+          <Memory t={t} onBack={() => setView({ kind: "list" })} />
+        ) : (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-muted-foreground">
+            <Sparkles aria-hidden className="size-8 text-primary" />
+            <p className="max-w-xs">{t.pick}</p>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -124,7 +89,19 @@ function ErrorText({ t, error }: { t: T; error: ChatErrorKey | FieldError | null
   );
 }
 
-function ConversationList({ t, locale, onOpen, onMemory }: { t: T; locale: Locale; onOpen: (id: string) => void; onMemory: () => void }) {
+function ConversationList({
+  t,
+  locale,
+  activeId = null,
+  onOpen,
+  onMemory,
+}: {
+  t: T;
+  locale: Locale;
+  activeId?: string | null;
+  onOpen: (id: string) => void;
+  onMemory: () => void;
+}) {
   const [items, setItems] = useState<ChatSummary[] | null>(null);
   const [credits, setCredits] = useState<Credits | null>(null);
   const [error, setError] = useState<ChatErrorKey | null>(null);
@@ -196,7 +173,12 @@ function ConversationList({ t, locale, onOpen, onMemory }: { t: T; locale: Local
           <ul className="divide-y divide-border border border-border bg-card" data-testid="chat-conversations">
             {items.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => onOpen(c.id)} className="block w-full px-3 py-2 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none">
+                <button
+                  type="button"
+                  onClick={() => onOpen(c.id)}
+                  aria-current={c.id === activeId ? "true" : undefined}
+                  className={cn("block w-full px-3 py-2 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none", c.id === activeId && "bg-secondary")}
+                >
                   <span className="block truncate text-sm font-medium">{c.title || t.untitled}</span>
                   <span className="block text-xs text-muted-foreground">
                     {[c.subject, c.grade].filter(Boolean).join(" · ")}
