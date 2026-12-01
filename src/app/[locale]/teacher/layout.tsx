@@ -1,17 +1,22 @@
 import { Suspense } from "react";
+import { CabinetShell } from "@/components/cabinet/cabinet-shell";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getMe, getSystemInfo } from "@/lib/api/server";
 
-/** Кабинет учителя: на всех его страницах справа доступен AI-помощник (ТЗ FR-03, ADR-0045). */
-export default function TeacherLayout({ children }: LayoutProps<"/[locale]/teacher">) {
+/**
+ * Кабинет учителя: каркас с боковым меню и верхней панелью (ADR-0061); на всех страницах справа доступен
+ * AI-помощник (ТЗ FR-03, ADR-0045).
+ */
+export default async function TeacherLayout({ children }: LayoutProps<"/[locale]/teacher">) {
+  const { locale, t } = await getDictionary();
   return (
-    <>
+    <CabinetShell locale={locale} t={t}>
       {children}
       <Suspense fallback={null}>
         <ChatDock />
       </Suspense>
-    </>
+    </CabinetShell>
   );
 }
 

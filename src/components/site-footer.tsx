@@ -4,7 +4,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 
 export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
-    <footer className="mt-auto border-t border-border">
+    <footer className="site-chrome mt-auto border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-muted-foreground sm:px-6">
         <p>{t.footer.note}</p>
         <ul className="flex gap-5">

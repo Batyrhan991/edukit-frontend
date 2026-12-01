@@ -31,3 +31,18 @@ export function formatDateTime(iso: string, locale: string): string {
 
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: DISPLAY_TIME_ZONE }).format(date);
 }
+
+/** Только дата (без времени) по времени Казахстана; казахский формат — как в formatDateTime. */
+export function formatDate(iso: string, locale: string): string {
+  const date = new Date(iso);
+  if (locale.toLowerCase().startsWith("kk")) {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "numeric", day: "numeric", timeZone: DISPLAY_TIME_ZONE })
+        .formatToParts(date)
+        .map((p) => [p.type, p.value]),
+    );
+    return `${parts.year} ж. ${Number(parts.day)} ${KK_MONTHS[Number(parts.month) - 1]}`;
+  }
+
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: DISPLAY_TIME_ZONE }).format(date);
+}

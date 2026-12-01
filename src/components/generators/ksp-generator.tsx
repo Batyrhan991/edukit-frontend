@@ -20,7 +20,7 @@ type ErrorKey = KspErrorKey;
 
 const POLL_MS = 1500;
 const fieldClass =
-  "w-full min-w-0 rounded-sm border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30";
+  "w-full min-w-0 rounded-sm border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30";
 
 /** Ключ идемпотентности одной попытки: повтор той же отправки не списывает кредиты дважды. */
 function newKey(): string {

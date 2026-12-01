@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fmt, formatDateTime } from "@/lib/format";
+import { fmt, formatDate, formatDateTime } from "@/lib/format";
 
 describe("format", () => {
   it("fills template values and keeps unknown placeholders", () => {
@@ -17,5 +17,7 @@ describe("format", () => {
   it("builds the Kazakh date itself so the server and every browser print the same text", () => {
     expect(formatDateTime("2026-11-30T19:30:00Z", "kk-KZ")).toBe("2026 ж. 1 жел., 00:30");
     expect(formatDateTime("2027-01-05T03:05:00Z", "kk")).toBe("2027 ж. 5 қаң., 08:05");
+    expect(formatDate("2026-11-30T19:30:00Z", "kk-KZ")).toBe("2026 ж. 1 жел.");
+    expect(formatDate("2026-11-30T19:30:00Z", "ru-RU")).toContain("2026");
   });
 });
