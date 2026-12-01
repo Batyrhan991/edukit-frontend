@@ -20,6 +20,11 @@ export type LibraryPage = components["schemas"]["LibraryPage"];
 export type LibraryItem = components["schemas"]["LibraryItemResponse"];
 export type MyLibraryItem = components["schemas"]["MyLibraryItem"];
 export type ModerationItem = components["schemas"]["ModerationItem"];
+export type Plans = components["schemas"]["PlansResponse"];
+export type Subscription = components["schemas"]["SubscriptionResponse"];
+export type Payment = components["schemas"]["PaymentResponse"];
+export type PromoCode = components["schemas"]["PromoCodeResponse"];
+export type AiBudget = components["schemas"]["AiBudgetResponse"];
 
 const SESSION_COOKIE = "edukit_session";
 
@@ -61,10 +66,10 @@ async function sessionToken(): Promise<string | undefined> {
   return (await cookies()).get(SESSION_COOKIE)?.value;
 }
 
-export async function getSystemInfo(): Promise<ApiResult<SystemInfo>> {
+export const getSystemInfo = cache(async function getSystemInfo(): Promise<ApiResult<SystemInfo>> {
   await connection(); // данные на момент запроса, а не замороженные при сборке сайта
   return call(() => apiClient().GET("/api/v1/system/info", { signal: AbortSignal.timeout(5000) }));
-}
+});
 
 /** Один запрос /me на отрисовку страницы: его читают и каркас кабинета, и сама страница. */
 export const getMe = cache(async function getMe(): Promise<ApiResult<Me>> {
@@ -153,4 +158,41 @@ export async function getModerationQueue(status: "review" | "removed" = "review"
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/admin/library", { params: { query: { status } }, signal: AbortSignal.timeout(5000) }));
+}
+
+/** Тарифы (ADR-0062): цены и кредиты; доступно без входа. Модуль billing выключен — reason "disabled". */
+export async function getPlans(): Promise<ApiResult<Plans>> {
+  await connection();
+  return call(() => apiClient(undefined).GET("/api/v1/billing/plans", { signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getSubscription(): Promise<ApiResult<Subscription>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/billing/subscription", { signal: AbortSignal.timeout(5000) }));
+}
+
+export async function listPayments(): Promise<ApiResult<Payment[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/billing/payments", { signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getPayment(id: string): Promise<ApiResult<Payment>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/billing/payments/{id}", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getPromoCodes(): Promise<ApiResult<PromoCode[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/admin/billing/promo-codes", { signal: AbortSignal.timeout(5000) }));
+}
+
+/** Общий бюджет AI за месяц (ADR-0063), только администратор. */
+export async function getAiBudget(): Promise<ApiResult<AiBudget>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/admin/ai-budget", { signal: AbortSignal.timeout(5000) }));
 }

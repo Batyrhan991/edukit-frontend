@@ -333,6 +333,45 @@
       "by": "Author: {name}",
       "show": "Show material",
       "hide": "Hide material"
+    },
+    "billing": {
+      "link": "Plans, promo codes and AI budget",
+      "title": "Plans and AI budget",
+      "intro": "Plan terms, promo codes and the shared monthly AI budget. Every change is written to the audit log.",
+      "plansTitle": "Plan terms",
+      "plansHint": "New terms apply to new payments; paid subscriptions do not change. Free is always 0 ₸.",
+      "price": "Price per month, ₸",
+      "credits": "Credits per month",
+      "save": "Save",
+      "saved": "Saved",
+      "promoTitle": "Promo codes",
+      "code": "Code",
+      "codeHint": "Latin letters, digits and hyphen, 3–32 characters.",
+      "percent": "Discount, %",
+      "validUntil": "Valid until (optional)",
+      "maxUses": "Usage limit (optional)",
+      "create": "Create promo code",
+      "created": "Promo code created",
+      "deactivate": "Turn off",
+      "usedOf": "Used {n} of {max}",
+      "used": "Used {n} times",
+      "inactive": "Turned off",
+      "until": "until {date}",
+      "noPromos": "No promo codes yet.",
+      "budgetTitle": "Monthly AI budget",
+      "spent": "Spent {spent} ₸ of {limit} ₸",
+      "reserved": "Held for running requests: {n} ₸",
+      "requests": "AI requests this month: {n}",
+      "paused": "AI is stopped for everyone: the budget is used up or the limit is 0 ₸.",
+      "running": "AI is running.",
+      "limit": "Monthly limit, ₸",
+      "stop": "Stop AI (limit 0)",
+      "mockNote": "The practice AI provider is not counted: spending grows only from real requests.",
+      "errors": {
+        "invalid": "Check the values.",
+        "taken": "This code already exists.",
+        "unknown": "Could not save. Please try again."
+      }
     }
   },
   "ksp": {
@@ -1268,7 +1307,8 @@
       "sections": "Dashboard sections",
       "searchLabel": "Search my documents",
       "searchPlaceholder": "Find a document…",
-      "search": "Search"
+      "search": "Search",
+      "billing": "Plan"
     },
     "roles": {
       "Staff": "Teacher",
@@ -1316,6 +1356,74 @@
       "methodical": "Recommendations or a lesson development",
       "tickets": "Tickets and a key with criteria",
       "presentation": "Slides with speaker notes"
+    }
+  },
+  "billing": {
+    "title": "Plan",
+    "intro": "Choose a plan: AI credits are added every month, and unused credits expire at the end of the month. Saved materials stay available on any plan.",
+    "current": "Your plan",
+    "creditsPerMonth": "{n} AI credits per month",
+    "paidUntil": "Paid until {date}",
+    "freeForever": "Free, no end date",
+    "plansTitle": "Plans",
+    "periodLabel": "Billing period",
+    "month": "Month",
+    "year": "Year (−{n} %)",
+    "perMonth": "per month",
+    "perYear": "per year",
+    "planNames": {
+      "free": "Free",
+      "pro": "Pro",
+      "premium": "Premium"
+    },
+    "preliminary": "Terms are preliminary: the number of credits may change before launch.",
+    "currentBadge": "Your plan",
+    "choose": "Choose {plan}",
+    "extend": "Extend {plan}",
+    "promo": "Promo code (if you have one)",
+    "promoHint": "The discount applies to the price of the chosen plan.",
+    "upgradeNote": "When you move to a more expensive plan, the unused part of your payment is counted and credits are added at once.",
+    "downgradeNote": "A cheaper plan can be chosen after {date}.",
+    "lowerUnavailable": "After {date}",
+    "history": "Payment history",
+    "historyEmpty": "No payments yet.",
+    "date": "Date",
+    "plan": "Plan",
+    "amount": "Amount",
+    "status": "Status",
+    "statuses": {
+      "paid": "Paid",
+      "failed": "Declined",
+      "expired": "Expired",
+      "pending": "Pending"
+    },
+    "periods": {
+      "month": "month",
+      "year": "year"
+    },
+    "errors": {
+      "promoInvalid": "This promo code does not work: it is unknown, expired, used up or already used by you.",
+      "downgrade": "You can move to a cheaper plan after {date}.",
+      "unknown": "Could not create the payment. Please try again."
+    },
+    "unavailable": "Plan payments are not available yet.",
+    "pay": {
+      "title": "Plan payment",
+      "mockNote": "Practice payment: no real money is charged. The bank will be connected after the contract.",
+      "planRow": "Plan",
+      "periodRow": "Period",
+      "price": "Price",
+      "discount": "Promo code {code} discount",
+      "proration": "Credit for the previous payment",
+      "total": "To pay",
+      "payButton": "Pay (practice)",
+      "failButton": "Simulate a bank decline",
+      "paid": "Paid. The {plan} plan is active until {date}.",
+      "failed": "The bank declined. No money was charged and your plan did not change.",
+      "expired": "The payment time has run out. Please start the payment again.",
+      "back": "Back to plans",
+      "notFound": "Payment not found.",
+      "payError": "Could not complete the payment. Please try again."
     }
   }
 }

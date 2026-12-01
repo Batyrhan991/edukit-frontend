@@ -977,6 +977,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/billing/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Тарифы: цена за месяц и год (−10 %), кредиты в месяц. preliminary — условия предварительные. */
+        get: operations["ListPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/webhooks/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Событие платёжного провайдера. Неверная подпись — 401; повтор события — 200 без изменений. */
+        post: operations["PaymentWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/mfa/verify": {
         parameters: {
             query?: never;
@@ -988,6 +1022,158 @@ export interface paths {
         put?: never;
         /** Второй шаг входа: код из приложения или резервный код. Выдаёт новую cookie сессии. */
         post: operations["VerifyMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Текущий тариф (Free, если оплаченный закончился). */
+        get: operations["GetSubscription"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** История оплат (без незавершённых), до 50. */
+        get: operations["ListPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Оформить оплату: тариф, период, промокод. Понижение до конца оплаченного периода — 409. Сумма 0 — тариф включается сразу. */
+        post: operations["Checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/payments/{id}/mock-pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Учебная оплата без денег (только пока настоящие платежи выключены): success true — оплачено, false — отказ. */
+        post: operations["MockPay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/billing/plans/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Цена и кредиты тарифа; оплаченные подписки не меняются. */
+        put: operations["UpdatePlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/billing/promo-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPromoCodes"];
+        put?: never;
+        /** Скидка 1–100 %, срок и лимит использований — по желанию. */
+        post: operations["CreatePromoCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/billing/promo-codes/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivatePromoCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai-budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Расход общего бюджета AI за месяц (тенге), лимит, остановлен ли AI. */
+        get: operations["GetAiBudget"];
+        /** Новый месячный лимит в тенге; 0 — остановить AI для всех. */
+        put: operations["UpdateAiBudget"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1147,6 +1333,23 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        AiBudgetResponse: {
+            month: string;
+            /** Format: int32 */
+            monthlyLimitKzt: number | string;
+            /** Format: int64 */
+            spentKzt: number | string;
+            /** Format: int64 */
+            reservedKzt: number | string;
+            /** Format: int32 */
+            requests: number | string;
+            paused: boolean;
+            countsMock: boolean;
+        };
+        AiBudgetUpdateRequest: {
+            /** Format: int32 */
+            monthlyLimitKzt: number | string;
+        };
         AiMemoryResponse: {
             /** Format: uuid */
             id: string;
@@ -1239,6 +1442,11 @@ export interface components {
             id: string;
             title: string;
             url?: null | string;
+        };
+        CheckoutRequest: {
+            plan: string;
+            period: string;
+            promoCode: null | string;
         };
         CopyDocumentRequest: {
             title: string;
@@ -1691,6 +1899,9 @@ export interface components {
             code: null | string;
             recoveryCode: null | string;
         };
+        MockPayRequest: {
+            success: boolean;
+        };
         ModerationItem: {
             /** Format: uuid */
             id: string;
@@ -1732,6 +1943,53 @@ export interface components {
             email: string;
             locale: null | string;
         };
+        PaymentResponse: {
+            /** Format: uuid */
+            id: string;
+            plan: string;
+            period: string;
+            /** Format: int32 */
+            listPriceKzt: number | string;
+            /** Format: int32 */
+            discountKzt: number | string;
+            /** Format: int32 */
+            prorationKzt: number | string;
+            /** Format: int32 */
+            amountKzt: number | string;
+            /** Format: int32 */
+            monthlyCredits: number | string;
+            promoCode: null | string;
+            status: string;
+            provider: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            paidAt: null | string;
+        };
+        PlanResponse: {
+            code: string;
+            /** Format: int32 */
+            monthlyPriceKzt: number | string;
+            /** Format: int32 */
+            yearlyPriceKzt: number | string;
+            /** Format: int32 */
+            monthlyCredits: number | string;
+        };
+        PlansResponse: {
+            plans: components["schemas"]["PlanResponse"][];
+            /** Format: int32 */
+            yearDiscountPercent: number | string;
+            preliminary: boolean;
+            realPayments: boolean;
+        };
+        PlanUpdateRequest: {
+            /** Format: int32 */
+            monthlyPriceKzt: number | string;
+            /** Format: int32 */
+            monthlyCredits: number | string;
+        };
         PresentationDocument: {
             title: string;
             subject: string;
@@ -1763,6 +2021,31 @@ export interface components {
             text: string;
             notes: string;
             imageQuery: string;
+        };
+        PromoCodeRequest: {
+            code: string;
+            /** Format: int32 */
+            percent: number | string;
+            /** Format: date-time */
+            validUntil: null | string;
+            /** Format: int32 */
+            maxUses: null | number | string;
+        };
+        PromoCodeResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** Format: int32 */
+            percent: number | string;
+            /** Format: date-time */
+            validUntil: null | string;
+            /** Format: int32 */
+            maxUses: null | number | string;
+            /** Format: int32 */
+            usedCount: number | string;
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
         };
         PublishRequest: {
             /** Format: uuid */
@@ -1893,6 +2176,14 @@ export interface components {
             points: number | string;
             answer: string;
             descriptors: components["schemas"]["SorDescriptor"][];
+        };
+        SubscriptionResponse: {
+            plan: string;
+            period: null | string;
+            /** Format: int32 */
+            monthlyCredits: number | string;
+            /** Format: date-time */
+            paidUntil: null | string;
         };
         SystemInfoResponse: {
             name: string;
@@ -3930,6 +4221,53 @@ export interface operations {
             };
         };
     };
+    ListPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlansResponse"];
+                };
+            };
+        };
+    };
+    PaymentWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     VerifyMfa: {
         parameters: {
             query?: never;
@@ -3950,6 +4288,290 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    GetSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionResponse"];
+                };
+            };
+        };
+    };
+    ListPayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentResponse"][];
+                };
+            };
+        };
+    };
+    Checkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentResponse"];
+                };
+            };
+        };
+    };
+    MockPay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MockPayRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentResponse"];
+                };
+            };
+        };
+    };
+    UpdatePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ListPromoCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoCodeResponse"][];
+                };
+            };
+        };
+    };
+    CreatePromoCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoCodeResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DeactivatePromoCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoCodeResponse"];
+                };
+            };
+        };
+    };
+    GetAiBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiBudgetResponse"];
+                };
+            };
+        };
+    };
+    UpdateAiBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiBudgetUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiBudgetResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };
