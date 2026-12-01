@@ -8,7 +8,7 @@ import { ThemeSwitcher } from "./theme-switcher";
 
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
-    <header className="border-b border-border bg-background">
+    <header className="site-chrome border-b border-border bg-background">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
         {/* Текстовый логотип (ТЗ §5) */}
         <Link href={`/${locale}`} className="text-xl font-bold tracking-tight text-foreground">

@@ -23,7 +23,7 @@ const DEFAULTS: Record<Mode, { duration: string; totalPoints: string }> = {
   soch: { duration: "40", totalPoints: "25" },
 };
 const fieldClass =
-  "w-full min-w-0 rounded-sm border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30";
+  "w-full min-w-0 rounded-sm border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30";
 
 function newKey(): string {
   return crypto.randomUUID().replaceAll("-", "");

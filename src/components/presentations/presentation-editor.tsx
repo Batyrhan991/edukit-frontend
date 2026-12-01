@@ -62,7 +62,7 @@ type SaveState = "saved" | "dirty" | "saving";
 type ErrorKey = keyof TD["errors"];
 const LAYOUTS = ["bullets", "two_columns", "quote", "title"] as const;
 const fieldClass =
-  "w-full min-w-0 rounded-sm border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
+  "w-full min-w-0 rounded-sm border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
 
 /** Заголовок слайда — запрос по умолчанию для поиска картинки. */
 function slideTitle(elements: Deck["slides"][number]["elements"]): string {

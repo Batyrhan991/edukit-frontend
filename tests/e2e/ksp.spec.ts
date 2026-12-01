@@ -206,10 +206,15 @@ test.describe("lesson plan generator (live, sample AI)", () => {
       expect(created.status()).toBe(201);
     }
 
-    // В кабинете — последние документы, сначала самый новый; в шапке вместо «Войти» — «Мой кабинет».
-    await page.goto("/ru/teacher");
-    await expect(page.getByRole("banner").getByRole("link", { name: "Мой кабинет" })).toBeVisible();
+    // На главной сайта в шапке вместо «Войти» — «Мой кабинет»; он ведёт в кабинет со своим меню (ADR-0061).
+    await page.goto("/ru");
     await expect(page.getByRole("banner").getByRole("link", { name: "Войти" })).toHaveCount(0);
+    await page.getByRole("banner").getByRole("link", { name: "Мой кабинет" }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher$/);
+    // В кабинете — своё меню вместо общей шапки; последние документы, сначала самый новый.
+    const sections = page.getByRole("navigation", { name: "Разделы кабинета" }).filter({ visible: true });
+    if ((page.viewportSize()?.width ?? 0) >= 1024) await expect(sections.getByRole("link", { name: "Главная" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("banner")).toHaveCount(0);
     await expect(page.getByTestId("recent-documents").getByRole("listitem").first()).toContainText("Телеграмма — вопросы");
 
     await page.getByRole("link", { name: "Все документы" }).click();

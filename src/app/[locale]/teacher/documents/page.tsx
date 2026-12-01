@@ -14,7 +14,7 @@ import { LIBRARY_PAGE_SIZE, MAX_QUERY, libraryHref, parseLibraryQuery } from "@/
 type SearchParams = PageProps<"/[locale]/teacher/documents">["searchParams"];
 
 const fieldClass =
-  "h-10 w-full rounded-sm border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
+  "h-10 w-full rounded-sm border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
 
 export default async function DocumentsPage({ searchParams }: PageProps<"/[locale]/teacher/documents">) {
   const { locale, t } = await getDictionary();

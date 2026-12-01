@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { cache } from "react";
 import createClient from "openapi-fetch";
 import type { components, paths } from "./schema";
 
@@ -65,11 +66,12 @@ export async function getSystemInfo(): Promise<ApiResult<SystemInfo>> {
   return call(() => apiClient().GET("/api/v1/system/info", { signal: AbortSignal.timeout(5000) }));
 }
 
-export async function getMe(): Promise<ApiResult<Me>> {
+/** Один запрос /me на отрисовку страницы: его читают и каркас кабинета, и сама страница. */
+export const getMe = cache(async function getMe(): Promise<ApiResult<Me>> {
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/me", { signal: AbortSignal.timeout(5000) }));
-}
+});
 
 export async function getSessions(): Promise<ApiResult<Session[]>> {
   const token = await sessionToken();
@@ -97,11 +99,11 @@ export async function getSignInMethods(): Promise<ApiResult<SignInMethods>> {
   return call(() => apiClient(token).GET("/api/v1/account/sign-in-methods", { signal: AbortSignal.timeout(5000) }));
 }
 
-export async function getCredits(): Promise<ApiResult<Credits>> {
+export const getCredits = cache(async function getCredits(): Promise<ApiResult<Credits>> {
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/credits", { signal: AbortSignal.timeout(5000) }));
-}
+});
 
 /** Личная библиотека: поиск по названию, фильтр по виду, страница (offset/limit до 100). */
 export async function listDocuments(query: { q?: string; kind?: "ksp" | "sor" | "ktp" | "test" | "worksheet" | "homework" | "lecture" | "lab" | "methodical" | "tickets" | "presentation" | "text"; offset?: number; limit?: number } = {}): Promise<ApiResult<DocumentPage>> {

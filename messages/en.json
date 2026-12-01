@@ -1253,5 +1253,69 @@
     "personalData": "The material contains personal data (IIN, phone or email). Remove it and publish again.",
     "failed": "Could not publish. Try again later.",
     "view": "Open in the library"
+  },
+  "shell": {
+    "nav": {
+      "home": "Home",
+      "tools": "AI tools",
+      "documents": "My documents",
+      "presentations": "Presentations",
+      "library": "Shared library",
+      "admin": "Administration",
+      "settings": "Settings",
+      "menu": "Open menu",
+      "closeMenu": "Close menu",
+      "sections": "Dashboard sections",
+      "searchLabel": "Search my documents",
+      "searchPlaceholder": "Find a document…",
+      "search": "Search"
+    },
+    "roles": {
+      "Staff": "Teacher",
+      "PlatformAdmin": "Administrator",
+      "Student": "Student"
+    },
+    "credits": "AI credits",
+    "creditsBalance": "{n} credits",
+    "creditsRenew": "Renew {date}",
+    "creditsTest": "Test values",
+    "dash": {
+      "eyebrow": "EduKit",
+      "heroTitle": "Prepare lessons",
+      "heroAccent": "faster with AI",
+      "heroText": "Lesson plans, assessments, tests, presentations and more in minutes. Everything is saved in “My documents”, and you can share the best in the shared library.",
+      "heroCta": "Create material with AI",
+      "stats": "Summary",
+      "statDocuments": "documents",
+      "statPresentations": "presentations",
+      "statPublications": "in the shared library",
+      "statCredits": "AI credits",
+      "toolsTitle": "AI tools",
+      "toolsHint": "Choose what to prepare.",
+      "publicationsTitle": "My publications",
+      "publicationsAll": "Whole library",
+      "publicationsEmpty": "You have not published anything yet.",
+      "recentEmpty": "Your recent documents will appear here.",
+      "promoToolsTitle": "AI material generators",
+      "promoToolsText": "Lesson plans, assessments, schemes of work, tests, worksheets and presentations — following the Kazakhstan curriculum.",
+      "promoToolsCta": "Go to tools",
+      "promoLibraryTitle": "Shared library",
+      "promoLibraryText": "Materials from colleagues: find, copy and adapt them for your class.",
+      "promoLibraryCta": "Open the library",
+      "account": "Account"
+    },
+    "tools": {
+      "ksp": "Short-term lesson plan from the template",
+      "sor": "Summative assessment for a unit or term",
+      "ktp": "Term or year plan with dates",
+      "test": "Seven question types and a key",
+      "worksheet": "Tasks and a reminder for the lesson",
+      "homework": "Three levels: A, B, C",
+      "lecture": "Plan, sections, glossary, questions",
+      "lab": "Procedure, table, criteria",
+      "methodical": "Recommendations or a lesson development",
+      "tickets": "Tickets and a key with criteria",
+      "presentation": "Slides with speaker notes"
+    }
   }
 }
