@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderOpen, LayoutDashboard, Library, Presentation, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
+import { CreditCard, FolderOpen, LayoutDashboard, Library, Presentation, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
@@ -13,22 +13,23 @@ const ICONS: Record<CabinetSection, LucideIcon> = {
   documents: FolderOpen,
   presentations: Presentation,
   library: Library,
+  billing: CreditCard,
   admin: ShieldCheck,
 };
 
-type Props = { locale: Locale; labels: Record<CabinetSection, string>; label: string; isAdmin: boolean };
+type Props = { locale: Locale; labels: Record<CabinetSection, string>; label: string; isAdmin: boolean; billing?: boolean };
 
-/** Пункты меню с подсветкой текущего раздела. Пункт «Администрирование» — только администратору (права проверяет API). */
+/** Пункты меню с подсветкой текущего раздела. «Администрирование» — только администратору, «Тариф» — при включённой оплате (права проверяет API). */
 export function SidebarNav(props: Props) {
   return <SidebarLinks {...props} active={activeSection(usePathname())} />;
 }
 
 /** Те же пункты без подсветки — пока адрес страницы неизвестен (внутри Suspense). */
-export function SidebarLinks({ locale, labels, label, isAdmin, active = null }: Props & { active?: CabinetSection | null }) {
+export function SidebarLinks({ locale, labels, label, isAdmin, billing = false, active = null }: Props & { active?: CabinetSection | null }) {
   return (
     <nav aria-label={label}>
       <ul className="space-y-1">
-        {CABINET_SECTIONS.filter((s) => s !== "admin" || isAdmin).map((section) => {
+        {CABINET_SECTIONS.filter((s) => (s !== "admin" || isAdmin) && (s !== "billing" || billing)).map((section) => {
           const Icon = ICONS[section];
           const current = active === section;
           return (

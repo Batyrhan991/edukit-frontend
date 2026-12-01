@@ -14,6 +14,7 @@ describe("cabinet navigation", () => {
     expect(activeSection("/ru/teacher/presentation")).toBe("presentations");
     expect(activeSection("/ru/teacher/library/42?q=x")).toBe("library");
     expect(activeSection("/ru/admin/library")).toBe("admin");
+    expect(activeSection("/ru/teacher/billing/pay/abc")).toBe("billing");
     expect(activeSection("/ru/teacher/unknown")).toBeNull();
     expect(activeSection("/ru/settings/security")).toBeNull();
     expect(activeSection(null)).toBeNull();

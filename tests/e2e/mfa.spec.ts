@@ -146,5 +146,17 @@ test.describe("two-step sign-in (live)", () => {
     await expect(games).toContainText("Выключен");
     await expect(page.getByRole("listitem").filter({ hasText: "Реальные платежи" })).toContainText("Только на сервере");
     await expect(page.getByRole("table")).toContainText("admin.feature_flag.changed");
+
+    // Тарифы, промокоды и бюджет AI (ADR-0062, ADR-0063).
+    await page.getByRole("link", { name: "Тарифы, промокоды и бюджет AI" }).click();
+    await expect(page.getByRole("heading", { name: "Тарифы и бюджет AI" })).toBeVisible();
+    await expect(page.getByTestId("ai-budget")).toContainText("AI работает.");
+    const code = `E2E-${Date.now().toString(36).toUpperCase()}`;
+    const promo = page.getByRole("form", { name: "Создать промокод" });
+    await promo.getByLabel("Код").fill(code);
+    await promo.getByLabel("Скидка, %").fill("15");
+    await promo.getByRole("button", { name: "Создать промокод" }).click();
+    await expect(page.getByTestId("promo-codes")).toContainText(code);
+    await expect(page.getByTestId("promo-codes")).toContainText("−15 %");
   });
 });

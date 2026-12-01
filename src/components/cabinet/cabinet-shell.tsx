@@ -5,7 +5,7 @@ import { LocaleLinks, LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { intlLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { getCredits, getMe } from "@/lib/api/server";
+import { getCredits, getMe, getSystemInfo } from "@/lib/api/server";
 import { creditPercent, initials, type CabinetSection } from "@/lib/cabinet-nav";
 import { fmt, formatDate } from "@/lib/format";
 import { MobileMenu } from "./mobile-menu";
@@ -53,6 +53,7 @@ function SidebarContent({ locale, t, mobile = false }: Props & { mobile?: boolea
     documents: s.nav.documents,
     presentations: s.nav.presentations,
     library: s.nav.library,
+    billing: s.nav.billing,
     admin: s.nav.admin,
   };
   return (
@@ -90,8 +91,16 @@ function SidebarContent({ locale, t, mobile = false }: Props & { mobile?: boolea
 }
 
 async function Nav({ locale, t, labels }: Props & { labels: Record<CabinetSection, string> }) {
-  const me = await getMe();
-  return <SidebarNav locale={locale} labels={labels} label={t.shell.nav.sections} isAdmin={me.ok && me.data.baseRole === "PlatformAdmin"} />;
+  const [me, info] = await Promise.all([getMe(), getSystemInfo()]);
+  return (
+    <SidebarNav
+      locale={locale}
+      labels={labels}
+      label={t.shell.nav.sections}
+      isAdmin={me.ok && me.data.baseRole === "PlatformAdmin"}
+      billing={info.ok && info.data.features.billing === true}
+    />
+  );
 }
 
 async function UserBlock({ t }: { t: Dictionary }) {
