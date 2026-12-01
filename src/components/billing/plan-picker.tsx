@@ -53,6 +53,8 @@ export function PlanPicker({
     if (response.ok) {
       const payment = (await response.json()) as { id: string };
       router.push(`/${locale}/teacher/billing/pay/${payment.id}`);
+      // Страница тарифов остаётся в памяти роутера: при возврате кнопка не должна «крутиться».
+      setBusy(null);
       return;
     }
 
