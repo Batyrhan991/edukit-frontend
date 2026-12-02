@@ -1,11 +1,11 @@
 "use client";
 
-import { ImagePlus, LoaderCircle, Search, X } from "lucide-react";
+import { ImagePlus, LoaderCircle, Search, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { api } from "@/lib/api/browser";
+import { api, readProblem } from "@/lib/api/browser";
 
 type T = Dictionary["presentation"]["images"];
 
@@ -14,6 +14,8 @@ export type PickedImage = { id: string; credit: string; width: number; height: n
 type Item = { id: string; title: string; creator: string; license: string; credit: string; width: number; height: number; source: string };
 type Page = { items: Item[]; page: number; hasMore: boolean };
 type ErrorKey = keyof T["errors"];
+/** Ошибки рисования показываются под формой «Нарисовать AI», остальные — под поиском. */
+const AI_ERRORS = new Set<ErrorKey>(["promptLength", "personal", "noCredits", "budget", "aiUnavailable"]);
 
 /**
  * Поиск картинок с открытой лицензией (Openverse, ADR-0059). Миниатюры идут через сервер EduKit; выбор сохраняет
@@ -29,6 +31,8 @@ export function ImagePicker({ t, open, initialQuery, onClose, onPick }: { t: T; 
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState<string | null>(null);
   const [error, setError] = useState<ErrorKey | null>(null);
+  const [prompt, setPrompt] = useState("");
+  const [drawing, setDrawing] = useState(false);
 
   useEffect(() => {
     const d = dialog.current;
@@ -39,6 +43,7 @@ export function ImagePicker({ t, open, initialQuery, onClose, onPick }: { t: T; 
       setPage(0);
       setHasMore(false);
       setError(null);
+      setPrompt("");
       d.showModal();
     } else if (!open && d.open) {
       d.close();
@@ -86,6 +91,46 @@ export function ImagePicker({ t, open, initialQuery, onClose, onPick }: { t: T; 
     onPick({ id: saved.id, credit: saved.credit, width: saved.width, height: saved.height });
   }
 
+  /** «Нарисовать AI» (ADR-0068): сервер рисует картинку, проверяет её и сохраняет как свою; 2 кредита, при сбое не списываются. */
+  async function draw(e: FormEvent) {
+    e.preventDefault();
+    const text = prompt.trim();
+    if (text.length < 3) {
+      setError("promptLength");
+      return;
+    }
+
+    setDrawing(true);
+    setError(null);
+    const response = await api("POST", "/images/generate", { prompt: text });
+    setDrawing(false);
+    if (response.ok) {
+      const saved = (await response.json()) as PickedImage;
+      onPick({ id: saved.id, credit: saved.credit, width: saved.width, height: saved.height });
+      return;
+    }
+
+    const problem = await readProblem(response);
+    const field = problem.errors?.prompt?.[0];
+    setError(
+      field === "personal_data"
+        ? "personal"
+        : field
+          ? "promptLength"
+          : problem.code === "credits.insufficient"
+            ? "noCredits"
+            : problem.code === "ai.budget_exceeded"
+              ? "budget"
+              : problem.code === "image.ai_unavailable"
+                ? "aiUnavailable"
+                : response.status === 409
+                  ? "limit"
+                  : response.status === 429
+                    ? "tooMany"
+                    : "importFailed",
+    );
+  }
+
   return (
     <dialog
       ref={dialog}
@@ -122,7 +167,7 @@ export function ImagePicker({ t, open, initialQuery, onClose, onPick }: { t: T; 
             {t.search}
           </Button>
         </form>
-        {error ? <StatePanel variant="error" title={t.errors[error]} /> : null}
+        {error && !AI_ERRORS.has(error) ? <StatePanel variant="error" title={t.errors[error]} /> : null}
         {page > 0 && items.length === 0 && !loading ? <StatePanel variant="offline" title={t.empty} /> : null}
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-busy={loading}>
           {items.map((item) => (
@@ -170,6 +215,32 @@ export function ImagePicker({ t, open, initialQuery, onClose, onPick }: { t: T; 
           </Button>
         ) : null}
         <p className="text-xs text-muted-foreground">{t.licenses}</p>
+        <form onSubmit={draw} className="space-y-2 border-t border-border pt-3" data-testid="image-ai">
+          <h3 className="flex items-center gap-2 font-semibold">
+            <Sparkles aria-hidden className="size-4" />
+            {t.aiTitle}
+          </h3>
+          <p className="text-sm text-muted-foreground">{t.aiHint}</p>
+          <label className="sr-only" htmlFor="image-ai-prompt">
+            {t.aiPrompt}
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id="image-ai-prompt"
+              name="prompt"
+              value={prompt}
+              maxLength={300}
+              onChange={(e) => setPrompt(e.target.value)}
+              className="h-10 min-w-0 flex-1 rounded-sm border border-input bg-transparent px-2.5 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              placeholder={t.aiPrompt}
+            />
+            <Button type="submit" variant="secondary" className="h-10" disabled={drawing || importing !== null}>
+              {drawing ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Sparkles aria-hidden />}
+              {drawing ? t.aiDrawing : t.aiSubmit}
+            </Button>
+          </div>
+          {error && AI_ERRORS.has(error) ? <StatePanel variant="error" title={t.errors[error]} /> : null}
+        </form>
       </div>
     </dialog>
   );

@@ -2060,6 +2060,47 @@
         }
       }
     },
+    "/api/v1/images/generate": {
+      "post": {
+        "tags": [
+          "Images"
+        ],
+        "summary": "Нарисовать картинку AI для слайда по описанию (3–300 символов, без личных данных): 2 кредита; недоступно — 503 image.ai_unavailable, кредиты возвращаются.",
+        "operationId": "GenerateImage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateImageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageAssetResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/images/{id}": {
       "get": {
         "tags": [
@@ -4056,6 +4097,17 @@
         "properties": {
           "enabled": {
             "type": "boolean"
+          }
+        }
+      },
+      "GenerateImageRequest": {
+        "required": [
+          "prompt"
+        ],
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string"
           }
         }
       },

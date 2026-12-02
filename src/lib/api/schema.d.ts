@@ -776,6 +776,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/images/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Нарисовать картинку AI для слайда по описанию (3–300 символов, без личных данных): 2 кредита; недоступно — 503 image.ai_unavailable, кредиты возвращаются. */
+        post: operations["GenerateImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/images/{id}": {
         parameters: {
             query?: never;
@@ -1520,6 +1537,9 @@ export interface components {
         };
         FeatureFlagUpdateRequest: {
             enabled: boolean;
+        };
+        GenerateImageRequest: {
+            prompt: string;
         };
         GenerationListItem: {
             /** Format: uuid */
@@ -3838,6 +3858,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ImportImageRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageAssetResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GenerateImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateImageRequest"];
             };
         };
         responses: {
