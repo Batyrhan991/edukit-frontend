@@ -1197,6 +1197,178 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Свои игры, сначала недавно изменённые; offset и limit (до 100). */
+        get: operations["ListGames"];
+        put?: never;
+        /** Создать игру вручную (бесплатно). type — quiz; definition проверяет движок игры. */
+        post: operations["CreateGame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetGame"];
+        /** Сохранить игру. version — версия, с которой начата правка; на сервере новее — 409 и актуальная игра. */
+        put: operations["UpdateGame"];
+        post?: never;
+        delete: operations["DeleteGame"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/game-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Свои комнаты за 30 дней (последние 50). */
+        get: operations["ListGameSessions"];
+        put?: never;
+        /** Открыть комнату по своей игре: PIN из 6 цифр, до 30 участников, не больше 3 открытых комнат. */
+        post: operations["CreateGameSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/game-sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Снимок комнаты для учителя. */
+        get: operations["GetGameSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/game-sessions/{id}/controls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Команда учителя: start, reveal, next (index — вопрос на экране), pause, resume, finish, lock, unlock, kick (participantId). */
+        post: operations["ControlGameSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/game-sessions/{id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Рейтинг и вопросы; на оценки не влияет. */
+        get: operations["GetGameResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/game-sessions/{id}/results.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Результаты в Excel (locale — kk, ru, en). */
+        get: operations["ExportGameResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/game-sessions/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Войти по PIN с ником (1–20 символов, без имён, телефонов и ИИН). Токен участника — один раз в ответе. */
+        post: operations["JoinGame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/game-sessions/{id}/play": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Снимок для участника (заголовок X-Game-Token). */
+        get: operations["GetGamePlayerState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/game-sessions/{id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ответ на текущий вопрос (X-Game-Token). Один на вопрос: повтор не начисляет баллы второй раз. */
+        post: operations["AnswerGame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/mfa": {
         parameters: {
             query?: never;
@@ -1481,6 +1653,19 @@ export interface components {
             /** Format: uuid */
             sourceGenerationId: null | string;
         };
+        CreateGameRequest: {
+            title: string;
+            type: string;
+            definition: components["schemas"]["JsonElement"];
+        };
+        CreateGameSessionRequest: {
+            /** Format: uuid */
+            gameId: string;
+            guestsAllowed: null | boolean;
+            shuffleQuestions: null | boolean;
+            shuffleOptions: null | boolean;
+            speedBonus: null | boolean;
+        };
         CreditBalanceResponse: {
             /** Format: int32 */
             balance: number | string;
@@ -1537,6 +1722,182 @@ export interface components {
         };
         FeatureFlagUpdateRequest: {
             enabled: boolean;
+        };
+        GameAnswerRequest: {
+            /** Format: int32 */
+            index: number | string;
+            answer: components["schemas"]["JsonElement"];
+        };
+        GameControlRequest: {
+            action: string;
+            /** Format: int32 */
+            index: null | number | string;
+            /** Format: uuid */
+            participantId: null | string;
+        };
+        GameHostParticipant: {
+            /** Format: uuid */
+            id: string;
+            nickname: string;
+            /** Format: int32 */
+            score: number | string;
+            answered: boolean;
+            kicked: boolean;
+            registered: boolean;
+        };
+        GameHostState: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            gameId: string;
+            title: string;
+            type: string;
+            pin: string;
+            state: string;
+            phase: string;
+            /** Format: int64 */
+            revision: number | string;
+            /** Format: date-time */
+            serverTime: string;
+            /** Format: int32 */
+            questionIndex: number | string;
+            /** Format: int32 */
+            questionCount: number | string;
+            guestsAllowed: boolean;
+            speedBonus: boolean;
+            locked: boolean;
+            question: null | components["schemas"]["JsonObject"];
+            key: null | components["schemas"]["JsonObject"];
+            /** Format: date-time */
+            deadline: null | string;
+            /** Format: int32 */
+            pausedRemainingMs: null | number | string;
+            /** Format: int32 */
+            answeredCount: number | string;
+            tally: null | (number | string)[];
+            participants: components["schemas"]["GameHostParticipant"][];
+            leaderboard: components["schemas"]["GameLeader"][];
+        };
+        GameLeader: {
+            /** Format: int32 */
+            rank: number | string;
+            nickname: string;
+            /** Format: int32 */
+            score: number | string;
+        };
+        GameListItem: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            type: string;
+            /** Format: int32 */
+            questionCount: number | string;
+            /** Format: int32 */
+            version: number | string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        GamePage: {
+            items: components["schemas"]["GameListItem"][];
+            /** Format: int32 */
+            total: number | string;
+        };
+        GamePlayerResult: {
+            correct: boolean;
+            /** Format: int32 */
+            points: number | string;
+        };
+        GamePlayerState: {
+            /** Format: uuid */
+            sessionId: string;
+            title: string;
+            type: string;
+            state: string;
+            phase: string;
+            /** Format: int64 */
+            revision: number | string;
+            /** Format: date-time */
+            serverTime: string;
+            /** Format: int32 */
+            questionIndex: number | string;
+            /** Format: int32 */
+            questionCount: number | string;
+            question: null | components["schemas"]["JsonObject"];
+            key: null | components["schemas"]["JsonObject"];
+            /** Format: date-time */
+            deadline: null | string;
+            /** Format: int32 */
+            pausedRemainingMs: null | number | string;
+            myAnswer: null | components["schemas"]["JsonElement"];
+            myResult: null | components["schemas"]["GamePlayerResult"];
+            nickname: string;
+            /** Format: int32 */
+            score: number | string;
+            /** Format: int32 */
+            rank: number | string;
+            /** Format: int32 */
+            participantCount: number | string;
+            leaderboard: components["schemas"]["GameLeader"][];
+        };
+        GameResponse: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            type: string;
+            schemaVersion: string;
+            definition: components["schemas"]["JsonElement"];
+            /** Format: int32 */
+            version: number | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        GameResultParticipant: {
+            /** Format: int32 */
+            rank: number | string;
+            nickname: string;
+            /** Format: int32 */
+            score: number | string;
+            /** Format: int32 */
+            correct: number | string;
+            /** Format: int32 */
+            answered: number | string;
+        };
+        GameResultQuestion: {
+            /** Format: int32 */
+            index: number | string;
+            text: string;
+            /** Format: int32 */
+            answered: number | string;
+            /** Format: int32 */
+            correct: number | string;
+        };
+        GameResults: {
+            /** Format: uuid */
+            sessionId: string;
+            title: string;
+            state: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            participants: components["schemas"]["GameResultParticipant"][];
+            questions: components["schemas"]["GameResultQuestion"][];
+        };
+        GameSessionListItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            gameId: string;
+            title: string;
+            state: string;
+            /** Format: int32 */
+            participantCount: number | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: null | string;
         };
         GenerateImageRequest: {
             prompt: string;
@@ -1651,7 +2012,19 @@ export interface components {
         ImportImageRequest: {
             externalId: string;
         };
+        JoinGameRequest: {
+            pin: string;
+            nickname: string;
+        };
+        JoinGameResponse: {
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: uuid */
+            participantId: string;
+            token: string;
+        };
         JsonElement: unknown;
+        JsonObject: Record<string, never>;
         KspDocument: {
             topic: string;
             subject: string;
@@ -2271,6 +2644,12 @@ export interface components {
         UpdateDocumentRequest: {
             title: string;
             content: components["schemas"]["JsonElement"];
+            /** Format: int32 */
+            version: number | string;
+        };
+        UpdateGameRequest: {
+            title: string;
+            definition: components["schemas"]["JsonElement"];
             /** Format: int32 */
             version: number | string;
         };
@@ -4644,6 +5023,374 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ListGames: {
+        parameters: {
+            query?: {
+                offset?: number | string;
+                limit?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GamePage"];
+                };
+            };
+        };
+    };
+    CreateGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGameRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameResponse"];
+                };
+            };
+        };
+    };
+    UpdateGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGameRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameResponse"];
+                };
+            };
+        };
+    };
+    DeleteGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ListGameSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSessionListItem"][];
+                };
+            };
+        };
+    };
+    CreateGameSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGameSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameHostState"];
+                };
+            };
+        };
+    };
+    GetGameSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameHostState"];
+                };
+            };
+        };
+    };
+    ControlGameSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GameControlRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameHostState"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetGameResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameResults"];
+                };
+            };
+        };
+    };
+    ExportGameResults: {
+        parameters: {
+            query?: {
+                locale?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    JoinGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinGameRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinGameResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetGamePlayerState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GamePlayerState"];
+                };
+            };
+        };
+    };
+    AnswerGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GameAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GamePlayerState"];
                 };
             };
         };

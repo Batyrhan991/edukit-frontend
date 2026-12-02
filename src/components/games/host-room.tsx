@@ -1,0 +1,324 @@
+"use client";
+
+import { Check, Copy, Download, Lock, LockOpen, Pause, Play, SkipForward, Square, UserX, Eye } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { QrCode } from "@/components/auth/qr-code";
+import { StatePanel } from "@/components/state-panel";
+import { Button } from "@/components/ui/button";
+import type { Dictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/config";
+import { api } from "@/lib/api/browser";
+import { fmt } from "@/lib/format";
+import { useGameRoom, useNow } from "@/lib/game-room";
+import { joinUrl, secondsLeft, type HostState } from "@/lib/games";
+import { cn } from "@/lib/utils";
+
+type T = Dictionary["games"];
+
+const LETTERS = ["A", "B", "C", "D", "E", "F"];
+const revisionOf = (s: HostState) => s.revision;
+const serverTimeOf = (s: HostState) => s.serverTime;
+
+/**
+ * Экран учителя (часть 6.2): его показывают на доске. Ключ ответа приходит с сервера только после «Показать ответ».
+ * Команда несёт номер вопроса на экране: если комната ушла вперёд (двойное нажатие, вторая вкладка), сервер отвечает 409,
+ * а экран просто обновляется.
+ */
+export function HostRoom({ id, locale, t, initial }: { id: string; locale: Locale; t: T; initial: HostState }) {
+  const r = t.room;
+  const fetchState = useCallback(async () => {
+    const response = await api("GET", `/game-sessions/${id}`);
+    if (response.ok) return { ok: true as const, data: (await response.json()) as HostState };
+    return { ok: false as const, status: response.status };
+  }, [id]);
+  const { state, error, status, offset, refresh, apply } = useGameRoom<HostState>({
+    fetchState,
+    watch: { method: "WatchHost", args: [id] },
+    revisionOf,
+    serverTimeOf,
+    initial,
+  });
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  // Адрес сайта известен только в браузере: QR рисуется после монтирования (без расхождения с серверной отрисовкой).
+  const [origin, setOrigin] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOrigin(window.location.origin);
+  }, []);
+  const room = state ?? initial;
+  const asking = room.state === "running" && room.phase === "question";
+  const now = useNow(asking && room.deadline !== null);
+  const left = secondsLeft(room.deadline, now, offset);
+  const link = origin ? joinUrl(origin, locale, room.pin) : "";
+
+  async function control(action: string, extra: { index?: number; participantId?: string } = {}) {
+    setBusy(true);
+    setNotice(null);
+    const response = await api("POST", `/game-sessions/${id}/controls`, { action, ...extra });
+    setBusy(false);
+    if (response.ok) apply((await response.json()) as HostState);
+    else {
+      setNotice(response.status === 409 ? r.wrongState : r.actionFailed);
+      void refresh();
+    }
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* буфер обмена недоступен — ссылка видна на экране */
+    }
+  }
+
+  if (error?.status === 404 && !state) return <StatePanel variant="error" title={r.notFound} />;
+
+  const active = room.participants.filter((p) => !p.kicked);
+  const last = room.questionIndex + 1 >= room.questionCount;
+  const question = room.question;
+  const correct = new Set(room.key?.correct ?? []);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{room.title}</h1>
+          <p className="text-sm text-muted-foreground">
+            {t.states[room.state]}
+            {room.state !== "lobby" && room.state !== "finished" ? ` · ${fmt(r.questionOf, { n: String(room.questionIndex + 1), total: String(room.questionCount) })}` : null}
+          </p>
+        </div>
+        <p role="status" className="text-xs text-muted-foreground">
+          {status === "live" ? r.live : status === "polling" ? r.polling : null}
+        </p>
+      </div>
+
+      {notice ? <StatePanel variant="error" title={notice} /> : null}
+
+      {room.state !== "finished" ? (
+        <section aria-label={r.pinLabel} className="flex flex-wrap items-center gap-6 border border-border bg-card p-5">
+          {link ? <QrCode value={link} label={r.qrLabel} size={room.state === "lobby" ? 220 : 120} /> : <div className={room.state === "lobby" ? "size-[220px]" : "size-[120px]"} aria-hidden />}
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">{r.pinLabel}</p>
+            <p className="font-mono text-5xl font-bold tracking-[0.2em] sm:text-6xl">{room.pin}</p>
+            <p className="max-w-md text-sm text-muted-foreground">{fmt(r.joinAt, { url: `${(origin ?? "").replace(/^https?:\/\//, "")}/${locale}/play` })}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" size="sm" onClick={copy}>
+                {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                {copied ? r.copied : r.copyLink}
+              </Button>
+              {room.locked ? <span className="text-sm font-medium text-destructive">{r.locked}</span> : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Управление */}
+      <div className="flex flex-wrap gap-2">
+        {room.state === "lobby" ? (
+          <Button size="lg" onClick={() => control("start")} disabled={busy || active.length === 0}>
+            <Play aria-hidden />
+            {r.startGame}
+          </Button>
+        ) : null}
+        {asking ? (
+          <Button size="lg" onClick={() => control("reveal", { index: room.questionIndex })} disabled={busy}>
+            <Eye aria-hidden />
+            {r.reveal}
+          </Button>
+        ) : null}
+        {room.state === "running" && room.phase === "reveal" ? (
+          <Button size="lg" onClick={() => control("next", { index: room.questionIndex })} disabled={busy}>
+            <SkipForward aria-hidden />
+            {last ? r.finishLast : r.next}
+          </Button>
+        ) : null}
+        {room.state === "running" ? (
+          <Button size="lg" variant="outline" onClick={() => control("pause")} disabled={busy}>
+            <Pause aria-hidden />
+            {r.pause}
+          </Button>
+        ) : null}
+        {room.state === "paused" ? (
+          <Button size="lg" onClick={() => control("resume")} disabled={busy}>
+            <Play aria-hidden />
+            {r.resume}
+          </Button>
+        ) : null}
+        {room.state !== "finished" ? (
+          <>
+            <Button size="lg" variant="outline" onClick={() => control(room.locked ? "unlock" : "lock")} disabled={busy}>
+              {room.locked ? <LockOpen aria-hidden /> : <Lock aria-hidden />}
+              {room.locked ? r.unlock : r.lock}
+            </Button>
+            <Button size="lg" variant="destructive" onClick={() => window.confirm(r.finishConfirm) && control("finish")} disabled={busy}>
+              <Square aria-hidden />
+              {r.finish}
+            </Button>
+          </>
+        ) : null}
+      </div>
+
+      {/* Вопрос */}
+      {question && room.state !== "finished" ? (
+        <section className="space-y-4 border border-border bg-card p-5" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+            <span>{fmt(r.answered, { n: String(room.answeredCount), total: String(active.length) })}</span>
+            <span className="font-mono text-2xl font-bold text-foreground">
+              {room.state === "paused" ? r.paused : asking ? (left === null ? r.noTimer : fmt(r.timeLeft, { n: String(left) })) : null}
+            </span>
+          </div>
+          <h2 className="text-2xl font-semibold sm:text-3xl">{question.text}</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {question.options.map((option, k) => (
+              <li
+                key={k}
+                className={cn(
+                  "flex items-center gap-3 border p-4 text-lg",
+                  room.key ? (correct.has(k) ? "border-success bg-success/10" : "border-border opacity-70") : "border-border",
+                )}
+              >
+                <span className="font-bold">{LETTERS[k]}</span>
+                <span className="flex-1">{option}</span>
+                {room.key && correct.has(k) ? (
+                  <span className="flex items-center gap-1 text-sm font-medium">
+                    <Check aria-hidden className="size-4" />
+                    {r.correctAnswer}
+                  </span>
+                ) : null}
+                {room.tally ? <span className="text-sm text-muted-foreground">{fmt(r.chosen, { n: String(room.tally[k] ?? 0) })}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {room.state === "finished" ? <Results id={id} t={t} locale={locale} /> : null}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {room.leaderboard.length > 0 && room.state !== "lobby" ? (
+          <section className="space-y-2">
+            <h2 className="font-semibold">{r.leaderboard}</h2>
+            <ol className="divide-y divide-border border border-border bg-card">
+              {room.leaderboard.map((p) => (
+                <li key={`${p.rank}-${p.nickname}`} className="flex items-center gap-3 px-4 py-2">
+                  <span className="w-6 font-bold">{p.rank}</span>
+                  <span className="flex-1">{p.nickname}</span>
+                  <span className="font-mono">{p.score}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+        <section className="space-y-2">
+          <h2 className="font-semibold">{fmt(r.participants, { n: String(active.length) })}</h2>
+          {active.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{room.state === "lobby" ? r.waiting : r.noParticipants}</p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {active.map((p) => (
+                <li key={p.id} className={cn("flex items-center gap-1 border bg-card py-1 pl-3 pr-1 text-sm", p.answered && asking ? "border-primary" : "border-border")}>
+                  {p.answered && asking ? <Check aria-hidden className="size-3.5 text-primary" /> : null}
+                  <span>{p.nickname}</span>
+                  {p.registered ? <span className="sr-only">({r.registered})</span> : null}
+                  {room.state !== "finished" ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={fmt(r.kick, { name: p.nickname })}
+                      title={fmt(r.kick, { name: p.nickname })}
+                      onClick={() => window.confirm(fmt(r.kickConfirm, { name: p.nickname })) && control("kick", { participantId: p.id })}
+                    >
+                      <UserX aria-hidden />
+                    </Button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <Link className="inline-block text-sm text-primary underline-offset-4 hover:underline" href={`/${locale}/teacher/games`}>
+        {r.backToRooms}
+      </Link>
+    </div>
+  );
+}
+
+type Results = {
+  participants: { rank: number; nickname: string; score: number; correct: number; answered: number }[];
+  questions: { index: number; text: string; answered: number; correct: number }[];
+};
+
+/** Итоги: загружаются один раз после завершения; Excel — тем же адресом через сайт. */
+function Results({ id, t, locale }: { id: string; t: T; locale: Locale }) {
+  const r = t.room;
+  const [data, setData] = useState<Results | null>(null);
+  useEffect(() => {
+    let stopped = false;
+    void api("GET", `/game-sessions/${id}/results`).then(async (response) => {
+      if (response.ok && !stopped) setData((await response.json()) as Results);
+    });
+    return () => {
+      stopped = true;
+    };
+  }, [id]);
+
+  return (
+    <section className="space-y-4 border border-border bg-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold">{r.results}</h2>
+        <Button asChild variant="outline">
+          <a href={`/api/v1/game-sessions/${id}/results.xlsx?locale=${locale}`} download>
+            <Download aria-hidden />
+            {r.downloadExcel}
+          </a>
+        </Button>
+      </div>
+      {data ? (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-muted-foreground">
+                <th className="py-2 pr-2 font-medium">{r.rank}</th>
+                <th className="py-2 pr-2 font-medium">{r.nickname}</th>
+                <th className="py-2 pr-2 text-right font-medium">{r.score}</th>
+                <th className="py-2 text-right font-medium">{r.correctCount}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.participants.map((p) => (
+                <tr key={`${p.rank}-${p.nickname}`} className="border-b border-border">
+                  <td className="py-2 pr-2 font-bold">{p.rank}</td>
+                  <td className="py-2 pr-2">{p.nickname}</td>
+                  <td className="py-2 pr-2 text-right font-mono">{p.score}</td>
+                  <td className="py-2 text-right">
+                    {p.correct}/{data.questions.length}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="space-y-2">
+            <h3 className="font-medium">{r.resultsQuestions}</h3>
+            <ol className="space-y-2 text-sm">
+              {data.questions.map((q) => (
+                <li key={q.index} className="flex gap-3">
+                  <span className="w-6 shrink-0 font-bold">{q.index + 1}</span>
+                  <span className="flex-1">{q.text}</span>
+                  <span className="shrink-0 text-muted-foreground">{fmt(r.correctRate, { n: String(q.correct), total: String(q.answered) })}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}

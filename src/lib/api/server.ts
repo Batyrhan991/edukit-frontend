@@ -25,6 +25,10 @@ export type Subscription = components["schemas"]["SubscriptionResponse"];
 export type Payment = components["schemas"]["PaymentResponse"];
 export type PromoCode = components["schemas"]["PromoCodeResponse"];
 export type AiBudget = components["schemas"]["AiBudgetResponse"];
+export type GameData = components["schemas"]["GameResponse"];
+export type GamePage = components["schemas"]["GamePage"];
+export type GameSessionListItem = components["schemas"]["GameSessionListItem"];
+export type GameResults = components["schemas"]["GameResults"];
 
 const SESSION_COOKIE = "edukit_session";
 
@@ -121,6 +125,37 @@ export async function getDocument(id: string): Promise<ApiResult<DocumentData>> 
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/documents/{id}", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function listGames(): Promise<ApiResult<GamePage>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/games", { params: { query: { limit: 100 } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getGame(id: string): Promise<ApiResult<GameData>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/games/{id}", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function listGameSessions(): Promise<ApiResult<GameSessionListItem[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/game-sessions", { signal: AbortSignal.timeout(5000) }));
+}
+
+/** Снимок комнаты для учителя (для первого показа экрана; дальше — обновления в браузере). */
+export async function getGameSession(id: string): Promise<ApiResult<unknown>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/game-sessions/{id}", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getGameResults(id: string): Promise<ApiResult<GameResults>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/game-sessions/{id}/results", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
 }
 
 export async function getAdminOverview(): Promise<ApiResult<AdminOverview>> {

@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, FolderOpen, LayoutDashboard, Library, MessageSquare, Presentation, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
+import { CreditCard, FolderOpen, Gamepad2, LayoutDashboard, Library, MessageSquare, Presentation, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
@@ -13,12 +13,13 @@ const ICONS: Record<CabinetSection, LucideIcon> = {
   chat: MessageSquare,
   documents: FolderOpen,
   presentations: Presentation,
+  games: Gamepad2,
   library: Library,
   billing: CreditCard,
   admin: ShieldCheck,
 };
 
-type Props = { locale: Locale; labels: Record<CabinetSection, string>; label: string; isAdmin: boolean; billing?: boolean; chat?: boolean };
+type Props = { locale: Locale; labels: Record<CabinetSection, string>; label: string; isAdmin: boolean; billing?: boolean; chat?: boolean; games?: boolean };
 
 /** Пункты меню с подсветкой текущего раздела. «Администрирование» — только администратору, «Тариф» — при включённой оплате (права проверяет API). */
 export function SidebarNav(props: Props) {
@@ -26,11 +27,11 @@ export function SidebarNav(props: Props) {
 }
 
 /** Те же пункты без подсветки — пока адрес страницы неизвестен (внутри Suspense). */
-export function SidebarLinks({ locale, labels, label, isAdmin, billing = false, chat = false, active = null }: Props & { active?: CabinetSection | null }) {
+export function SidebarLinks({ locale, labels, label, isAdmin, billing = false, chat = false, games = false, active = null }: Props & { active?: CabinetSection | null }) {
   return (
     <nav aria-label={label}>
       <ul className="space-y-0.5">
-        {CABINET_SECTIONS.filter((s) => (s !== "admin" || isAdmin) && (s !== "billing" || billing) && (s !== "chat" || chat)).map((section) => {
+        {CABINET_SECTIONS.filter((s) => (s !== "admin" || isAdmin) && (s !== "billing" || billing) && (s !== "chat" || chat) && (s !== "games" || games)).map((section) => {
           const Icon = ICONS[section];
           const current = active === section;
           return (

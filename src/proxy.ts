@@ -20,6 +20,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Не трогаем служебные пути Next.js, прокси API и статические файлы с расширением.
-  matcher: ["/((?!_next|api|.*\\..*).*)"],
+  // Не трогаем служебные пути Next.js, прокси API, канал игр (/hubs, ADR-0070) и статические файлы с расширением.
+  matcher: ["/((?!_next|api|hubs|.*\\..*).*)"],
 };

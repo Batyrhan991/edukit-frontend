@@ -23,6 +23,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Канал игровых комнат (ADR-0070). На сервере его до сайта перехватывает nginx и ведёт прямо в API (WebSocket);
+  // здесь — запасной путь для разработки: SignalR сам перейдёт на SSE или long polling, если WebSocket не пройдёт.
+  async rewrites() {
+    const api = process.env.EDUKIT_API_URL ?? "http://localhost:5080";
+    return [{ source: "/hubs/:path*", destination: `${api}/hubs/:path*` }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
