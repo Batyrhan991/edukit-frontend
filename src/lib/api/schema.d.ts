@@ -1632,41 +1632,42 @@ export interface components {
             externalId: string;
         };
         JsonElement: unknown;
-        KspBlock: {
-            kind: string;
-            label: null | string;
-            text: string;
-        };
         KspDocument: {
             topic: string;
             subject: string;
             grade: string;
-            lessonType: string;
-            lessonObjectives: string[];
+            section: null | string;
             learningObjectives: components["schemas"]["KspLearningObjective"][];
-            passport: components["schemas"]["KspPassportStage"][];
-            flow: components["schemas"]["KspFlowStage"][];
-            differentiation: null | string;
-            assessment: null | string;
+            goals: components["schemas"]["KspGoals"];
+            values: string;
+            phases: components["schemas"]["KspPhase"][];
             homework: null | string;
-            resources: string[];
+            /** Format: int32 */
+            totalPoints: number | string;
             sources: components["schemas"]["KspSource"][];
             warnings: string[];
+            header?: null | components["schemas"]["KspHeader"];
         };
-        KspFlowStage: {
-            stage: string;
-            blocks: components["schemas"]["KspBlock"][];
+        KspGoals: {
+            all: string;
+            most: string;
+            some: string;
+        };
+        KspHeader: {
+            teacherName: null | string;
+            date: null | string;
+            /** Format: int32 */
+            lessonNumber: null | number | string;
         };
         KspLearningObjective: {
             code: string;
             text: string;
         };
-        KspPassportStage: {
-            stage: string;
+        KspPhase: {
+            kind: string;
             /** Format: int32 */
             minutes: number | string;
-            teacherActivity: string;
-            studentActivity: string;
+            steps: components["schemas"]["KspStep"][];
         };
         KspRequest: {
             subject: string;
@@ -1678,10 +1679,28 @@ export interface components {
             lessonObjectives: null | string[];
             notes: null | string;
             language: string;
+            section?: null | string;
+            /** Format: int32 */
+            lessonNumber?: null | number | string;
+            lessonDate?: null | string;
+            /** @default true */
+            includeAiElement: boolean;
         };
         KspSource: {
             id: string;
             title: string;
+        };
+        KspStep: {
+            title: string;
+            /** Format: int32 */
+            minutes: number | string;
+            teacherActivity: string;
+            studentActivity: string;
+            assessment: string;
+            /** Format: int32 */
+            points: number | string;
+            resources: string;
+            aiElement: boolean;
         };
         KtpPlan: {
             title: string;

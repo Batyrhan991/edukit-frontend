@@ -4574,42 +4574,18 @@
         }
       },
       "JsonElement": { },
-      "KspBlock": {
-        "required": [
-          "kind",
-          "label",
-          "text"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string"
-          },
-          "label": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "text": {
-            "type": "string"
-          }
-        }
-      },
       "KspDocument": {
         "required": [
           "topic",
           "subject",
           "grade",
-          "lessonType",
-          "lessonObjectives",
+          "section",
           "learningObjectives",
-          "passport",
-          "flow",
-          "differentiation",
-          "assessment",
+          "goals",
+          "values",
+          "phases",
           "homework",
-          "resources",
+          "totalPoints",
           "sources",
           "warnings"
         ],
@@ -4624,14 +4600,11 @@
           "grade": {
             "type": "string"
           },
-          "lessonType": {
-            "type": "string"
-          },
-          "lessonObjectives": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "section": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "learningObjectives": {
             "type": "array",
@@ -4639,29 +4612,17 @@
               "$ref": "#/components/schemas/KspLearningObjective"
             }
           },
-          "passport": {
+          "goals": {
+            "$ref": "#/components/schemas/KspGoals"
+          },
+          "values": {
+            "type": "string"
+          },
+          "phases": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/KspPassportStage"
+              "$ref": "#/components/schemas/KspPhase"
             }
-          },
-          "flow": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/KspFlowStage"
-            }
-          },
-          "differentiation": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "assessment": {
-            "type": [
-              "null",
-              "string"
-            ]
           },
           "homework": {
             "type": [
@@ -4669,11 +4630,13 @@
               "string"
             ]
           },
-          "resources": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "totalPoints": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           },
           "sources": {
             "type": "array",
@@ -4686,24 +4649,66 @@
             "items": {
               "type": "string"
             }
+          },
+          "header": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KspHeader"
+              }
+            ]
           }
         }
       },
-      "KspFlowStage": {
+      "KspGoals": {
         "required": [
-          "stage",
-          "blocks"
+          "all",
+          "most",
+          "some"
         ],
         "type": "object",
         "properties": {
-          "stage": {
+          "all": {
             "type": "string"
           },
-          "blocks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/KspBlock"
-            }
+          "most": {
+            "type": "string"
+          },
+          "some": {
+            "type": "string"
+          }
+        }
+      },
+      "KspHeader": {
+        "required": [
+          "teacherName",
+          "date",
+          "lessonNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "teacherName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lessonNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -4722,16 +4727,15 @@
           }
         }
       },
-      "KspPassportStage": {
+      "KspPhase": {
         "required": [
-          "stage",
+          "kind",
           "minutes",
-          "teacherActivity",
-          "studentActivity"
+          "steps"
         ],
         "type": "object",
         "properties": {
-          "stage": {
+          "kind": {
             "type": "string"
           },
           "minutes": {
@@ -4742,11 +4746,11 @@
             ],
             "format": "int32"
           },
-          "teacherActivity": {
-            "type": "string"
-          },
-          "studentActivity": {
-            "type": "string"
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KspStep"
+            }
           }
         }
       },
@@ -4803,6 +4807,31 @@
           },
           "language": {
             "type": "string"
+          },
+          "section": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lessonNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lessonDate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "includeAiElement": {
+            "type": "boolean",
+            "default": true
           }
         }
       },
@@ -4818,6 +4847,55 @@
           },
           "title": {
             "type": "string"
+          }
+        }
+      },
+      "KspStep": {
+        "required": [
+          "title",
+          "minutes",
+          "teacherActivity",
+          "studentActivity",
+          "assessment",
+          "points",
+          "resources",
+          "aiElement"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "minutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "teacherActivity": {
+            "type": "string"
+          },
+          "studentActivity": {
+            "type": "string"
+          },
+          "assessment": {
+            "type": "string"
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "resources": {
+            "type": "string"
+          },
+          "aiElement": {
+            "type": "boolean"
           }
         }
       },

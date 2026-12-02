@@ -85,22 +85,28 @@ test.describe("lesson plan generator (live, sample AI)", () => {
     const plan = page.getByTestId("ksp-document");
     await expect(plan).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Учебный пример: настоящий AI ещё не подключён")).toBeVisible();
-    await expect(plan.getByRole("heading", { name: "Образы-персонажи в рассказе «Телеграмма»" })).toBeVisible();
-    await expect(plan.getByRole("heading", { name: "Паспорт урока" })).toBeVisible();
-    await expect(plan.getByRole("table")).toContainText("Организационный момент");
-    await expect(plan.getByRole("heading", { name: "Ход урока" })).toBeVisible();
+    // Бланк ҚМЖ (ADR-0067): министерство, заголовок, таблица с шапкой и ходом урока по частям.
+    await expect(plan).toContainText("Министерство просвещения Республики Казахстан");
+    await expect(plan.getByRole("heading", { name: "Краткосрочный план урока" })).toBeVisible();
+    const form = plan.getByRole("table");
+    await expect(form).toContainText("Образы-персонажи в рассказе «Телеграмма»");
+    await expect(form).toContainText("ФИО педагога:");
+    await expect(form).toContainText("Тест Учитель"); // имя из профиля
+    await expect(form).toContainText("Начало урока");
+    await expect(form).toContainText("Элемент ИИ");
+    await expect(plan).toContainText("Проверено");
     await expect(credits).toContainText("Кредиты: 27");
 
     // Открыть план в редакторе, поправить, сохранить и открыть заново.
     await page.getByRole("button", { name: "Открыть в редакторе" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/documents\/[0-9a-f-]{36}$/);
     const editor = page.getByRole("textbox", { name: "Образы-персонажи в рассказе «Телеграмма»" });
-    await expect(editor).toContainText("Паспорт урока");
-    await expect(editor).toContainText("Учитель: ");
+    await expect(editor).toContainText("Краткосрочный план урока");
+    await expect(editor).toContainText("Действия педагога");
     await expect(page.getByTestId("save-state")).toHaveText("Сохранено");
 
     await page.getByLabel("Название документа").fill("КСП 7 класс — Телеграмма");
-    await editAtStart(page, editor.getByRole("heading", { name: "Образы-персонажи в рассказе «Телеграмма»" }), "Правка учителя. ");
+    await editAtStart(page, editor.getByRole("heading", { name: "Краткосрочный план урока" }), "Правка учителя. ");
     await expect(page.getByTestId("save-state")).toHaveText("Есть несохранённые изменения");
     const saved = page.waitForResponse((r) => r.url().includes("/api/v1/documents/") && r.request().method() === "PUT");
     await page.getByRole("button", { name: "Сохранить" }).click();
@@ -112,7 +118,7 @@ test.describe("lesson plan generator (live, sample AI)", () => {
     const documentUrl = page.url();
     await page.reload();
     await expect(page.getByLabel("Название документа")).toHaveValue("КСП 7 класс — Телеграмма");
-    await expect(page.getByRole("textbox", { name: "КСП 7 класс — Телеграмма" })).toContainText("Правка учителя. Образы-персонажи");
+    await expect(page.getByRole("textbox", { name: "КСП 7 класс — Телеграмма" })).toContainText("Правка учителя. Краткосрочный план урока");
 
     // Скачивание сохранённой версии в Word и PDF (через прокси, с именем файла из названия).
     for (const [button, extension] of [["Скачать Word", "docx"], ["Скачать PDF", "pdf"]] as const) {
