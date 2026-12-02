@@ -139,11 +139,12 @@ test.describe("two-step sign-in (live)", () => {
     await expect(page).toHaveURL(/\/ru\/admin$/);
     await expect(page.getByRole("heading", { name: "Администрирование" })).toBeVisible();
 
-    const games = page.getByRole("listitem").filter({ hasText: "Игры" });
-    await games.getByRole("button", { name: "Включить" }).click();
-    await expect(games).toContainText("Включён");
-    await games.getByRole("button", { name: "Выключить" }).click();
-    await expect(games).toContainText("Выключен");
+    // Модуль, который пока выключен везде («Игры» включены в разработке и есть в боковом меню — ADR-0070).
+    const flag = page.getByRole("listitem").filter({ hasText: "Учреждения и классы" });
+    await flag.getByRole("button", { name: "Включить" }).click();
+    await expect(flag).toContainText("Включён");
+    await flag.getByRole("button", { name: "Выключить" }).click();
+    await expect(flag).toContainText("Выключен");
     await expect(page.getByRole("listitem").filter({ hasText: "Реальные платежи" })).toContainText("Только на сервере");
     await expect(page.getByRole("table")).toContainText("admin.feature_flag.changed");
 

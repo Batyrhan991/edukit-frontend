@@ -13,7 +13,7 @@ const UPLOAD_PATH = /^chat\/conversations\/[0-9a-f-]{36}\/attachments$/i;
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024 + 64 * 1024;
 const UPLOAD_TIMEOUT_MS = 120_000;
 
-const forwardedRequestHeaders = ["accept", "accept-language", "content-type", "cookie", "idempotency-key", "user-agent", "x-correlation-id", "x-edukit-csrf"];
+const forwardedRequestHeaders = ["accept", "accept-language", "content-type", "cookie", "idempotency-key", "user-agent", "x-correlation-id", "x-edukit-csrf", "x-game-token"];
 // location — перенаправления входа через Google (на accounts.google.com и обратно на страницы сайта).
 const forwardedResponseHeaders = ["content-type", "content-disposition", "x-correlation-id", "retry-after", "location"];
 
