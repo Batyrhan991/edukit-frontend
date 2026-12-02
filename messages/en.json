@@ -1219,7 +1219,10 @@
     "themes": {
       "ocean": "Ocean Blue",
       "classic": "Light and strict",
-      "bright": "Bright (primary school)"
+      "bright": "Bright (primary school)",
+      "navy": "Navy",
+      "nature": "Nature (green)",
+      "sunset": "Sunset (warm)"
     },
     "notesHint": "For example: “more comparisons”, “simple words for grade 5”. No names, phone numbers or IIN.",
     "submit": "Create presentation",
@@ -1323,9 +1326,22 @@
         "tooMany": "Too many requests. Wait a minute.",
         "importFailed": "Could not save the image. Choose another one or try later.",
         "unsupported": "This image does not fit (JPEG or PNG up to 5 MB). Choose another one.",
-        "limit": "Too many images saved (up to 300)."
-      }
-    }
+        "limit": "Too many images saved (up to 300).",
+        "promptLength": "Describe the picture in 3 to 300 characters.",
+        "personal": "Remove names, phone numbers and IIN from the description.",
+        "noCredits": "Not enough credits: 2 are needed.",
+        "budget": "The shared AI budget for this month is used up. No credits were spent.",
+        "aiUnavailable": "AI drawing is not available yet (billing is not enabled for the Google key). No credits were spent — pick a photo above."
+      },
+      "aiTitle": "Draw with AI",
+      "aiHint": "AI draws an illustration from your description. Costs 2 credits; if drawing fails, no credits are spent. No names, phone numbers or IIN.",
+      "aiPrompt": "What to draw? For example: the water cycle",
+      "aiSubmit": "Draw · 2 credits",
+      "aiDrawing": "Drawing…"
+    },
+    "autoImages": "Pick photos for slides (open licenses)",
+    "picking": "Picking pictures: {done} of {total}…",
+    "picked": "Pictures picked: {n}. You can replace or remove them in the editor."
   },
   "publicLibrary": {
     "title": "Shared library",

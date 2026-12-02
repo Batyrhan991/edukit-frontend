@@ -198,7 +198,7 @@ export function applyTheme(deck: Deck, theme: ThemeId): Deck {
             ? e
             : e.type === "text"
               ? { ...e, color: pick(e.color, titleSlide ? ["titleText", "title", "text", "accent"] : ["title", "text", "accent", "titleText"]) ?? undefined }
-              : { ...e, fill: pick(e.fill, ["accent", "background", "titleBackground"]), stroke: pick(e.stroke, ["accent", "title", "text"]) },
+              : { ...e, fill: pick(e.fill, ["accent", "soft", "deep", "background", "titleBackground"]), stroke: pick(e.stroke, ["accent", "title", "text"]) },
         ),
       };
     }),
@@ -208,7 +208,7 @@ export function applyTheme(deck: Deck, theme: ThemeId): Deck {
 /** Цвета, которые предлагаются в панели: цвета шаблона и нейтральные. */
 export function palette(theme: ThemeId): string[] {
   const c = THEME_COLORS[theme];
-  return [...new Set([c.title, c.text, c.accent, c.background, c.titleBackground, c.titleText, "#FFFFFF", "#000000", "#B91C1C", "#15803D"].map((v) => v.toUpperCase()))];
+  return [...new Set([c.title, c.text, c.accent, c.background, c.titleBackground, c.titleText, c.soft, c.deep, "#FFFFFF", "#000000", "#B91C1C", "#15803D"].map((v) => v.toUpperCase()))];
 }
 
 /** История правок для «Отменить» и «Повторить»: до 50 шагов. */

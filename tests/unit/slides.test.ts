@@ -6,6 +6,7 @@ import {
   presentationToDeck,
   SLIDE_H,
   SLIDE_W,
+  THEME_COLORS,
   THEMES,
   validatePresentationForm,
   type PresentationDocument,
@@ -47,6 +48,11 @@ const pres: PresentationDocument = {
 };
 
 const color = /^#[0-9A-F]{6}$/i;
+// Широкая картинка для титульного, высокая — для списка (ADR-0068).
+const images = {
+  1: { id: "11111111-1111-1111-1111-111111111111", credit: "Фото: Автор, CC BY", width: 1600, height: 900 },
+  2: { id: "22222222-2222-2222-2222-222222222222", credit: "Фото: Автор, CC0", width: 600, height: 1200 },
+};
 
 describe("slides", () => {
   it("validates the form", () => {
@@ -57,8 +63,8 @@ describe("slides", () => {
     expect(validatePresentationForm({ ...form, theme: "neon" as PresentationForm["theme"] }).theme).toBe("unsupported");
   });
 
-  it.each(THEMES)("theme %s produces slides that follow the server rules (slides-v1)", (theme) => {
-    const deck = presentationToDeck(pres, theme);
+  it.each(THEMES.flatMap((t) => [[t, false], [t, true]] as const))("theme %s (images: %s) produces slides that follow the server rules (slides-v1)", (theme, withImages) => {
+    const deck = presentationToDeck(pres, theme, withImages ? images : {});
     expect(isDeck(deck)).toBe(true);
     expect(deck.theme).toBe(theme);
     expect(deck.slides.map((s) => s.layout)).toEqual(["title", "bullets", "two_columns", "quote", "bullets"]);
@@ -93,6 +99,28 @@ describe("slides", () => {
     expect(texts(1)).toContain(["Первый пункт", "Второй пункт", "x".repeat(200)].join("\n"));
     expect(texts(2)).toEqual(expect.arrayContaining(["Настя", "Катерина Петровна", "Город", "Деревня\nОжидание"]));
     expect(texts(3)).toEqual(["Цитата из рассказа.", "— К. Паустовский"]); // у цитаты без заголовка нет пустого заголовка
+  });
+
+  it("places picked pictures on the right and narrows the text", () => {
+    const deck = presentationToDeck(pres, "nature", images);
+    const image = (i: number) => deck.slides[i].elements.find((e) => e.type === "image");
+    expect(image(0)).toMatchObject({ imageId: images[1].id, credit: images[1].credit });
+    expect(image(1)).toMatchObject({ imageId: images[2].id });
+    expect(image(2)).toBeUndefined();
+    const body = deck.slides[1].elements.find((e) => e.id === "body")!;
+    expect(body.x + body.w).toBeLessThanOrEqual(image(1)!.x);
+    // Тексты слайда с картинкой те же, что и без неё.
+    const texts = (d: typeof deck) => d.slides[0].elements.flatMap((e) => (e.type === "text" ? [e.text] : []));
+    expect(texts(deck)).toEqual(texts(presentationToDeck(pres, "nature")));
+  });
+
+  it.each(THEMES)("theme %s has decoration colours apart from the others", (theme) => {
+    // Мягкий и глубокий тона не совпадают с другими цветами шаблона — иначе смена шаблона спутает фигуры и текст.
+    const { soft, deep, ...rest } = THEME_COLORS[theme];
+    const others = Object.values(rest).map((v) => v.toUpperCase());
+    expect(others).not.toContain(soft.toUpperCase());
+    expect(others).not.toContain(deep.toUpperCase());
+    expect(soft.toUpperCase()).not.toBe(deep.toUpperCase());
   });
 
   it("shrinks long lists and reads column headings", () => {
