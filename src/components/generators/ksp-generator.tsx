@@ -27,7 +27,19 @@ function newKey(): string {
   return crypto.randomUUID().replaceAll("-", "");
 }
 
-type Form = { subject: string; grade: string; topic: string; duration: string; lessonType: string; objectives: string; notes: string; language: Locale };
+type Form = {
+  subject: string;
+  grade: string;
+  topic: string;
+  duration: string;
+  lessonType: string;
+  objectives: string;
+  notes: string;
+  language: Locale;
+  section: string;
+  lessonNumber: string;
+  lessonDate: string;
+};
 
 export function KspGenerator({
   t,
@@ -42,7 +54,20 @@ export function KspGenerator({
 }) {
   const router = useRouter();
   const [opening, setOpening] = useState(false);
-  const [form, setForm] = useState<Form>({ subject: "", grade: "", topic: "", duration: "45", lessonType: "", objectives: "", notes: "", language: locale });
+  const [form, setForm] = useState<Form>({
+    subject: "",
+    grade: "",
+    topic: "",
+    duration: "45",
+    lessonType: "",
+    objectives: "",
+    notes: "",
+    language: locale,
+    section: "",
+    lessonNumber: "",
+    lessonDate: "",
+  });
+  const [aiElement, setAiElement] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<ErrorKey | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -93,6 +118,8 @@ export function KspGenerator({
     if (!form.topic.trim()) local.topic = "required";
     const duration = Number(form.duration);
     if (!Number.isInteger(duration) || duration < 20 || duration > 180) local.durationMinutes = "out_of_range";
+    const lessonNumber = form.lessonNumber.trim() ? Number(form.lessonNumber) : null;
+    if (lessonNumber !== null && (!Number.isInteger(lessonNumber) || lessonNumber < 1 || lessonNumber > 500)) local.lessonNumber = "out_of_range";
     setErrors(local);
     setError(null);
     setNotice(null);
@@ -109,6 +136,10 @@ export function KspGenerator({
       lessonObjectives: objectives,
       notes: form.notes.trim() || null,
       language: form.language,
+      section: form.section.trim() || null,
+      lessonNumber,
+      lessonDate: form.lessonDate || null,
+      includeAiElement: aiElement,
     }, { "Idempotency-Key": keyRef.current });
 
     if (response.ok) {
@@ -133,11 +164,10 @@ export function KspGenerator({
   async function openInEditor() {
     if (!generation?.ksp) return;
     setOpening(true);
-    const labels = docLabels[(generation.language as Locale) in docLabels ? (generation.language as Locale) : locale];
     const response = await api("POST", "/documents", {
       title: generation.ksp.topic.slice(0, 200),
       kind: "ksp",
-      content: kspToDoc(generation.ksp, labels),
+      content: kspToDoc(generation.ksp, planLabels),
       sourceGenerationId: generation.id,
     });
     if (response.ok) {
@@ -155,6 +185,9 @@ export function KspGenerator({
     if (response.ok) setGeneration((await response.json()) as Generation);
   }
 
+  // Подписи бланка — на языке плана (ADR-0067), а не интерфейса.
+  const planLanguage = generation && generation.language in docLabels ? (generation.language as Locale) : form.language;
+  const planLabels = docLabels[planLanguage].kmzh;
   const fieldMessage = (code?: string) => (code ? ((t.errors as Record<string, string>)[code] ?? t.errors.unknown) : undefined);
   const done = generation?.status === "Succeeded" && generation.ksp;
 
@@ -184,6 +217,9 @@ export function KspGenerator({
               {(a) => <TextInput {...a} name="durationMinutes" type="number" inputMode="numeric" min={20} max={180} value={form.duration} onChange={set("duration")} />}
             </Field>
           </div>
+          <Field label={t.form.section} error={fieldMessage(errors.section)}>
+            {(a) => <TextInput {...a} name="section" value={form.section} onChange={set("section")} maxLength={200} />}
+          </Field>
           <Field label={t.topic} error={fieldMessage(errors.topic)}>
             {(a) => <TextInput {...a} name="topic" value={form.topic} onChange={set("topic")} maxLength={200} />}
           </Field>
@@ -196,6 +232,31 @@ export function KspGenerator({
           <Field label={t.notes} hint={t.notesHint} error={fieldMessage(errors.notes)}>
             {(a) => <textarea {...a} name="notes" rows={3} maxLength={1000} className={fieldClass} value={form.notes} onChange={set("notes")} />}
           </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t.form.lessonNumber} error={fieldMessage(errors.lessonNumber)}>
+              {(a) => <TextInput {...a} name="lessonNumber" type="number" inputMode="numeric" min={1} max={500} value={form.lessonNumber} onChange={set("lessonNumber")} />}
+            </Field>
+            <Field label={t.form.lessonDate} error={fieldMessage(errors.lessonDate)}>
+              {(a) => <TextInput {...a} name="lessonDate" type="date" value={form.lessonDate} onChange={set("lessonDate")} />}
+            </Field>
+          </div>
+          <p className="text-xs text-muted-foreground">{t.form.headerHint}</p>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="includeAiElement"
+              checked={aiElement}
+              onChange={(e) => {
+                setAiElement(e.target.checked);
+                keyRef.current = newKey();
+              }}
+              className="mt-1 size-4 accent-primary"
+            />
+            <span>
+              <span className="font-medium">{t.form.aiElement}</span>
+              <span className="block text-muted-foreground">{t.form.aiElementHint}</span>
+            </span>
+          </label>
           <Field label={t.language} error={fieldMessage(errors.language)}>
             {(a) => (
               <select {...a} name="language" className={`${fieldClass} h-10 py-0`} value={form.language} onChange={set("language")}>
@@ -243,7 +304,7 @@ export function KspGenerator({
               <FilePenLine aria-hidden />
               {t.openInEditor}
             </Button>
-            <KspView t={t} ksp={generation.ksp!} />
+            <KspView labels={planLabels} ksp={generation.ksp!} />
           </div>
         ) : null}
       </div>
