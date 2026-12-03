@@ -73,6 +73,22 @@ describe("word games draft (ADR-0072)", () => {
     expect(hasErrors(validateDraft(draft("truefalse", { text: "Земля круглая" })))).toBe(false);
   });
 
+  it("handles sequence and sorting (ADR-0073)", () => {
+    expect(definitionFromDraft(draft("sequence", { text: "По порядку", items: ["Раз", " Два ", "Три", ""] })).questions[0]).toMatchObject({ items: ["Раз", "Два", "Три"] });
+    expect(validateDraft(draft("sequence", { text: "?", items: ["Раз", "Два"] })).questions[0]).toEqual(["sequenceItems"]);
+    expect(validateDraft(draft("sequence", { text: "?", items: ["Раз", "раз", "Два"] })).questions[0]).toEqual(["duplicate"]);
+    const sorting = draft("sorting", { text: "По группам", categories: ["Звери", "Птицы", ""], sortItems: [{ text: "Кошка", category: 0 }, { text: "Орёл", category: 1 }, { text: "", category: 0 }] });
+    expect(definitionFromDraft(sorting).questions[0]).toMatchObject({ categories: ["Звери", "Птицы"], items: [{ text: "Кошка", category: 0 }, { text: "Орёл", category: 1 }] });
+    expect(hasErrors(validateDraft(sorting))).toBe(false);
+    expect(validateDraft(draft("sorting", { text: "?", categories: ["Одна"], sortItems: [{ text: "a", category: 0 }, { text: "b", category: 0 }] })).questions[0]).toEqual(["categories"]);
+    // Сохранённая игра: порядок показа и ключ → пункты в верном порядке / с группами.
+    expect(draftFromDefinition("sequence", "И", { questions: [{ text: "?", items: ["B", "C", "A"], order: [2, 0, 1] }] }).questions[0].items).toEqual(["A", "B", "C"]);
+    expect(draftFromDefinition("sorting", "И", { questions: [{ text: "?", categories: ["X", "Y"], items: ["a", "b"], groups: [1, 0] }] }).questions[0].sortItems).toEqual([
+      { text: "a", category: 1 },
+      { text: "b", category: 0 },
+    ]);
+  });
+
   it("restores matching pairs from the stored lefts, rights and match", () => {
     const restored = draftFromDefinition("matching", "Игра", { questions: [{ text: "?", lefts: ["a", "b"], rights: ["2", "1"], match: [1, 0] }] });
     expect(restored.questions[0].pairs).toEqual([{ left: "a", right: "1" }, { left: "b", right: "2" }]);

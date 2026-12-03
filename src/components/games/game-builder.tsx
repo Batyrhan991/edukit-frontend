@@ -146,7 +146,7 @@ export function GameBuilder({ locale, t, initial, saved: initialSaved }: { local
               </div>
               <div className="space-y-1">
                 <label htmlFor={textId} className="text-sm font-medium">
-                  {draft.type === "truefalse" ? b.statement : draft.type === "gaps" ? b.sentence : draft.type === "matching" ? b.task : b.questionText}
+                  {draft.type === "truefalse" ? b.statement : draft.type === "gaps" ? b.sentence : draft.type === "quiz" ? b.questionText : b.task}
                 </label>
                 <textarea
                   id={textId}
@@ -229,6 +229,10 @@ function QuestionFields({ type, ...props }: Fields & { type: GameDraft["type"] }
       return <GapsFields {...props} />;
     case "matching":
       return <MatchingFields {...props} />;
+    case "sequence":
+      return <SequenceFields {...props} />;
+    case "sorting":
+      return <SortingFields {...props} />;
     default:
       return <QuizFields {...props} />;
   }
@@ -382,5 +386,125 @@ function MatchingFields({ q, b, set }: Fields) {
         </Button>
       ) : null}
     </fieldset>
+  );
+}
+
+/** Список строк с добавлением и удалением: пункты последовательности и названия групп сортировки. */
+function TextList({ values, min, max, maxLength, label, addLabel, removeLabel, onChange }: {
+  values: string[];
+  min: number;
+  max: number;
+  maxLength: number;
+  label: (n: string) => string;
+  addLabel: string;
+  removeLabel: (n: string) => string;
+  onChange: (values: string[]) => void;
+}) {
+  return (
+    <>
+      {values.map((value, k) => (
+        <div key={k} className="flex items-center gap-2">
+          <span aria-hidden className="w-6 shrink-0 text-center font-semibold text-muted-foreground">
+            {k + 1}
+          </span>
+          <input className={`${fieldClass} h-10`} value={value} maxLength={maxLength} aria-label={label(String(k + 1))} onChange={(e) => onChange(values.map((v, j) => (j === k ? e.target.value : v)))} />
+          <Button type="button" variant="ghost" size="icon-lg" disabled={values.length <= min} aria-label={removeLabel(String(k + 1))} title={removeLabel(String(k + 1))} onClick={() => onChange(values.filter((_, j) => j !== k))}>
+            <X aria-hidden />
+          </Button>
+        </div>
+      ))}
+      {values.length < max ? (
+        <Button type="button" variant="outline" size="sm" onClick={() => onChange([...values, ""])}>
+          <Plus aria-hidden />
+          {addLabel}
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+function SequenceFields({ q, b, set }: Fields) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">{b.itemsLegend}</legend>
+      <TextList
+        values={q.items}
+        min={3}
+        max={8}
+        maxLength={QUIZ_LIMITS.maxOption}
+        label={(n) => fmt(b.item, { n })}
+        addLabel={b.addItem}
+        removeLabel={(n) => fmt(b.removeItem, { n })}
+        onChange={(items) => set({ items })}
+      />
+    </fieldset>
+  );
+}
+
+function SortingFields({ q, b, set }: Fields) {
+  const removeCategory = (categories: string[]) => {
+    // Убранная группа: её пункты переходят в первую, номера следующих групп сдвигаются.
+    const removed = q.categories.findIndex((c, i) => categories[i] !== c);
+    set({ categories, sortItems: q.sortItems.map((i) => ({ ...i, category: i.category === removed ? 0 : i.category > removed ? i.category - 1 : i.category })) });
+  };
+  return (
+    <div className="space-y-4">
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">{b.categoriesLegend}</legend>
+        <TextList
+          values={q.categories}
+          min={2}
+          max={4}
+          maxLength={100}
+          label={(n) => fmt(b.category, { n })}
+          addLabel={b.addCategory}
+          removeLabel={(n) => fmt(b.removeCategory, { n })}
+          onChange={(categories) => (categories.length < q.categories.length ? removeCategory(categories) : set({ categories }))}
+        />
+      </fieldset>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">{b.sortItemsLegend}</legend>
+        {q.sortItems.map((item, k) => (
+          <div key={k} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+            <input
+              className={`${fieldClass} h-10`}
+              value={item.text}
+              maxLength={QUIZ_LIMITS.maxOption}
+              aria-label={fmt(b.item, { n: String(k + 1) })}
+              onChange={(e) => set({ sortItems: q.sortItems.map((i, j) => (j === k ? { ...i, text: e.target.value } : i)) })}
+            />
+            <select
+              className={`${fieldClass} h-10 sm:w-48`}
+              aria-label={fmt(b.itemGroup, { n: String(k + 1) })}
+              value={item.category}
+              onChange={(e) => set({ sortItems: q.sortItems.map((i, j) => (j === k ? { ...i, category: Number(e.target.value) } : i)) })}
+            >
+              {q.categories.map((c, j) => (
+                <option key={j} value={j}>
+                  {c || fmt(b.category, { n: String(j + 1) })}
+                </option>
+              ))}
+            </select>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              disabled={q.sortItems.length <= 2}
+              aria-label={fmt(b.removeItem, { n: String(k + 1) })}
+              title={fmt(b.removeItem, { n: String(k + 1) })}
+              onClick={() => set({ sortItems: q.sortItems.filter((_, j) => j !== k) })}
+            >
+              <X aria-hidden />
+            </Button>
+          </div>
+        ))}
+        {q.sortItems.length < 12 ? (
+          <Button type="button" variant="outline" size="sm" onClick={() => set({ sortItems: [...q.sortItems, { text: "", category: 0 }] })}>
+            <Plus aria-hidden />
+            {b.addItem}
+          </Button>
+        ) : null}
+      </fieldset>
+    </div>
   );
 }

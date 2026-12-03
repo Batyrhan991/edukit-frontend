@@ -69,7 +69,7 @@ test.describe("quiz game (live)", () => {
     await guest.context().close();
   });
 
-  test("teacher builds true/false, gap and matching games and a guest answers each", async ({ page, browser }) => {
+  test("teacher builds true/false, gap, matching, sequence and sorting games and a guest answers each", async ({ page, browser }) => {
     await signedInTeacher(page, "games");
     const games = [
       {
@@ -105,6 +105,37 @@ test.describe("quiz game (live)", () => {
         answer: async (guest: Page) => {
           await guest.getByLabel("2 + 2").selectOption({ label: "4" });
           await guest.getByLabel("3 + 3").selectOption({ label: "6" });
+        },
+      },
+      {
+        type: "Последовательность",
+        fill: async () => {
+          await page.getByLabel("Задание").fill("Расставьте числа по возрастанию");
+          for (const [n, value] of [["1", "Один"], ["2", "Два"], ["3", "Три"]]) await page.getByLabel(`Пункт ${n}`, { exact: true }).fill(value);
+        },
+        answer: async (guest: Page) => {
+          // Пункты перемешаны сервером: поднимаем каждый нужный пункт на своё место кнопкой «выше».
+          await guest.getByRole("button", { name: /^Ниже:/ }).first().waitFor();
+          for (const [place, value] of [[0, "Один"], [1, "Два"]] as const) {
+            for (let guard = 0; guard < 3; guard++) {
+              const texts = await guest.locator("ol li span.flex-1").allInnerTexts();
+              const at = texts.indexOf(value);
+              if (at <= place) break;
+              await guest.getByRole("button", { name: `Выше: ${value}` }).click();
+            }
+          }
+        },
+      },
+      {
+        type: "Сортировка",
+        fill: async () => {
+          await page.getByLabel("Задание").fill("Звери и птицы");
+          await page.getByLabel("Группа 1", { exact: true }).fill("Звери");
+          await page.getByLabel("Группа 2", { exact: true }).fill("Птицы");
+          for (const [n, value] of [["1", "Кошка"], ["2", "Орёл"], ["3", "Кит"], ["4", "Сова"]]) await page.getByLabel(`Пункт ${n}`, { exact: true }).fill(value);
+        },
+        answer: async (guest: Page) => {
+          for (const [item, group] of [["Кошка", "Звери"], ["Орёл", "Птицы"], ["Кит", "Звери"], ["Сова", "Птицы"]]) await guest.getByLabel(item).selectOption({ label: group });
         },
       },
     ];

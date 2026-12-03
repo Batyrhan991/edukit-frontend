@@ -1615,7 +1615,10 @@
         "forbidden": "Games are available to teachers.",
         "blank": "The sentence needs exactly one ___ gap.",
         "answers": "Give 1 to 5 correct answers (up to 100 characters).",
-        "pairs": "You need 2 to 6 filled pairs (up to 200 characters)."
+        "pairs": "You need 2 to 6 filled pairs (up to 200 characters).",
+        "sequenceItems": "You need 3 to 8 filled items (up to 200 characters).",
+        "categories": "You need 2 to 4 group names (up to 100 characters).",
+        "sortItems": "You need 2 to 12 filled items, each with a group from the list."
       },
       "newTitleOf": "New game: {type}",
       "statement": "Statement",
@@ -1633,7 +1636,17 @@
       "left": "Left",
       "right": "Right",
       "addPair": "Add pair",
-      "removePair": "Remove pair {n}"
+      "removePair": "Remove pair {n}",
+      "itemsLegend": "Items in the correct order (the server shuffles them for students)",
+      "item": "Item {n}",
+      "addItem": "Add item",
+      "removeItem": "Remove item {n}",
+      "categoriesLegend": "Groups",
+      "category": "Group {n}",
+      "addCategory": "Add group",
+      "removeCategory": "Remove group {n}",
+      "sortItemsLegend": "Items and their groups",
+      "itemGroup": "Group of item {n}"
     },
     "room": {
       "optionsTitle": "Room settings",
@@ -1695,7 +1708,8 @@
       "trueLabel": "True",
       "falseLabel": "False",
       "wrongCount": "Wrong: {n}",
-      "acceptedAnswers": "Correct answer: {answers}"
+      "acceptedAnswers": "Correct answer: {answers}",
+      "correctOrder": "Correct order"
     },
     "play": {
       "title": "Join a game",
@@ -1746,13 +1760,19 @@
       "typeAnswer": "Your answer",
       "pick": "Choose…",
       "matchHint": "For each item on the left, choose its pair on the right",
-      "acceptedAnswers": "Correct answer: {answers}"
+      "acceptedAnswers": "Correct answer: {answers}",
+      "orderHint": "Put the items in order with the “up” and “down” buttons",
+      "moveUp": "Up: {item}",
+      "moveDown": "Down: {item}",
+      "sortHint": "Choose a group for each item"
     },
     "types": {
       "quiz": "Quiz",
       "truefalse": "True or false",
       "gaps": "Fill in the gap",
-      "matching": "Matching"
+      "matching": "Matching",
+      "sequence": "Sequence",
+      "sorting": "Sorting"
     },
     "create": "Create a game:",
     "typeLabel": "Type: {type}"

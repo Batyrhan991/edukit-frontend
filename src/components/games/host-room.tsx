@@ -310,7 +310,7 @@ function HostAnswers({ room, r }: { room: HostState; r: T["room"] }) {
   if (!q) return null;
   const box = (right: boolean) => cn("flex items-center gap-3 border p-4 text-lg", key ? (right ? "border-success bg-success/10" : "border-border opacity-70") : "border-border");
   const counts =
-    tally && (room.type === "gaps" || room.type === "matching") ? (
+    tally && room.type !== "quiz" && room.type !== "truefalse" ? (
       <p className="text-sm text-muted-foreground">
         {fmt(r.correctCount, { n: String(tally[0] ?? 0) })} · {fmt(r.wrongCount, { n: String(tally[1] ?? 0) })}
       </p>
@@ -350,6 +350,48 @@ function HostAnswers({ room, r }: { room: HostState; r: T["room"] }) {
             ))}
           </ul>
           {!key ? <p className="text-sm text-muted-foreground">{rights.join(" · ")}</p> : null}
+          {counts}
+        </div>
+      );
+    }
+    case "sequence": {
+      const items = q.items ?? [];
+      return (
+        <div className="space-y-2">
+          {key?.order ? <p className="text-sm font-medium">{r.correctOrder}</p> : null}
+          <ol className="space-y-2">
+            {(key?.order ?? items.map((_, i) => i)).map((itemIndex, k) => (
+              <li key={k} className={box(true)}>
+                <span className="w-6 font-bold">{key?.order ? k + 1 : "•"}</span>
+                <span className="flex-1">{items[itemIndex]}</span>
+              </li>
+            ))}
+          </ol>
+          {counts}
+        </div>
+      );
+    }
+    case "sorting": {
+      const items = q.items ?? [];
+      const categories = q.categories ?? [];
+      const groups = key?.groups;
+      return (
+        <div className="space-y-2">
+          {groups ? (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {categories.map((category, c) => (
+                <li key={c} className={cn(box(true), "flex-col items-start")}>
+                  <span className="font-semibold">{category}</span>
+                  <span className="text-base">{items.filter((_, i) => groups[i] === c).join(", ")}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">{categories.join(" · ")}</p>
+              <p className="text-lg">{items.join(" · ")}</p>
+            </>
+          )}
           {counts}
         </div>
       );
