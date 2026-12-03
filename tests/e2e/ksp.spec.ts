@@ -1,47 +1,13 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { signedInTeacher } from "./helpers";
 
 const live = !!process.env.E2E_API_URL;
-const mailpit = process.env.E2E_MAILPIT_URL ?? "http://localhost:8025";
-const password = "e2e long passphrase";
-
-async function verifyLink(email: string): Promise<string> {
-  for (let attempt = 0; attempt < 30; attempt++) {
-    const list = await (await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}&limit=20`)).json();
-    const message = list.messages.find((m: { To: { Address: string }[] }) => m.To[0].Address === email);
-    if (message) {
-      const full = await (await fetch(`${mailpit}/api/v1/message/${message.ID}`)).json();
-      const match = (full.Text as string).match(/https?:\/\/\S+\/verify-email\?\S+/);
-      if (match) return match[0];
-    }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error(`No verify-email message for ${email}`);
-}
 
 /** Курсор в начало строки (на узком экране заголовок переносится, End ставил бы курсор в конец первой строки). */
 async function editAtStart(page: Page, line: Locator, text: string) {
   await line.click({ position: { x: 2, y: 4 } });
   await page.keyboard.press("Home");
   await page.keyboard.type(text);
-}
-
-async function signedInTeacher(page: Page) {
-  const email = `e2e-ksp-${Date.now()}-${test.info().project.name}@school.test`;
-  await page.goto("/ru/register");
-  await page.getByLabel("Имя", { exact: true }).fill("Тест");
-  await page.getByLabel("Фамилия").fill("Учитель");
-  await page.getByLabel("Электронная почта").fill(email);
-  await page.getByLabel("Пароль", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Создать аккаунт" }).click();
-  await expect(page.getByText("Проверьте почту")).toBeVisible();
-  const link = new URL(await verifyLink(email));
-  await page.goto(link.pathname + link.search);
-  await expect(page.getByText("Почта подтверждена")).toBeVisible();
-  await page.goto("/ru/login");
-  await page.getByLabel("Почта или логин").fill(email);
-  await page.getByLabel("Пароль", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Войти" }).last().click();
-  await expect(page).toHaveURL(/\/ru\/teacher$/);
 }
 
 test("documents page asks to sign in", async ({ page }) => {
@@ -59,7 +25,7 @@ test.describe("lesson plan generator (live, sample AI)", () => {
   test.skip(!live, "Set E2E_API_URL to a running backend with ai.generators enabled");
 
   test("teacher creates a plan; credits are charged once; personal data is refused", async ({ page }) => {
-    await signedInTeacher(page);
+    await signedInTeacher(page, "ksp");
     await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать КСП" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/ksp$/);
@@ -158,7 +124,7 @@ test.describe("lesson plan generator (live, sample AI)", () => {
   });
 
   test("unit assessment: tasks, hidden key, credits, two documents without answers for students", async ({ page }) => {
-    await signedInTeacher(page);
+    await signedInTeacher(page, "ksp");
     await page.goto("/ru/teacher/tools");
     await page.getByRole("link", { name: "Создать СОР/СОЧ" }).click();
     await expect(page).toHaveURL(/\/ru\/teacher\/sor$/);
@@ -204,7 +170,7 @@ test.describe("lesson plan generator (live, sample AI)", () => {
   });
 
   test("library: search, filter by type, copy, delete; recent documents in the cabinet", async ({ page }) => {
-    await signedInTeacher(page);
+    await signedInTeacher(page, "ksp");
     const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
     for (const [title, kind] of [["КСП: Телеграмма", "ksp"], ["Заметки к уроку Абая", "text"], ["Телеграмма — вопросы", "text"]]) {
       const created = await page.request.post("/api/v1/documents", {

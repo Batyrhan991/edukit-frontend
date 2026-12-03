@@ -1,24 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { signedInTeacher } from "./helpers";
 
 // E2E_GOOGLE=1 — API запущен с тестовым (не настоящим) ключом Google. Настоящую страницу Google не открываем:
 // адрес кнопки запрашивается без перехода по перенаправлению (cookie браузера общие), проверяется адрес Google.
 const google = !!process.env.E2E_GOOGLE;
-const mailpit = process.env.E2E_MAILPIT_URL ?? "http://localhost:8025";
-const password = "e2e long passphrase";
-
-async function verifyLink(email: string): Promise<string> {
-  for (let attempt = 0; attempt < 30; attempt++) {
-    const list = await (await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}&limit=20`)).json();
-    const message = list.messages.find((m: { To: { Address: string }[] }) => m.To[0].Address === email);
-    if (message) {
-      const full = await (await fetch(`${mailpit}/api/v1/message/${message.ID}`)).json();
-      const match = (full.Text as string).match(/https?:\/\/\S+\/verify-email\?\S+/);
-      if (match) return match[0];
-    }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error(`No verify-email message for ${email}`);
-}
 
 /** Запрос по ссылке-кнопке в контексте браузера (cookie сохраняются), без перехода на сам Google. */
 async function googleAddress(page: Page, link: Locator): Promise<URL> {
@@ -32,25 +17,6 @@ async function googleAddress(page: Page, link: Locator): Promise<URL> {
 }
 
 /** Учитель с паролем: регистрация → подтверждение → вход. */
-async function signedInTeacher(page: Page) {
-  const email = `e2e-google-${Date.now()}-${test.info().project.name}@school.test`;
-  await page.goto("/ru/register");
-  await page.getByLabel("Имя", { exact: true }).fill("Тест");
-  await page.getByLabel("Фамилия").fill("Гугл");
-  await page.getByLabel("Электронная почта").fill(email);
-  await page.getByLabel("Пароль", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Создать аккаунт" }).click();
-  await expect(page.getByText("Проверьте почту")).toBeVisible();
-  const link = new URL(await verifyLink(email));
-  await page.goto(link.pathname + link.search);
-  await expect(page.getByText("Почта подтверждена")).toBeVisible();
-  await page.goto("/ru/login");
-  await page.getByLabel("Почта или логин").fill(email);
-  await page.getByLabel("Пароль", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Войти" }).last().click();
-  await expect(page).toHaveURL(/\/ru\/teacher$/);
-}
-
 test.describe("sign-in with Google: messages and steps", () => {
   test("error from the Google return is shown on the login page", async ({ page }) => {
     await page.goto("/ru/login?error=google_conflict");
@@ -131,7 +97,7 @@ test.describe("sign-in with Google (live, test key)", () => {
   });
 
   test("teacher connects Google from Security: leads to Google, cancel is reported", async ({ page }) => {
-    await signedInTeacher(page);
+    await signedInTeacher(page, "google");
 
     await page.goto("/ru/settings/security");
     await expect(page.getByRole("heading", { name: "Вход через Google" })).toBeVisible();
