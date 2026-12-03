@@ -1,0 +1,386 @@
+"use client";
+
+import { ArrowDown, ArrowUp, Plus, Save, Trash2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import type { Dictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/config";
+import { api } from "@/lib/api/browser";
+import { fmt } from "@/lib/format";
+import { definitionFromDraft, emptyQuestion, hasErrors, QUIZ_LIMITS, validateDraft, type DraftError, type GameDraft, type QuestionDraft } from "@/lib/games";
+import { StartRoom } from "./start-room";
+
+type T = Dictionary["games"];
+
+const LETTERS = ["A", "B", "C", "D", "E", "F"];
+const fieldClass =
+  "w-full rounded-sm border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm";
+
+type Saved = { id: string; version: number };
+
+/**
+ * Конструктор игры (части 6.2, 6.3): общие поля вопроса (текст, время, баллы) и поля своей игры — варианты викторины,
+ * правда/ложь, верные написания пропуска, пары соответствий. Проверка — как на сервере; окончательную (в том числе личных
+ * данных) делает API. Сохранение — с версией: правка из другой вкладки не перезаписывается молча.
+ */
+export function GameBuilder({ locale, t, initial, saved: initialSaved }: { locale: Locale; t: T; initial: GameDraft; saved: Saved | null }) {
+  const router = useRouter();
+  const b = t.builder;
+  const [draft, setDraft] = useState<GameDraft>(initial);
+  const [saved, setSaved] = useState<Saved | null>(initialSaved);
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
+  const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const errors = validateDraft(draft);
+
+  const update = (next: GameDraft) => {
+    setDraft(next);
+    setDirty(true);
+    setMessage(null);
+  };
+  const setQuestion = (i: number, patch: Partial<QuestionDraft>) =>
+    update({ ...draft, questions: draft.questions.map((q, j) => (j === i ? { ...q, ...patch } : q)) });
+  const move = (i: number, by: number) => {
+    const list = [...draft.questions];
+    [list[i], list[i + by]] = [list[i + by], list[i]];
+    update({ ...draft, questions: list });
+  };
+
+  /** Сохранить; true — сохранено (или нечего сохранять). */
+  async function save(): Promise<boolean> {
+    if (hasErrors(errors)) {
+      setShowErrors(true);
+      setMessage({ kind: "error", text: b.errors.fix });
+      return false;
+    }
+    if (saved && !dirty) return true;
+    setBusy(true);
+    setMessage(null);
+    const body = { title: draft.title.trim(), definition: definitionFromDraft(draft) };
+    const response = saved
+      ? await api("PUT", `/games/${saved.id}`, { ...body, version: saved.version })
+      : await api("POST", "/games", { ...body, type: draft.type });
+    setBusy(false);
+    if (response.ok) {
+      const game = (await response.json()) as Saved;
+      const first = !saved;
+      setSaved({ id: game.id, version: game.version });
+      setDirty(false);
+      setMessage({ kind: "success", text: b.saved });
+      if (first) router.replace(`/${locale}/teacher/games/${game.id}`);
+      return true;
+    }
+    const problem = (await response.json().catch(() => ({}))) as { code?: string; errors?: Record<string, string[]> };
+    const personal = Object.values(problem.errors ?? {}).some((v) => v.includes("personal_data"));
+    setMessage({
+      kind: "error",
+      text:
+        response.status === 409 && problem.code === "game.limit_reached"
+          ? b.errors.limit
+          : response.status === 409
+            ? b.errors.conflict
+            : personal
+              ? b.errors.personal
+              : b.errors.failed,
+    });
+    return false;
+  }
+
+  const errorText = (list: DraftError[] | undefined) =>
+    showErrors && list && list.length > 0 ? list.map((e) => b.errors[e]).join(" ") : null;
+
+  return (
+    <form
+      className="space-y-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <div className="space-y-1">
+        <label htmlFor="quiz-title" className="text-sm font-medium">
+          {b.name}
+        </label>
+        <input
+          id="quiz-title"
+          className={`${fieldClass} h-10 text-lg font-semibold md:text-lg`}
+          value={draft.title}
+          maxLength={QUIZ_LIMITS.maxTitle}
+          placeholder={b.namePlaceholder}
+          aria-invalid={showErrors && errors.form.includes("title")}
+          onChange={(e) => update({ ...draft, title: e.target.value })}
+        />
+        {showErrors && errors.form.includes("title") ? <p className="text-sm text-destructive">{b.errors.title}</p> : null}
+        <p className="text-xs text-muted-foreground">{b.personalHint}</p>
+      </div>
+
+      <ol className="space-y-4">
+        {draft.questions.map((q, i) => {
+          const qErrors = errorText(errors.questions[i]);
+          const textId = `q-${i}-text`;
+          return (
+            <li key={i} className={`space-y-3 border bg-card p-4 ${qErrors ? "border-destructive" : "border-border"}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-semibold">{fmt(b.question, { n: String(i + 1) })}</h2>
+                <div className="flex gap-1">
+                  <Button type="button" variant="ghost" size="icon-lg" disabled={i === 0} onClick={() => move(i, -1)} aria-label={b.moveUp} title={b.moveUp}>
+                    <ArrowUp aria-hidden />
+                  </Button>
+                  <Button type="button" variant="ghost" size="icon-lg" disabled={i === draft.questions.length - 1} onClick={() => move(i, 1)} aria-label={b.moveDown} title={b.moveDown}>
+                    <ArrowDown aria-hidden />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-lg"
+                    disabled={draft.questions.length === 1}
+                    onClick={() => update({ ...draft, questions: draft.questions.filter((_, j) => j !== i) })}
+                    aria-label={b.removeQuestion}
+                    title={b.removeQuestion}
+                  >
+                    <Trash2 aria-hidden />
+                  </Button>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label htmlFor={textId} className="text-sm font-medium">
+                  {draft.type === "truefalse" ? b.statement : draft.type === "gaps" ? b.sentence : draft.type === "matching" ? b.task : b.questionText}
+                </label>
+                <textarea
+                  id={textId}
+                  rows={2}
+                  className={fieldClass}
+                  value={q.text}
+                  maxLength={QUIZ_LIMITS.maxText}
+                  placeholder={draft.type === "matching" ? b.taskPlaceholder : undefined}
+                  aria-describedby={draft.type === "gaps" ? `${textId}-hint` : undefined}
+                  onChange={(e) => setQuestion(i, { text: e.target.value })}
+                />
+                {draft.type === "gaps" ? (
+                  <p id={`${textId}-hint`} className="text-xs text-muted-foreground">
+                    {b.blankHint}
+                  </p>
+                ) : null}
+              </div>
+              <QuestionFields type={draft.type} q={q} b={b} set={(patch) => setQuestion(i, patch)} />
+              <div className="flex flex-wrap gap-4">
+                <label className="space-y-1 text-sm font-medium">
+                  <span className="block">{b.timeLimit}</span>
+                  <select className={`${fieldClass} h-10 w-40`} value={q.timeLimit} onChange={(e) => setQuestion(i, { timeLimit: Number(e.target.value) })}>
+                    {QUIZ_LIMITS.timeLimits.map((s) => (
+                      <option key={s} value={s}>
+                        {s === 0 ? b.noTimer : fmt(b.seconds, { n: String(s) })}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="space-y-1 text-sm font-medium">
+                  <span className="block">{b.points}</span>
+                  <select className={`${fieldClass} h-10 w-32`} value={q.points} onChange={(e) => setQuestion(i, { points: Number(e.target.value) })}>
+                    {QUIZ_LIMITS.points.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              {qErrors ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {qErrors}
+                </p>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+
+      {draft.questions.length < QUIZ_LIMITS.maxQuestions ? (
+        <Button type="button" variant="outline" onClick={() => update({ ...draft, questions: [...draft.questions, emptyQuestion(draft.type)] })}>
+          <Plus aria-hidden />
+          {b.addQuestion}
+        </Button>
+      ) : null}
+
+      <div className="sticky bottom-0 flex flex-wrap items-start gap-3 border-t border-border bg-background/95 py-4">
+        <Button type="submit" disabled={busy}>
+          <Save aria-hidden />
+          {busy ? b.saving : b.save}
+        </Button>
+        {saved ? <StartRoom gameId={saved.id} locale={locale} t={t} beforeOpen={save} label={dirty ? b.startAfterSave : t.start} /> : null}
+        <p role={message?.kind === "error" ? "alert" : "status"} className={`self-center text-sm ${message?.kind === "error" ? "text-destructive" : "text-muted-foreground"}`}>
+          {message?.text}
+        </p>
+      </div>
+    </form>
+  );
+}
+
+type Fields = { q: QuestionDraft; b: T["builder"]; set: (patch: Partial<QuestionDraft>) => void };
+
+/** Поля своей игры под общим текстом вопроса. */
+function QuestionFields({ type, ...props }: Fields & { type: GameDraft["type"] }) {
+  switch (type) {
+    case "truefalse":
+      return <TrueFalseFields {...props} />;
+    case "gaps":
+      return <GapsFields {...props} />;
+    case "matching":
+      return <MatchingFields {...props} />;
+    default:
+      return <QuizFields {...props} />;
+  }
+}
+
+function QuizFields({ q, b, set }: Fields) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">{b.multipleHint}</legend>
+      {q.options.map((option, k) => {
+        const letter = LETTERS[k];
+        const checked = q.correct.includes(k);
+        return (
+          <div key={k} className="flex items-center gap-2">
+            <label className="flex min-h-11 shrink-0 items-center gap-1.5 text-sm">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={checked}
+                onChange={() => set({ correct: checked ? q.correct.filter((c) => c !== k) : [...q.correct, k].sort((x, y) => x - y) })}
+              />
+              <span className="sr-only">{fmt(b.option, { letter })}: </span>
+              {b.correct}
+            </label>
+            <span aria-hidden className="w-5 shrink-0 text-center font-semibold text-muted-foreground">
+              {letter}
+            </span>
+            <input
+              className={`${fieldClass} h-10`}
+              value={option}
+              maxLength={QUIZ_LIMITS.maxOption}
+              aria-label={fmt(b.option, { letter })}
+              onChange={(e) => set({ options: q.options.map((o, j) => (j === k ? e.target.value : o)) })}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              disabled={q.options.length <= QUIZ_LIMITS.minOptions}
+              aria-label={fmt(b.removeOption, { letter })}
+              title={fmt(b.removeOption, { letter })}
+              onClick={() => set({ options: q.options.filter((_, j) => j !== k), correct: q.correct.filter((c) => c !== k).map((c) => (c > k ? c - 1 : c)) })}
+            >
+              <X aria-hidden />
+            </Button>
+          </div>
+        );
+      })}
+      {q.options.length < QUIZ_LIMITS.maxOptions ? (
+        <Button type="button" variant="outline" size="sm" onClick={() => set({ options: [...q.options, ""] })}>
+          <Plus aria-hidden />
+          {b.addOption}
+        </Button>
+      ) : null}
+    </fieldset>
+  );
+}
+
+function TrueFalseFields({ q, b, set }: Fields) {
+  return (
+    <fieldset className="flex flex-wrap gap-4">
+      <legend className="sr-only">{b.statement}</legend>
+      {([true, false] as const).map((value) => (
+        <label key={String(value)} className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="radio" className="size-4 accent-primary" checked={q.answer === value} onChange={() => set({ answer: value })} />
+          {value ? b.isTrue : b.isFalse}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+function GapsFields({ q, b, set }: Fields) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">{b.acceptedAnswers}</legend>
+      {q.answers.map((answer, k) => (
+        <div key={k} className="flex items-center gap-2">
+          <input
+            className={`${fieldClass} h-10`}
+            value={answer}
+            maxLength={100}
+            aria-label={fmt(b.answer, { n: String(k + 1) })}
+            onChange={(e) => set({ answers: q.answers.map((a, j) => (j === k ? e.target.value : a)) })}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            disabled={q.answers.length <= 1}
+            aria-label={fmt(b.removeAnswer, { n: String(k + 1) })}
+            title={fmt(b.removeAnswer, { n: String(k + 1) })}
+            onClick={() => set({ answers: q.answers.filter((_, j) => j !== k) })}
+          >
+            <X aria-hidden />
+          </Button>
+        </div>
+      ))}
+      {q.answers.length < 5 ? (
+        <Button type="button" variant="outline" size="sm" onClick={() => set({ answers: [...q.answers, ""] })}>
+          <Plus aria-hidden />
+          {b.addAnswer}
+        </Button>
+      ) : null}
+    </fieldset>
+  );
+}
+
+function MatchingFields({ q, b, set }: Fields) {
+  const setPair = (k: number, side: "left" | "right", value: string) => set({ pairs: q.pairs.map((p, j) => (j === k ? { ...p, [side]: value } : p)) });
+  return (
+    <fieldset className="space-y-2">
+      <legend className="sr-only">{b.task}</legend>
+      {q.pairs.map((pair, k) => (
+        <div key={k} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+          <span className="w-16 shrink-0 text-sm text-muted-foreground">{fmt(b.pair, { n: String(k + 1) })}</span>
+          <input
+            className={`${fieldClass} h-10`}
+            value={pair.left}
+            maxLength={QUIZ_LIMITS.maxOption}
+            aria-label={`${fmt(b.pair, { n: String(k + 1) })}: ${b.left}`}
+            placeholder={b.left}
+            onChange={(e) => setPair(k, "left", e.target.value)}
+          />
+          <span aria-hidden>—</span>
+          <input
+            className={`${fieldClass} h-10`}
+            value={pair.right}
+            maxLength={QUIZ_LIMITS.maxOption}
+            aria-label={`${fmt(b.pair, { n: String(k + 1) })}: ${b.right}`}
+            placeholder={b.right}
+            onChange={(e) => setPair(k, "right", e.target.value)}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            disabled={q.pairs.length <= 2}
+            aria-label={fmt(b.removePair, { n: String(k + 1) })}
+            title={fmt(b.removePair, { n: String(k + 1) })}
+            onClick={() => set({ pairs: q.pairs.filter((_, j) => j !== k) })}
+          >
+            <X aria-hidden />
+          </Button>
+        </div>
+      ))}
+      {q.pairs.length < 6 ? (
+        <Button type="button" variant="outline" size="sm" onClick={() => set({ pairs: [...q.pairs, { left: "", right: "" }] })}>
+          <Plus aria-hidden />
+          {b.addPair}
+        </Button>
+      ) : null}
+    </fieldset>
+  );
+}

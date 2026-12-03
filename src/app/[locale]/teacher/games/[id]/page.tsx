@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { QuizBuilder } from "@/components/games/quiz-builder";
+import { GameBuilder } from "@/components/games/game-builder";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getGame } from "@/lib/api/server";
-import { draftFromDefinition } from "@/lib/games";
+import { fmt } from "@/lib/format";
+import { draftFromDefinition, isGameType } from "@/lib/games";
 
 export default async function GamePage({ params }: PageProps<"/[locale]/teacher/games/[id]">) {
   const { locale, t } = await getDictionary();
@@ -14,7 +15,6 @@ export default async function GamePage({ params }: PageProps<"/[locale]/teacher/
       <Link className="text-sm text-primary underline-offset-4 hover:underline" href={`/${locale}/teacher/games`}>
         {t.games.backToGames}
       </Link>
-      <h1 className="mt-2 mb-6 text-3xl font-bold tracking-tight">{t.games.builder.editTitle}</h1>
       <Suspense fallback={<LoadingPanel label={t.states.loading} />}>
         <Editor params={params} />
       </Suspense>
@@ -35,12 +35,18 @@ async function Editor({ params }: { params: PageProps<"/[locale]/teacher/games/[
     return <StatePanel variant="error" title={game.reason === "disabled" ? e.notFound : t.auth.errors.unavailable} />;
   }
 
+  const type = game.data.type;
+  if (!isGameType(type)) return <StatePanel variant="error" title={e.notFound} />;
   return (
-    <QuizBuilder
-      locale={locale}
-      t={t.games}
-      initial={draftFromDefinition(game.data.title, game.data.definition)}
-      saved={{ id: game.data.id, version: Number(game.data.version) }}
-    />
+    <>
+      <h1 className="mt-2 mb-6 text-3xl font-bold tracking-tight">{t.games.builder.editTitle}</h1>
+      <p className="-mt-4 mb-6 text-sm text-muted-foreground">{fmt(t.games.typeLabel, { type: t.games.types[type] })}</p>
+      <GameBuilder
+        locale={locale}
+        t={t.games}
+        initial={draftFromDefinition(type, game.data.title, game.data.definition)}
+        saved={{ id: game.data.id, version: Number(game.data.version) }}
+      />
+    </>
   );
 }

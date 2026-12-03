@@ -81,7 +81,6 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
   const active = room.participants.filter((p) => !p.kicked);
   const last = room.questionIndex + 1 >= room.questionCount;
   const question = room.question;
-  const correct = new Set(room.key?.correct ?? []);
 
   return (
     <div className="space-y-6">
@@ -174,27 +173,7 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
             </span>
           </div>
           <h2 className="text-2xl font-semibold sm:text-3xl">{question.text}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {question.options.map((option, k) => (
-              <li
-                key={k}
-                className={cn(
-                  "flex items-center gap-3 border p-4 text-lg",
-                  room.key ? (correct.has(k) ? "border-success bg-success/10" : "border-border opacity-70") : "border-border",
-                )}
-              >
-                <span className="font-bold">{LETTERS[k]}</span>
-                <span className="flex-1">{option}</span>
-                {room.key && correct.has(k) ? (
-                  <span className="flex items-center gap-1 text-sm font-medium">
-                    <Check aria-hidden className="size-4" />
-                    {r.correctAnswer}
-                  </span>
-                ) : null}
-                {room.tally ? <span className="text-sm text-muted-foreground">{fmt(r.chosen, { n: String(room.tally[k] ?? 0) })}</span> : null}
-              </li>
-            ))}
-          </ul>
+          <HostAnswers room={room} r={r} />
         </section>
       ) : null}
 
@@ -321,4 +300,79 @@ function Results({ id, t, locale }: { id: string; t: T; locale: Locale }) {
       ) : null}
     </section>
   );
+}
+
+/** Варианты и итог вопроса на экране учителя; ключ — только после показа решения (его присылает сервер). */
+function HostAnswers({ room, r }: { room: HostState; r: T["room"] }) {
+  const q = room.question;
+  const key = room.key;
+  const tally = room.tally;
+  if (!q) return null;
+  const box = (right: boolean) => cn("flex items-center gap-3 border p-4 text-lg", key ? (right ? "border-success bg-success/10" : "border-border opacity-70") : "border-border");
+  const counts =
+    tally && (room.type === "gaps" || room.type === "matching") ? (
+      <p className="text-sm text-muted-foreground">
+        {fmt(r.correctCount, { n: String(tally[0] ?? 0) })} · {fmt(r.wrongCount, { n: String(tally[1] ?? 0) })}
+      </p>
+    ) : null;
+
+  switch (room.type) {
+    case "truefalse":
+      return (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {[true, false].map((value, k) => (
+            <li key={k} className={box(key?.answer === value)}>
+              <span className="flex-1 font-semibold">{value ? r.trueLabel : r.falseLabel}</span>
+              {key?.answer === value ? <Check aria-hidden className="size-5" /> : null}
+              {tally ? <span className="text-sm text-muted-foreground">{fmt(r.chosen, { n: String(tally[k] ?? 0) })}</span> : null}
+            </li>
+          ))}
+        </ul>
+      );
+    case "gaps":
+      return (
+        <div className="space-y-2">
+          {key?.answers ? <p className="border border-success bg-success/10 p-4 text-lg">{fmt(r.acceptedAnswers, { answers: key.answers.join(" / ") })}</p> : null}
+          {counts}
+        </div>
+      );
+    case "matching": {
+      const rights = q.rights ?? [];
+      return (
+        <div className="space-y-2">
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {(q.lefts ?? []).map((left, k) => (
+              <li key={k} className={box(true)}>
+                <span className="flex-1">{left}</span>
+                <span aria-hidden>—</span>
+                <span className="flex-1">{key?.match ? rights[key.match[k]] : "?"}</span>
+              </li>
+            ))}
+          </ul>
+          {!key ? <p className="text-sm text-muted-foreground">{rights.join(" · ")}</p> : null}
+          {counts}
+        </div>
+      );
+    }
+    default: {
+      const correct = new Set(key?.correct ?? []);
+      return (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {(q.options ?? []).map((option, k) => (
+            <li key={k} className={box(correct.has(k))}>
+              <span className="font-bold">{LETTERS[k]}</span>
+              <span className="flex-1">{option}</span>
+              {key && correct.has(k) ? (
+                <span className="flex items-center gap-1 text-sm font-medium">
+                  <Check aria-hidden className="size-4" />
+                  {r.correctAnswer}
+                </span>
+              ) : null}
+              {tally ? <span className="text-sm text-muted-foreground">{fmt(r.chosen, { n: String(tally[k] ?? 0) })}</span> : null}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+  }
 }

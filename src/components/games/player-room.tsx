@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api/browser";
 import { fmt } from "@/lib/format";
 import { useGameRoom, useNow } from "@/lib/game-room";
-import { forgetToken, loadToken, secondsLeft, toggleChoice, type PlayerState } from "@/lib/games";
+import { forgetToken, loadToken, secondsLeft, toggleChoice, type GameKey, type GameQuestion, type GameType, type PlayerState } from "@/lib/games";
 import { cn } from "@/lib/utils";
 
 type T = Dictionary["games"]["play"];
@@ -61,7 +61,7 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
     revisionOf,
     serverTimeOf,
   });
-  const [chosen, setChosen] = useState<{ index: number; values: number[] }>({ index: -1, values: [] });
+  const [chosen, setChosen] = useState<{ index: number; value: Draft }>({ index: -1, value: null });
   const [sending, setSending] = useState(false);
   const [late, setLate] = useState<number | null>(null);
   const asking = state?.state === "running" && state.phase === "question";
@@ -76,14 +76,15 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
   if (!state) return <LoadingPanel label={loading} />;
 
   const q = state.question;
-  const selection = chosen.index === state.questionIndex ? chosen.values : [];
+  const draft = chosen.index === state.questionIndex ? chosen.value : null;
+  const ready = q !== null && isReady(state.type, q, draft);
   const answered = state.myAnswer !== null;
   const left = secondsLeft(state.deadline, now, offset);
 
   async function send() {
-    if (!state || selection.length === 0) return;
+    if (!state || !ready) return;
     setSending(true);
-    const response = await api("POST", `/game-sessions/${id}/answers`, { index: state.questionIndex, answer: selection }, headers);
+    const response = await api("POST", `/game-sessions/${id}/answers`, { index: state.questionIndex, answer: draft }, headers);
     setSending(false);
     if (response.ok) apply((await response.json()) as PlayerState);
     else if (response.status === 409) setLate(state.questionIndex);
@@ -133,34 +134,17 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
       {q ? (
         <>
           <h1 className="text-xl font-semibold sm:text-2xl">{q.text}</h1>
-          {q.multiple && asking && !answered ? <p className="text-sm text-muted-foreground">{t.chooseAll}</p> : null}
-          <div role={q.multiple ? "group" : "radiogroup"} aria-label={q.text} className="grid gap-3">
-            {q.options.map((option, k) => {
-              const mine = (state.myAnswer ?? selection).includes(k);
-              const right = state.key?.correct.includes(k) ?? false;
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  role={q.multiple ? "checkbox" : "radio"}
-                  aria-checked={mine}
-                  disabled={!asking || answered || sending}
-                  onClick={() => setChosen({ index: state.questionIndex, values: toggleChoice(selection, k, q.multiple) })}
-                  className={cn(
-                    "flex min-h-14 w-full items-center gap-3 border-2 px-4 py-3 text-left text-lg transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default",
-                    state.key ? (right ? "border-success bg-success/10" : mine ? "border-destructive bg-destructive/10" : "border-border opacity-70") : mine ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary",
-                  )}
-                >
-                  <span className="font-bold">{LETTERS[k]}</span>
-                  <span className="flex-1">{option}</span>
-                  {state.key && right ? <Check aria-hidden className="size-5" /> : null}
-                  {state.key && mine && !right ? <X aria-hidden className="size-5" /> : null}
-                </button>
-              );
-            })}
-          </div>
+          <PlayerAnswer
+            type={state.type}
+            q={q}
+            t={t}
+            value={state.myAnswer ?? draft}
+            gameKey={state.key}
+            locked={!asking || answered || sending}
+            onChange={(value) => setChosen({ index: state.questionIndex, value })}
+          />
           {asking && !answered ? (
-            <Button size="lg" className="h-12 w-full text-base" onClick={send} disabled={selection.length === 0 || sending}>
+            <Button size="lg" className="h-12 w-full text-base" onClick={send} disabled={!ready || sending}>
               {sending ? t.sending : t.send}
             </Button>
           ) : null}
@@ -205,4 +189,126 @@ function Leaders({ t, state }: { t: T; state: PlayerState }) {
       </ol>
     </section>
   );
+}
+
+/** Черновик ответа: викторина и соответствия — номера, правда/ложь — да/нет, пропуски — текст. */
+type Draft = number[] | boolean | string | null;
+
+function isReady(type: GameType, q: GameQuestion, draft: Draft): boolean {
+  switch (type) {
+    case "truefalse":
+      return typeof draft === "boolean";
+    case "gaps":
+      return typeof draft === "string" && draft.trim() !== "";
+    case "matching":
+      return Array.isArray(draft) && draft.length === (q.lefts ?? []).length && draft.every((v) => v >= 0) && new Set(draft).size === draft.length;
+    default:
+      return Array.isArray(draft) && draft.length > 0;
+  }
+}
+
+const choiceClass = (key: boolean, right: boolean, mine: boolean) =>
+  cn(
+    "flex min-h-14 w-full items-center gap-3 border-2 px-4 py-3 text-left text-lg transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default",
+    key ? (right ? "border-success bg-success/10" : mine ? "border-destructive bg-destructive/10" : "border-border opacity-70") : mine ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary",
+  );
+
+type AnswerProps = { type: GameType; q: GameQuestion; t: T; value: Draft; gameKey: GameKey | null; locked: boolean; onChange: (value: Draft) => void };
+
+/** Поле ответа своей игры; после показа решения — верный ответ рядом с выбранным. */
+function PlayerAnswer({ type, q, t, value, gameKey, locked, onChange }: AnswerProps) {
+  switch (type) {
+    case "truefalse":
+      return (
+        <div role="radiogroup" aria-label={q.text} className="grid grid-cols-2 gap-3">
+          {[true, false].map((option) => (
+            <button key={String(option)} type="button" role="radio" aria-checked={value === option} disabled={locked} onClick={() => onChange(option)} className={choiceClass(gameKey !== null, gameKey?.answer === option, value === option)}>
+              <span className="flex-1 text-center font-semibold">{option ? t.trueLabel : t.falseLabel}</span>
+            </button>
+          ))}
+        </div>
+      );
+    case "gaps":
+      return (
+        <div className="space-y-2">
+          <input
+            className="h-12 w-full rounded-sm border border-input bg-card px-3 text-lg outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            aria-label={t.typeAnswer}
+            placeholder={t.typeAnswer}
+            autoComplete="off"
+            maxLength={100}
+            disabled={locked}
+            value={typeof value === "string" ? value : ""}
+            onChange={(e) => onChange(e.target.value)}
+          />
+          {gameKey?.answers ? <p className="border border-success bg-success/10 p-3">{fmt(t.acceptedAnswers, { answers: gameKey.answers.join(" / ") })}</p> : null}
+        </div>
+      );
+    case "matching": {
+      const lefts = q.lefts ?? [];
+      const rights = q.rights ?? [];
+      const picks = Array.isArray(value) && value.length === lefts.length ? value : lefts.map(() => -1);
+      return (
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-sm text-muted-foreground">{t.matchHint}</legend>
+          {lefts.map((left, k) => {
+            const right = gameKey?.match?.[k];
+            return (
+              <label key={k} className="grid gap-1 sm:grid-cols-2 sm:items-center sm:gap-3">
+                <span className="text-lg">{left}</span>
+                <select
+                  className={cn(
+                    "h-12 w-full rounded-sm border-2 bg-card px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    gameKey ? (picks[k] === right ? "border-success" : "border-destructive") : "border-input",
+                  )}
+                  disabled={locked}
+                  value={picks[k]}
+                  onChange={(e) => onChange(picks.map((p, j) => (j === k ? Number(e.target.value) : p)))}
+                >
+                  <option value={-1}>{t.pick}</option>
+                  {rights.map((r, j) => (
+                    <option key={j} value={j}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+                {gameKey && picks[k] !== right && right !== undefined ? <span className="text-sm text-muted-foreground sm:col-start-2">✓ {rights[right]}</span> : null}
+              </label>
+            );
+          })}
+        </fieldset>
+      );
+    }
+    default: {
+      const selection = Array.isArray(value) ? value : [];
+      const multiple = q.multiple === true;
+      return (
+        <>
+          {multiple && !locked ? <p className="text-sm text-muted-foreground">{t.chooseAll}</p> : null}
+          <div role={multiple ? "group" : "radiogroup"} aria-label={q.text} className="grid gap-3">
+            {(q.options ?? []).map((option, k) => {
+              const mine = selection.includes(k);
+              const right = gameKey?.correct?.includes(k) ?? false;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  role={multiple ? "checkbox" : "radio"}
+                  aria-checked={mine}
+                  disabled={locked}
+                  onClick={() => onChange(toggleChoice(selection, k, multiple))}
+                  className={choiceClass(gameKey !== null, right, mine)}
+                >
+                  <span className="font-bold">{LETTERS[k]}</span>
+                  <span className="flex-1">{option}</span>
+                  {gameKey && right ? <Check aria-hidden className="size-5" /> : null}
+                  {gameKey && mine && !right ? <X aria-hidden className="size-5" /> : null}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      );
+    }
+  }
 }

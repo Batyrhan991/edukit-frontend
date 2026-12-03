@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/i18n/dictionaries";
 import { listGames, listGameSessions } from "@/lib/api/server";
 import { fmt, formatDateTime } from "@/lib/format";
+import { GAME_TYPES, isGameType } from "@/lib/games";
 
 export default async function GamesPage() {
   const { locale, t } = await getDictionary();
@@ -21,12 +22,17 @@ export default async function GamesPage() {
           <h1 className="text-3xl font-bold tracking-tight">{t.games.title}</h1>
           <p className="mt-2 max-w-prose text-muted-foreground">{t.games.intro}</p>
         </div>
-        <Button asChild>
-          <Link href={`/${locale}/teacher/games/new`}>
-            <Plus aria-hidden />
-            {t.games.newQuiz}
-          </Link>
-        </Button>
+      </div>
+      <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label={t.games.create}>
+        <span className="text-sm font-medium">{t.games.create}</span>
+        {GAME_TYPES.map((type) => (
+          <Button key={type} asChild variant={type === "quiz" ? "default" : "outline"}>
+            <Link href={`/${locale}/teacher/games/new?type=${type}`}>
+              <Plus aria-hidden />
+              {t.games.types[type]}
+            </Link>
+          </Button>
+        ))}
       </div>
       <div className="mt-8 space-y-10">
         <Suspense fallback={<LoadingPanel label={t.states.loading} />}>
@@ -63,6 +69,7 @@ async function Games() {
                     {game.title}
                   </Link>
                   <p className="text-sm text-muted-foreground">
+                    {isGameType(game.type) ? `${g.types[game.type]} · ` : null}
                     {fmt(g.questionsCount, { n: String(game.questionCount) })} · {fmt(g.updated, { date: formatDateTime(game.updatedAt, locale) })}
                   </p>
                 </div>

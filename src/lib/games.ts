@@ -15,53 +15,132 @@ export const QUIZ_LIMITS = {
   points: [0, 500, 1000, 2000] as const,
 } as const;
 
-export type QuizQuestionDraft = { text: string; options: string[]; correct: number[]; timeLimit: number; points: number };
+/** Игры с готовым движком на сервере (ADR-0070, ADR-0072). */
+export const GAME_TYPES = ["quiz", "truefalse", "gaps", "matching"] as const;
+export type GameType = (typeof GAME_TYPES)[number];
 
-export type QuizDraft = { title: string; questions: QuizQuestionDraft[] };
-
-export function emptyQuestion(): QuizQuestionDraft {
-  return { text: "", options: ["", "", "", ""], correct: [0], timeLimit: 20, points: 1000 };
+export function isGameType(value: unknown): value is GameType {
+  return typeof value === "string" && (GAME_TYPES as readonly string[]).includes(value);
 }
 
+/** Пропуск в тексте «Пропусков» — ровно один. */
+export const BLANK = "___";
+
+/**
+ * Вопрос черновика: общие поля и поля всех игр — каждая игра использует свои (викторина — options/correct,
+ * правда/ложь — answer, пропуски — answers, соответствия — pairs). Один вид вопроса проще, чем четыре.
+ */
+export type QuestionDraft = {
+  text: string;
+  timeLimit: number;
+  points: number;
+  options: string[];
+  correct: number[];
+  answer: boolean;
+  answers: string[];
+  pairs: { left: string; right: string }[];
+};
+
+export type GameDraft = { type: GameType; title: string; questions: QuestionDraft[] };
+
+export function emptyQuestion(type: GameType = "quiz"): QuestionDraft {
+  return {
+    text: type === "gaps" ? `${BLANK}` : "",
+    timeLimit: 20,
+    points: 1000,
+    options: ["", "", "", ""],
+    correct: [0],
+    answer: true,
+    answers: [""],
+    pairs: [
+      { left: "", right: "" },
+      { left: "", right: "" },
+      { left: "", right: "" },
+    ],
+  };
+}
+
+const strings = (value: unknown, fallback: string[]) =>
+  Array.isArray(value) ? value.map((v) => (typeof v === "string" ? v : "")) : fallback;
+
 /** Данные игры с сервера → черновик (неизвестные поля отбрасываются, значения по умолчанию — как на сервере). */
-export function draftFromDefinition(title: string, definition: unknown): QuizDraft {
+export function draftFromDefinition(type: GameType, title: string, definition: unknown): GameDraft {
   const raw = (definition as { questions?: unknown[] } | null)?.questions;
   const questions = Array.isArray(raw)
     ? raw.map((q) => {
         const item = (q ?? {}) as Record<string, unknown>;
+        const base = emptyQuestion(type);
+        const lefts = strings(item.lefts, []);
+        const rights = strings(item.rights, []);
+        const match = Array.isArray(item.match) ? item.match : [];
         return {
+          ...base,
           text: typeof item.text === "string" ? item.text : "",
-          options: Array.isArray(item.options) ? item.options.map((o) => (typeof o === "string" ? o : "")) : ["", ""],
+          timeLimit: typeof item.timeLimit === "number" ? item.timeLimit : base.timeLimit,
+          points: typeof item.points === "number" ? item.points : base.points,
+          options: strings(item.options, ["", ""]),
           correct: Array.isArray(item.correct) ? item.correct.filter((c): c is number => typeof c === "number") : [0],
-          timeLimit: typeof item.timeLimit === "number" ? item.timeLimit : 20,
-          points: typeof item.points === "number" ? item.points : 1000,
+          answer: item.answer !== false,
+          answers: strings(item.answers, [""]),
+          pairs: lefts.length > 0 ? lefts.map((left, i) => ({ left, right: rights[typeof match[i] === "number" ? match[i] : i] ?? "" })) : base.pairs,
         };
       })
     : [];
-  return { title, questions: questions.length > 0 ? questions : [emptyQuestion()] };
+  return { type, title, questions: questions.length > 0 ? questions : [emptyQuestion(type)] };
 }
 
-/** Черновик → тело definition для API: пустые варианты в конце не отправляются, номера верных пересчитываются. */
-export function definitionFromDraft(draft: QuizDraft) {
+/** Пустые строки в конце списка не отправляются; пустые в середине остаются, чтобы ошибку было видно. */
+function trimTail<T>(items: T[], empty: (item: T) => boolean): T[] {
+  let end = items.length;
+  while (end > 0 && empty(items[end - 1])) end--;
+  return items.slice(0, end);
+}
+
+/** Черновик → тело definition для API в формате своей игры. */
+export function definitionFromDraft(draft: GameDraft) {
   return {
     questions: draft.questions.map((q) => {
-      const keep = q.options.map((o, i) => ({ o: o.trim(), i })).filter((x, idx, all) => x.o !== "" || all.slice(idx).some((y) => y.o !== ""));
-      const map = new Map(keep.map((x, j) => [x.i, j]));
-      return {
-        text: q.text.trim(),
-        options: keep.map((x) => x.o),
-        correct: q.correct.filter((c) => map.has(c)).map((c) => map.get(c)!).sort((a, b) => a - b),
-        timeLimit: q.timeLimit,
-        points: q.points,
-      };
+      const common = { text: q.text.trim(), timeLimit: q.timeLimit, points: q.points };
+      switch (draft.type) {
+        case "truefalse":
+          return { ...common, answer: q.answer };
+        case "gaps":
+          return { ...common, answers: trimTail(q.answers.map((a) => a.trim()), (a) => a === "") };
+        case "matching":
+          return {
+            ...common,
+            pairs: trimTail(
+              q.pairs.map((p) => ({ left: p.left.trim(), right: p.right.trim() })),
+              (p) => p.left === "" && p.right === "",
+            ),
+          };
+        default: {
+          const options = trimTail(q.options.map((o) => o.trim()), (o) => o === "");
+          return { ...common, options, correct: q.correct.filter((c) => c < options.length).sort((a, b) => a - b) };
+        }
+      }
     }),
   };
 }
 
-export type DraftError = "title" | "noQuestions" | "tooMany" | "text" | "options" | "duplicate" | "correct" | "allCorrect";
+export type DraftError =
+  | "title"
+  | "noQuestions"
+  | "tooMany"
+  | "text"
+  | "options"
+  | "duplicate"
+  | "correct"
+  | "allCorrect"
+  | "blank"
+  | "answers"
+  | "pairs";
 
-/** Ошибки черновика: общие и по номеру вопроса. Пусто — можно сохранять. */
-export function validateDraft(draft: QuizDraft): { form: DraftError[]; questions: Record<number, DraftError[]> } {
+const lower = (items: string[]) => items.map((i) => i.toLocaleLowerCase());
+const hasDuplicates = (items: string[]) => new Set(lower(items)).size !== items.length;
+
+/** Ошибки черновика: общие и по номеру вопроса. Пусто — можно сохранять. Окончательно проверяет сервер. */
+export function validateDraft(draft: GameDraft): { form: DraftError[]; questions: Record<number, DraftError[]> } {
   const form: DraftError[] = [];
   if (draft.title.trim() === "" || draft.title.trim().length > QUIZ_LIMITS.maxTitle) form.push("title");
   if (draft.questions.length === 0) form.push("noQuestions");
@@ -70,13 +149,26 @@ export function validateDraft(draft: QuizDraft): { form: DraftError[]; questions
   definitionFromDraft(draft).questions.forEach((q, i) => {
     const errors: DraftError[] = [];
     if (q.text === "" || q.text.length > QUIZ_LIMITS.maxText) errors.push("text");
-    if (q.options.length < QUIZ_LIMITS.minOptions || q.options.length > QUIZ_LIMITS.maxOptions || q.options.some((o) => o === "" || o.length > QUIZ_LIMITS.maxOption)) {
-      errors.push("options");
-    } else if (new Set(q.options.map((o) => o.toLocaleLowerCase())).size !== q.options.length) {
-      errors.push("duplicate");
+    if ("answers" in q) {
+      if (q.text !== "" && q.text.split(BLANK).length !== 2) errors.push("blank");
+      if (q.answers.length === 0 || q.answers.length > 5 || q.answers.some((a) => a === "" || a.length > 100)) errors.push("answers");
+      else if (hasDuplicates(q.answers.map((a) => a.replace(/ё/gi, "е")))) errors.push("duplicate");
     }
-    if (q.correct.length === 0) errors.push("correct");
-    else if (q.options.length >= QUIZ_LIMITS.minOptions && q.correct.length >= q.options.length) errors.push("allCorrect");
+    if ("pairs" in q) {
+      const lefts = q.pairs.map((p) => p.left);
+      const rights = q.pairs.map((p) => p.right);
+      if (q.pairs.length < 2 || q.pairs.length > 6 || [...lefts, ...rights].some((x) => x === "" || x.length > QUIZ_LIMITS.maxOption)) errors.push("pairs");
+      else if (hasDuplicates(lefts) || hasDuplicates(rights)) errors.push("duplicate");
+    }
+    if ("options" in q) {
+      if (q.options.length < QUIZ_LIMITS.minOptions || q.options.length > QUIZ_LIMITS.maxOptions || q.options.some((o) => o === "" || o.length > QUIZ_LIMITS.maxOption)) {
+        errors.push("options");
+      } else if (hasDuplicates(q.options)) {
+        errors.push("duplicate");
+      }
+      if (q.correct.length === 0) errors.push("correct");
+      else if (q.options.length >= QUIZ_LIMITS.minOptions && q.correct.length >= q.options.length) errors.push("allCorrect");
+    }
     if (errors.length > 0) questions[i] = errors;
   });
   return { form, questions };
@@ -88,7 +180,11 @@ export function hasErrors(result: ReturnType<typeof validateDraft>): boolean {
 
 // ---------- Комната ----------
 
-export type GameQuestion = { text: string; options: string[]; multiple: boolean; timeLimit: number; points: number };
+/** Вопрос без ключа: у викторины — options/multiple, у соответствий — lefts/rights. */
+export type GameQuestion = { text: string; timeLimit: number; points: number; options?: string[]; multiple?: boolean; lefts?: string[]; rights?: string[] };
+
+/** Ключ после показа решения: викторина — correct, правда/ложь — answer, пропуски — answers, соответствия — match. */
+export type GameKey = { correct?: number[]; answer?: boolean; answers?: string[]; match?: number[] };
 export type GameLeader = { rank: number; nickname: string; score: number };
 export type GameParticipant = { id: string; nickname: string; score: number; answered: boolean; kicked: boolean; registered: boolean };
 
@@ -96,7 +192,7 @@ export type HostState = {
   id: string;
   gameId: string;
   title: string;
-  type: string;
+  type: GameType;
   pin: string;
   state: "lobby" | "running" | "paused" | "finished";
   phase: "question" | "reveal";
@@ -108,7 +204,7 @@ export type HostState = {
   speedBonus: boolean;
   locked: boolean;
   question: GameQuestion | null;
-  key: { correct: number[] } | null;
+  key: GameKey | null;
   deadline: string | null;
   pausedRemainingMs: number | null;
   answeredCount: number;
@@ -120,6 +216,7 @@ export type HostState = {
 export type PlayerState = {
   sessionId: string;
   title: string;
+  type: GameType;
   state: HostState["state"];
   phase: HostState["phase"];
   revision: number;
@@ -127,10 +224,10 @@ export type PlayerState = {
   questionIndex: number;
   questionCount: number;
   question: GameQuestion | null;
-  key: { correct: number[] } | null;
+  key: GameKey | null;
   deadline: string | null;
   pausedRemainingMs: number | null;
-  myAnswer: number[] | null;
+  myAnswer: number[] | boolean | string | null;
   myResult: { correct: boolean; points: number } | null;
   nickname: string;
   score: number;
