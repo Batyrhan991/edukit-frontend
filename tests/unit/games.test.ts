@@ -10,7 +10,7 @@ import {
   secondsLeft,
   toggleChoice,
   validateDraft,
-  type QuizDraft,
+  type GameDraft,
 } from "@/lib/games";
 import en from "../../messages/en.json";
 import kk from "../../messages/kk.json";
@@ -20,18 +20,19 @@ const q = (text: string, options: string[], correct: number[]) => ({ ...emptyQue
 
 describe("quiz draft", () => {
   it("drops trailing empty options and remaps correct answers", () => {
-    const draft: QuizDraft = { title: "Дроби", questions: [q(" 1/2 + 1/2? ", ["1", " 2 ", "", ""], [0])] };
+    const draft: GameDraft = { type: "quiz", title: "Дроби", questions: [q(" 1/2 + 1/2? ", ["1", " 2 ", "", ""], [0])] };
     expect(definitionFromDraft(draft).questions[0]).toEqual({ text: "1/2 + 1/2?", options: ["1", "2"], correct: [0], timeLimit: 20, points: 1000 });
   });
 
   it("keeps an empty option in the middle so the error is visible", () => {
-    const draft: QuizDraft = { title: "Т", questions: [q("?", ["a", "", "c"], [2])] };
-    expect(definitionFromDraft(draft).questions[0].options).toEqual(["a", "", "c"]);
+    const draft: GameDraft = { type: "quiz", title: "Т", questions: [q("?", ["a", "", "c"], [2])] };
+    expect(definitionFromDraft(draft).questions[0]).toMatchObject({ options: ["a", "", "c"] });
     expect(validateDraft(draft).questions[0]).toContain("options");
   });
 
   it("reports the same problems the server rejects", () => {
     const result = validateDraft({
+      type: "quiz",
       title: " ",
       questions: [q("", ["a", "b"], [0]), q("?", ["a"], [0]), q("?", ["Да", "да"], [0]), q("?", ["a", "b"], []), q("?", ["a", "b"], [0, 1])],
     });
@@ -41,13 +42,40 @@ describe("quiz draft", () => {
     expect(result.questions[2]).toEqual(["duplicate"]);
     expect(result.questions[3]).toEqual(["correct"]);
     expect(result.questions[4]).toEqual(["allCorrect"]);
-    expect(hasErrors(validateDraft({ title: "Ок", questions: [q("2+2?", ["3", "4"], [1])] }))).toBe(false);
+    expect(hasErrors(validateDraft({ type: "quiz", title: "Ок", questions: [q("2+2?", ["3", "4"], [1])] }))).toBe(false);
   });
 
   it("restores a draft from server data with defaults", () => {
-    const draft = draftFromDefinition("Игра", { questions: [{ text: "?", options: ["a", "b"], correct: [1], timeLimit: 0, points: 500 }] });
-    expect(draft.questions[0]).toEqual({ text: "?", options: ["a", "b"], correct: [1], timeLimit: 0, points: 500 });
-    expect(draftFromDefinition("Пусто", null).questions).toHaveLength(1);
+    const draft = draftFromDefinition("quiz", "Игра", { questions: [{ text: "?", options: ["a", "b"], correct: [1], timeLimit: 0, points: 500 }] });
+    expect(draft.questions[0]).toMatchObject({ text: "?", options: ["a", "b"], correct: [1], timeLimit: 0, points: 500 });
+    expect(draftFromDefinition("quiz", "Пусто", null).questions).toHaveLength(1);
+  });
+});
+
+describe("word games draft (ADR-0072)", () => {
+  const draft = (type: GameDraft["type"], patch: Partial<ReturnType<typeof emptyQuestion>>): GameDraft => ({ type, title: "Игра", questions: [{ ...emptyQuestion(type), ...patch }] });
+
+  it("sends only the fields of its own game", () => {
+    expect(definitionFromDraft(draft("truefalse", { text: " Вода — жидкость ", answer: false })).questions[0]).toEqual({ text: "Вода — жидкость", answer: false, timeLimit: 20, points: 1000 });
+    expect(definitionFromDraft(draft("gaps", { text: "Столица — ___", answers: [" Астана ", "Astana", ""] })).questions[0]).toMatchObject({ answers: ["Астана", "Astana"] });
+    expect(definitionFromDraft(draft("matching", { text: "Соедините", pairs: [{ left: "a", right: "1" }, { left: " b ", right: "2" }, { left: "", right: "" }] })).questions[0]).toMatchObject({
+      pairs: [{ left: "a", right: "1" }, { left: "b", right: "2" }],
+    });
+  });
+
+  it("checks gaps and pairs like the server", () => {
+    expect(validateDraft(draft("gaps", { text: "Без пропуска", answers: ["а"] })).questions[0]).toEqual(["blank"]);
+    expect(validateDraft(draft("gaps", { text: "___ и ___", answers: ["а"] })).questions[0]).toEqual(["blank"]);
+    expect(validateDraft(draft("gaps", { text: "Ответ: ___", answers: [""] })).questions[0]).toEqual(["answers"]);
+    expect(validateDraft(draft("gaps", { text: "Ответ: ___", answers: ["Ёж", "еж"] })).questions[0]).toEqual(["duplicate"]);
+    expect(validateDraft(draft("matching", { text: "?", pairs: [{ left: "a", right: "1" }] })).questions[0]).toEqual(["pairs"]);
+    expect(validateDraft(draft("matching", { text: "?", pairs: [{ left: "a", right: "x" }, { left: "b", right: "X" }] })).questions[0]).toEqual(["duplicate"]);
+    expect(hasErrors(validateDraft(draft("truefalse", { text: "Земля круглая" })))).toBe(false);
+  });
+
+  it("restores matching pairs from the stored lefts, rights and match", () => {
+    const restored = draftFromDefinition("matching", "Игра", { questions: [{ text: "?", lefts: ["a", "b"], rights: ["2", "1"], match: [1, 0] }] });
+    expect(restored.questions[0].pairs).toEqual([{ left: "a", right: "1" }, { left: "b", right: "2" }]);
   });
 });
 

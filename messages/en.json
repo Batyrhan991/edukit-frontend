@@ -1553,7 +1553,6 @@
     "intro": "Quizzes for your lesson: students join with a PIN or QR code on their phones while you run the game from the board. Manual creation is free. Results do not affect grades.",
     "back": "← To dashboard",
     "backToGames": "← To games",
-    "newQuiz": "Create a quiz",
     "empty": "No games yet. Create your first quiz.",
     "questionsCount": "Questions: {n}",
     "updated": "Updated {date}",
@@ -1613,8 +1612,28 @@
         "failed": "Could not save. Please try again later.",
         "notFound": "Game not found.",
         "disabled": "Games are turned off for now.",
-        "forbidden": "Games are available to teachers."
-      }
+        "forbidden": "Games are available to teachers.",
+        "blank": "The sentence needs exactly one ___ gap.",
+        "answers": "Give 1 to 5 correct answers (up to 100 characters).",
+        "pairs": "You need 2 to 6 filled pairs (up to 200 characters)."
+      },
+      "newTitleOf": "New game: {type}",
+      "statement": "Statement",
+      "isTrue": "This is true",
+      "isFalse": "This is false",
+      "sentence": "Sentence with a gap",
+      "blankHint": "Put ___ (three underscores) where the missing word goes — exactly one gap.",
+      "acceptedAnswers": "Correct answers (several spellings allowed; case does not matter)",
+      "answer": "Answer {n}",
+      "addAnswer": "Add a spelling",
+      "removeAnswer": "Remove answer {n}",
+      "task": "Task",
+      "taskPlaceholder": "For example: match each country with its capital",
+      "pair": "Pair {n}",
+      "left": "Left",
+      "right": "Right",
+      "addPair": "Add pair",
+      "removePair": "Remove pair {n}"
     },
     "room": {
       "optionsTitle": "Room settings",
@@ -1666,13 +1685,17 @@
       "rank": "Rank",
       "nickname": "Nickname",
       "score": "Points",
-      "correctCount": "Correct",
+      "correctCount": "Correct: {n}",
       "live": "Updates instantly",
       "polling": "Unstable connection — refreshing every 3 seconds",
       "wrongState": "The room has moved on — the screen was refreshed.",
       "actionFailed": "The command failed. Please try again.",
       "notFound": "Room not found.",
-      "backToRooms": "← To games"
+      "backToRooms": "← To games",
+      "trueLabel": "True",
+      "falseLabel": "False",
+      "wrongCount": "Wrong: {n}",
+      "acceptedAnswers": "Correct answer: {answers}"
     },
     "play": {
       "title": "Join a game",
@@ -1717,7 +1740,21 @@
       "kicked": "The teacher removed you from this game.",
       "lost": "You left the game. Join again with the PIN.",
       "again": "Join again",
-      "top": "Top players"
-    }
+      "top": "Top players",
+      "trueLabel": "True",
+      "falseLabel": "False",
+      "typeAnswer": "Your answer",
+      "pick": "Choose…",
+      "matchHint": "For each item on the left, choose its pair on the right",
+      "acceptedAnswers": "Correct answer: {answers}"
+    },
+    "types": {
+      "quiz": "Quiz",
+      "truefalse": "True or false",
+      "gaps": "Fill in the gap",
+      "matching": "Matching"
+    },
+    "create": "Create a game:",
+    "typeLabel": "Type: {type}"
   }
 }

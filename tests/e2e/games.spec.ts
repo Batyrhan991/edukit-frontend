@@ -62,7 +62,7 @@ test.describe("quiz game (live)", () => {
     if (test.info().project.name === "desktop") await page.getByRole("link", { name: "Игры" }).first().click();
     else await page.goto("/ru/teacher/games");
     await expect(page).toHaveURL(/\/ru\/teacher\/games$/);
-    await page.getByRole("link", { name: "Создать викторину" }).click();
+    await page.getByRole("link", { name: "Викторина", exact: true }).click();
 
     await page.getByLabel("Название игры").fill("Проверка: сложение");
     await page.getByLabel("Текст вопроса").fill("Сколько будет 2 + 2?");
@@ -101,5 +101,74 @@ test.describe("quiz game (live)", () => {
     await expect(page.getByRole("link", { name: "Скачать Excel" })).toBeVisible();
     await expect(guest.getByText("Игра окончена")).toBeVisible();
     await guest.context().close();
+  });
+
+  test("teacher builds true/false, gap and matching games and a guest answers each", async ({ page, browser }) => {
+    await signedInTeacher(page);
+    const games = [
+      {
+        type: "Правда или ложь",
+        fill: async () => {
+          await page.getByLabel("Утверждение").fill("Вода кипит при 100 °C");
+          await page.getByLabel("Это правда").check();
+        },
+        answer: async (guest: Page) => {
+          await guest.getByRole("radio", { name: "Правда" }).click();
+        },
+      },
+      {
+        type: "Пропуски",
+        fill: async () => {
+          await page.getByLabel("Предложение с пропуском").fill("Столица Казахстана — ___.");
+          await page.getByLabel("Ответ 1", { exact: true }).fill("Астана");
+        },
+        answer: async (guest: Page) => {
+          await guest.getByLabel("Ваш ответ").fill(" астана ");
+        },
+      },
+      {
+        type: "Соответствия",
+        fill: async () => {
+          await page.getByLabel("Задание").fill("Соедините пример и ответ");
+          await page.getByLabel("Пара 1: Слева").fill("2 + 2");
+          await page.getByLabel("Пара 1: Справа").fill("4");
+          await page.getByLabel("Пара 2: Слева").fill("3 + 3");
+          await page.getByLabel("Пара 2: Справа").fill("6");
+          await page.getByRole("button", { name: "Убрать пару 3" }).click();
+        },
+        answer: async (guest: Page) => {
+          await guest.getByLabel("2 + 2").selectOption({ label: "4" });
+          await guest.getByLabel("3 + 3").selectOption({ label: "6" });
+        },
+      },
+    ];
+
+    for (const game of games) {
+      await page.goto("/ru/teacher/games");
+      await page.getByRole("link", { name: game.type, exact: true }).click();
+      await expect(page.getByRole("heading", { name: `Новая игра: ${game.type}` })).toBeVisible();
+      await page.getByLabel("Название игры").fill(`Проверка: ${game.type}`);
+      await game.fill();
+      await page.getByLabel("Время на ответ").selectOption({ label: "Без таймера" });
+      await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+      await expect(page).toHaveURL(/\/ru\/teacher\/games\/[0-9a-f-]{36}$/);
+      await page.getByRole("button", { name: "Начать игру" }).click();
+      await page.getByRole("button", { name: "Открыть комнату" }).click();
+      await expect(page).toHaveURL(/\/ru\/teacher\/games\/rooms\/[0-9a-f-]{36}$/);
+      const pin = (await page.locator("p.font-mono").first().innerText()).trim();
+
+      const guest = await (await browser.newContext()).newPage();
+      await guest.goto(`/ru/play?pin=${pin}`);
+      await guest.getByLabel("Ник").fill("Сокол");
+      await guest.getByRole("button", { name: "Войти" }).last().click();
+      await expect(guest.getByText("Вы в игре!")).toBeVisible();
+      await page.getByRole("button", { name: "Начать", exact: true }).click();
+      await game.answer(guest);
+      await guest.getByRole("button", { name: "Ответить" }).click();
+      await expect(guest.getByText(/Верно! \+\d+/)).toBeVisible();
+      await page.getByRole("button", { name: "Показать итоги" }).click();
+      await expect(page.getByRole("heading", { name: "Итоги игры" })).toBeVisible();
+      await guest.context().close();
+    }
   });
 });
