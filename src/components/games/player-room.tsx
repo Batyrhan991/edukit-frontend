@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
@@ -76,7 +76,7 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
   if (!state) return <LoadingPanel label={loading} />;
 
   const q = state.question;
-  const draft = chosen.index === state.questionIndex ? chosen.value : null;
+  const draft = chosen.index === state.questionIndex ? chosen.value : q ? startAnswer(state.type, q) : null;
   const ready = q !== null && isReady(state.type, q, draft);
   const answered = state.myAnswer !== null;
   const left = secondsLeft(state.deadline, now, offset);
@@ -202,9 +202,18 @@ function isReady(type: GameType, q: GameQuestion, draft: Draft): boolean {
       return typeof draft === "string" && draft.trim() !== "";
     case "matching":
       return Array.isArray(draft) && draft.length === (q.lefts ?? []).length && draft.every((v) => v >= 0) && new Set(draft).size === draft.length;
+    case "sequence":
+      return Array.isArray(draft) && draft.length === (q.items ?? []).length;
+    case "sorting":
+      return Array.isArray(draft) && draft.length === (q.items ?? []).length && draft.every((v) => v >= 0);
     default:
       return Array.isArray(draft) && draft.length > 0;
   }
+}
+
+/** Начальный ответ: в последовательности — пункты в показанном порядке (их можно сразу отправить), у остальных — пусто. */
+function startAnswer(type: GameType, q: GameQuestion): Draft {
+  return type === "sequence" ? (q.items ?? []).map((_, i) => i) : null;
 }
 
 const choiceClass = (key: boolean, right: boolean, mine: boolean) =>
@@ -273,6 +282,77 @@ function PlayerAnswer({ type, q, t, value, gameKey, locked, onChange }: AnswerPr
                   ))}
                 </select>
                 {gameKey && picks[k] !== right && right !== undefined ? <span className="text-sm text-muted-foreground sm:col-start-2">✓ {rights[right]}</span> : null}
+              </label>
+            );
+          })}
+        </fieldset>
+      );
+    }
+    case "sequence": {
+      const items = q.items ?? [];
+      const order = Array.isArray(value) && value.length === items.length ? value : items.map((_, i) => i);
+      const move = (k: number, by: number) => {
+        const next = [...order];
+        [next[k], next[k + by]] = [next[k + by], next[k]];
+        onChange(next);
+      };
+      return (
+        <div className="space-y-2">
+          {!locked ? <p className="text-sm text-muted-foreground">{t.orderHint}</p> : null}
+          <ol className="space-y-2">
+            {order.map((itemIndex, k) => {
+              const right = gameKey?.order ? gameKey.order[k] === itemIndex : false;
+              return (
+                <li key={itemIndex} className={cn(choiceClass(gameKey !== null, right, gameKey !== null && !right), "cursor-default")}>
+                  <span className="w-6 font-bold">{k + 1}</span>
+                  <span className="flex-1">{items[itemIndex]}</span>
+                  {!locked ? (
+                    <span className="flex gap-1">
+                      <Button type="button" variant="outline" size="icon-lg" disabled={k === 0} aria-label={fmt(t.moveUp, { item: items[itemIndex] })} onClick={() => move(k, -1)}>
+                        <ArrowUp aria-hidden />
+                      </Button>
+                      <Button type="button" variant="outline" size="icon-lg" disabled={k === order.length - 1} aria-label={fmt(t.moveDown, { item: items[itemIndex] })} onClick={() => move(k, 1)}>
+                        <ArrowDown aria-hidden />
+                      </Button>
+                    </span>
+                  ) : null}
+                  {gameKey?.order && !right ? <span className="text-sm text-muted-foreground">✓ {items[gameKey.order[k]]}</span> : null}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      );
+    }
+    case "sorting": {
+      const items = q.items ?? [];
+      const categories = q.categories ?? [];
+      const picks = Array.isArray(value) && value.length === items.length ? value : items.map(() => -1);
+      return (
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-sm text-muted-foreground">{t.sortHint}</legend>
+          {items.map((item, k) => {
+            const right = gameKey?.groups?.[k];
+            return (
+              <label key={k} className="grid gap-1 sm:grid-cols-2 sm:items-center sm:gap-3">
+                <span className="text-lg">{item}</span>
+                <select
+                  className={cn(
+                    "h-12 w-full rounded-sm border-2 bg-card px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    gameKey ? (picks[k] === right ? "border-success" : "border-destructive") : "border-input",
+                  )}
+                  disabled={locked}
+                  value={picks[k]}
+                  onChange={(e) => onChange(picks.map((p, j) => (j === k ? Number(e.target.value) : p)))}
+                >
+                  <option value={-1}>{t.pick}</option>
+                  {categories.map((c, j) => (
+                    <option key={j} value={j}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                {gameKey && picks[k] !== right && right !== undefined ? <span className="text-sm text-muted-foreground sm:col-start-2">✓ {categories[right]}</span> : null}
               </label>
             );
           })}
