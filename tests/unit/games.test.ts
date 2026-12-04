@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   clockOffset,
+  boardColumns,
   crosswordCells,
   teamStandings,
   definitionFromDraft,
@@ -169,5 +170,27 @@ describe("room helpers", () => {
       Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? keys(v).map((x) => `${k}.${x}`) : [k])).sort();
     expect(keys(kk.games)).toEqual(keys(ru.games));
     expect(keys(en.games)).toEqual(keys(ru.games));
+  });
+});
+
+describe("jeopardy (ADR-0077)", () => {
+  it("stores the category, defaults the value to 100 and checks the category", () => {
+    const question = { ...emptyQuestion("jeopardy"), text: "2 + 2?", options: ["3", "4"], correct: [1], category: " Математика " };
+    expect(question.points).toBe(100);
+    const draft: GameDraft = { type: "jeopardy", title: "Своя игра", questions: [question] };
+    expect(definitionFromDraft(draft).questions[0]).toMatchObject({ category: "Математика", points: 100, correct: [1] });
+    expect(hasErrors(validateDraft(draft))).toBe(false);
+    expect(validateDraft({ ...draft, questions: [{ ...question, category: " " }] }).questions[0]).toEqual(["category"]);
+    expect(draftFromDefinition("jeopardy", "И", { questions: [{ text: "?", options: ["a", "b"], correct: [0], category: "Тема", points: 300 }] }).questions[0]).toMatchObject({ category: "Тема", points: 300 });
+  });
+
+  it("groups board cells by category in order of appearance, sorted by value", () => {
+    const columns = boardColumns([
+      { index: 0, category: "Б", value: 300, played: false },
+      { index: 1, category: "А", value: 200, played: true },
+      { index: 2, category: "Б", value: 100, played: false },
+    ]);
+    expect(columns.map((c) => c.category)).toEqual(["Б", "А"]);
+    expect(columns[0].cells.map((c) => c.index)).toEqual([2, 0]);
   });
 });

@@ -8,7 +8,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api/browser";
 import { fmt } from "@/lib/format";
-import { definitionFromDraft, emptyQuestion, hasErrors, QUIZ_LIMITS, validateDraft, type DraftError, type GameDraft, type QuestionDraft } from "@/lib/games";
+import { definitionFromDraft, emptyQuestion, hasErrors, JEOPARDY_VALUES, QUIZ_LIMITS, validateDraft, type DraftError, type GameDraft, type QuestionDraft } from "@/lib/games";
 import { StartRoom } from "./start-room";
 
 type T = Dictionary["games"];
@@ -146,7 +146,7 @@ export function GameBuilder({ locale, t, initial, saved: initialSaved }: { local
               </div>
               <div className="space-y-1">
                 <label htmlFor={textId} className="text-sm font-medium">
-                  {({ truefalse: b.statement, gaps: b.sentence, quiz: b.questionText, flashcards: b.cardFront, wordguess: b.hint } as Partial<Record<GameDraft["type"], string>>)[draft.type] ?? b.task}
+                  {({ truefalse: b.statement, gaps: b.sentence, quiz: b.questionText, jeopardy: b.questionText, flashcards: b.cardFront, wordguess: b.hint } as Partial<Record<GameDraft["type"], string>>)[draft.type] ?? b.task}
                 </label>
                 <textarea
                   id={textId}
@@ -164,6 +164,25 @@ export function GameBuilder({ locale, t, initial, saved: initialSaved }: { local
                   </p>
                 ) : null}
               </div>
+              {draft.type === "jeopardy" ? (
+                <div className="space-y-1">
+                  <label htmlFor={`${textId}-category`} className="text-sm font-medium">
+                    {b.topic}
+                  </label>
+                  <input
+                    id={`${textId}-category`}
+                    className={`${fieldClass} h-10`}
+                    value={q.category}
+                    maxLength={50}
+                    list="jeopardy-categories"
+                    aria-describedby={`${textId}-category-hint`}
+                    onChange={(e) => setQuestion(i, { category: e.target.value })}
+                  />
+                  <p id={`${textId}-category-hint`} className="text-xs text-muted-foreground">
+                    {b.jeopardyHint}
+                  </p>
+                </div>
+              ) : null}
               <QuestionFields type={draft.type} q={q} b={b} set={(patch) => setQuestion(i, patch)} />
               <div className="flex flex-wrap gap-4">
                 <label className="space-y-1 text-sm font-medium">
@@ -177,9 +196,9 @@ export function GameBuilder({ locale, t, initial, saved: initialSaved }: { local
                   </select>
                 </label>
                 <label className="space-y-1 text-sm font-medium">
-                  <span className="block">{b.points}</span>
+                  <span className="block">{draft.type === "jeopardy" ? b.value : b.points}</span>
                   <select className={`${fieldClass} h-10 w-32`} value={q.points} onChange={(e) => setQuestion(i, { points: Number(e.target.value) })}>
-                    {QUIZ_LIMITS.points.map((p) => (
+                    {(draft.type === "jeopardy" ? JEOPARDY_VALUES : QUIZ_LIMITS.points).map((p) => (
                       <option key={p} value={p}>
                         {p}
                       </option>
@@ -196,6 +215,14 @@ export function GameBuilder({ locale, t, initial, saved: initialSaved }: { local
           );
         })}
       </ol>
+
+      {draft.type === "jeopardy" ? (
+        <datalist id="jeopardy-categories">
+          {[...new Set(draft.questions.map((q) => q.category.trim()).filter(Boolean))].map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      ) : null}
 
       {draft.questions.length < QUIZ_LIMITS.maxQuestions ? (
         <Button type="button" variant="outline" onClick={() => update({ ...draft, questions: [...draft.questions, emptyQuestion(draft.type)] })}>
