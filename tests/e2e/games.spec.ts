@@ -285,3 +285,61 @@ test.describe("team mode (live)", () => {
     await guest.context().close();
   });
 });
+
+test.describe("jeopardy (live)", () => {
+  test.skip(!live, "Set E2E_API_URL to a running backend with the games module enabled");
+
+  test("teacher picks cells on the board; right answers add the value, wrong ones subtract it", async ({ page, browser }) => {
+    await signedInTeacher(page, "jeopardy");
+    await page.goto("/ru/teacher/games/new?type=jeopardy");
+    await page.getByLabel("Название игры").fill("Своя игра: счёт");
+    const questions = [
+      { text: "2 + 2?", value: "100", options: ["3", "4"] },
+      { text: "3 + 3?", value: "200", options: ["7", "6"] },
+    ];
+    for (const [i, q] of questions.entries()) {
+      if (i > 0) await page.getByRole("button", { name: "Добавить вопрос" }).click();
+      const item = page.locator("ol > li").nth(i);
+      await item.getByLabel("Текст вопроса").fill(q.text);
+      await item.getByLabel("Тема").fill("Математика");
+      await item.getByLabel("Стоимость").selectOption(q.value);
+      await item.getByLabel("Вариант A", { exact: true }).fill(q.options[0]);
+      await item.getByLabel("Вариант B", { exact: true }).fill(q.options[1]);
+      await item.getByLabel("Вариант A: Верный").uncheck();
+      await item.getByLabel("Вариант B: Верный").check();
+      for (const letter of ["D", "C"]) await item.getByRole("button", { name: `Убрать вариант ${letter}` }).click();
+    }
+    await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/[0-9a-f-]{36}$/);
+    await page.getByRole("button", { name: "Начать игру" }).click();
+    await page.getByRole("button", { name: "Открыть комнату" }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/rooms\/[0-9a-f-]{36}$/);
+    const pin = (await page.locator("p.font-mono").first().innerText()).trim();
+
+    const guest = await (await browser.newContext()).newPage();
+    await guest.goto(`/ru/play?pin=${pin}`);
+    await guest.getByLabel("Ник").fill("Сокол");
+    await guest.getByRole("button", { name: "Войти" }).last().click();
+    await expect(guest.getByText("Вы в игре!")).toBeVisible();
+
+    await page.getByRole("button", { name: "Начать", exact: true }).click();
+    await expect(guest.getByText("Учитель выбирает вопрос…")).toBeVisible();
+    await page.getByRole("button", { name: "Математика, 100" }).click();
+    await expect(guest.getByText("Математика · 100")).toBeVisible();
+    await guest.getByRole("radio", { name: /4/ }).click();
+    await guest.getByRole("button", { name: "Ответить" }).click();
+    await expect(guest.getByText("Верно! +100")).toBeVisible();
+
+    await page.getByRole("button", { name: "К табло" }).click();
+    await expect(page.getByRole("button", { name: "Математика, 100 (сыграно)" })).toBeDisabled();
+    await page.getByRole("button", { name: "Математика, 200" }).click();
+    await guest.getByRole("radio", { name: /7/ }).click();
+    await guest.getByRole("button", { name: "Ответить" }).click();
+    await expect(guest.getByText("Неверно: -200")).toBeVisible();
+    await expect(guest.getByText("Баллы: -100")).toBeVisible();
+
+    await page.getByRole("button", { name: "Показать итоги" }).click();
+    await expect(page.getByRole("heading", { name: "Итоги игры" })).toBeVisible();
+    await guest.context().close();
+  });
+});

@@ -11,7 +11,7 @@ import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api/browser";
 import { fmt } from "@/lib/format";
 import { useGameRoom, useNow } from "@/lib/game-room";
-import { joinUrl, secondsLeft, type GameTeam, type HostState } from "@/lib/games";
+import { boardColumns, joinUrl, secondsLeft, type GameTeam, type HostState } from "@/lib/games";
 import { cn } from "@/lib/utils";
 import { CrosswordGrid } from "./crossword-grid";
 import { TeamBoard } from "./team-board";
@@ -81,7 +81,8 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
   if (error?.status === 404 && !state) return <StatePanel variant="error" title={r.notFound} />;
 
   const active = room.participants.filter((p) => !p.kicked);
-  const last = room.questionIndex + 1 >= room.questionCount;
+  const board = room.board ?? null;
+  const last = board ? board.every((c) => c.played) : room.questionIndex + 1 >= room.questionCount;
   const question = room.question;
 
   return (
@@ -91,7 +92,7 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
           <h1 className="text-2xl font-bold tracking-tight">{room.title}</h1>
           <p className="text-sm text-muted-foreground">
             {t.states[room.state]}
-            {room.state !== "lobby" && room.state !== "finished" ? ` · ${fmt(r.questionOf, { n: String(room.questionIndex + 1), total: String(room.questionCount) })}` : null}
+            {room.state !== "lobby" && room.state !== "finished" && !board ? ` · ${fmt(r.questionOf, { n: String(room.questionIndex + 1), total: String(room.questionCount) })}` : null}
           </p>
         </div>
         <p role="status" className="text-xs text-muted-foreground">
@@ -136,7 +137,7 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
         {room.state === "running" && room.phase === "reveal" ? (
           <Button size="lg" onClick={() => control("next", { index: room.questionIndex })} disabled={busy}>
             <SkipForward aria-hidden />
-            {last ? r.finishLast : r.next}
+            {last ? r.finishLast : board ? r.toBoard : r.next}
           </Button>
         ) : null}
         {room.state === "running" ? (
@@ -164,6 +165,34 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
           </>
         ) : null}
       </div>
+
+      {/* Табло своей игры: учитель выбирает вопрос */}
+      {board && room.state === "running" && room.phase === "board" ? (
+        <section className="space-y-3 border border-border bg-card p-5">
+          <h2 className="font-semibold">{r.board}</h2>
+          <p className="text-sm text-muted-foreground">{r.pickHint}</p>
+          <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${boardColumns(board).length}, minmax(0, 1fr))` }}>
+            {boardColumns(board).map((column) => (
+              <div key={column.category} className="space-y-2">
+                <p className="min-h-10 text-center text-sm font-semibold break-words">{column.category}</p>
+                {column.cells.map((cell) => (
+                  <Button
+                    key={cell.index}
+                    size="lg"
+                    variant={cell.played ? "ghost" : "default"}
+                    className="h-14 w-full font-mono text-lg"
+                    disabled={busy || cell.played}
+                    aria-label={`${fmt(r.cell, { category: cell.category, value: String(cell.value) })}${cell.played ? ` (${r.played})` : ""}`}
+                    onClick={() => control("pick", { index: cell.index })}
+                  >
+                    {cell.played ? "—" : cell.value}
+                  </Button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* Вопрос */}
       {question && room.state !== "finished" ? (
@@ -317,7 +346,7 @@ function HostAnswers({ room, r }: { room: HostState; r: T["room"] }) {
   if (!q) return null;
   const box = (right: boolean) => cn("flex items-center gap-3 border p-4 text-lg", key ? (right ? "border-success bg-success/10" : "border-border opacity-70") : "border-border");
   const counts =
-    tally && room.type !== "quiz" && room.type !== "truefalse" ? (
+    tally && room.type !== "quiz" && room.type !== "jeopardy" && room.type !== "truefalse" ? (
       <p className="text-sm text-muted-foreground">
         {fmt(r.correctCount, { n: String(tally[0] ?? 0) })} · {fmt(r.wrongCount, { n: String(tally[1] ?? 0) })}
       </p>

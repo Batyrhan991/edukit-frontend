@@ -1620,7 +1620,8 @@
         "categories": "You need 2 to 4 group names (up to 100 characters).",
         "sortItems": "You need 2 to 12 filled items, each with a group from the list.",
         "word": "Enter a word (up to 30 characters, at least one letter).",
-        "crosswordWords": "You need 2 to 15 words (letters only, 2–15 long), each with a clue."
+        "crosswordWords": "You need 2 to 15 words (letters only, 2–15 long), each with a clue.",
+        "category": "Enter a category (up to 50 characters)."
       },
       "newTitleOf": "New game: {type}",
       "statement": "Statement",
@@ -1659,7 +1660,10 @@
       "wordN": "Word {n}",
       "clueN": "Clue for word {n}",
       "addWord": "Add word",
-      "removeWord": "Remove word {n}"
+      "removeWord": "Remove word {n}",
+      "value": "Value",
+      "jeopardyHint": "Questions with the same category share a board column, ordered by value.",
+      "topic": "Category"
     },
     "room": {
       "optionsTitle": "Room settings",
@@ -1733,7 +1737,12 @@
       "teamChoiceHint": "Otherwise the site splits players evenly.",
       "team": "Team {n}",
       "teamScores": "Team scores",
-      "members": "players: {n}"
+      "members": "players: {n}",
+      "board": "Board",
+      "pickHint": "Tap a cell — every student gets that question",
+      "toBoard": "Back to board",
+      "played": "played",
+      "cell": "{category}, {value}"
     },
     "play": {
       "title": "Join a game",
@@ -1809,7 +1818,10 @@
       "grid": "Crossword grid",
       "chooseTeam": "Choose a team",
       "team": "Team {n}",
-      "teamScores": "Team scores"
+      "teamScores": "Team scores",
+      "waitingPick": "The teacher is choosing a question…",
+      "wrongMinus": "Wrong: {n}",
+      "cost": "{category} · {value}"
     },
     "types": {
       "quiz": "Quiz",
@@ -1821,7 +1833,8 @@
       "flashcards": "Flashcards",
       "memory": "Memory",
       "wordguess": "Guess the word",
-      "crossword": "Crossword"
+      "crossword": "Crossword",
+      "jeopardy": "Jeopardy"
     },
     "create": "Create a game:",
     "typeLabel": "Type: {type}"

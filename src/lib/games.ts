@@ -19,7 +19,7 @@ export const QUIZ_LIMITS = {
 
 /** Игры из нескольких ходов: ученик присылает ходы (`/moves`), ответ засчитывает сервер (ADR-0074). */
 export const STEP_GAMES: readonly GameType[] = ["memory", "wordguess", "crossword"];
-export const GAME_TYPES = ["quiz", "truefalse", "gaps", "matching", "sequence", "sorting", "flashcards", "memory", "wordguess", "crossword"] as const;
+export const GAME_TYPES = ["quiz", "truefalse", "gaps", "matching", "sequence", "sorting", "flashcards", "memory", "wordguess", "crossword", "jeopardy"] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
 export function isGameType(value: unknown): value is GameType {
@@ -50,7 +50,21 @@ export type QuestionDraft = {
   word: string;
   maxMistakes: number;
   clueWords: { word: string; clue: string }[];
+  category: string;
 };
+
+/** Стоимости вопроса в своей игре (ADR-0077). */
+export const JEOPARDY_VALUES = [100, 200, 300, 400, 500, 1000] as const;
+
+/** Ячейка табло своей игры: номер вопроса, тема, стоимость, сыгран ли. */
+export type BoardCell = { index: number; category: string; value: number; played: boolean };
+
+/** Табло по темам: темы в порядке появления, в каждой — ячейки по возрастанию стоимости. */
+export function boardColumns(cells: BoardCell[]): { category: string; cells: BoardCell[] }[] {
+  const columns = new Map<string, BoardCell[]>();
+  for (const cell of cells) columns.set(cell.category, [...(columns.get(cell.category) ?? []), cell]);
+  return [...columns].map(([category, list]) => ({ category, cells: [...list].sort((a, b) => a.value - b.value || a.index - b.index) }));
+}
 
 export type GameDraft = { type: GameType; title: string; questions: QuestionDraft[] };
 
@@ -74,6 +88,8 @@ export function emptyQuestion(type: GameType = "quiz"): QuestionDraft {
     word: "",
     maxMistakes: 6,
     clueWords: [0, 1, 2].map(() => ({ word: "", clue: "" })),
+    category: "",
+    ...(type === "jeopardy" ? { points: 100 } : {}),
   };
 }
 
@@ -117,6 +133,7 @@ export function draftFromDefinition(type: GameType, title: string, definition: u
           clueWords: Array.isArray(item.words)
             ? (item.words as { word?: unknown; clue?: unknown }[]).map((w) => ({ word: typeof w.word === "string" ? w.word : "", clue: typeof w.clue === "string" ? w.clue : "" }))
             : base.clueWords,
+          category: typeof item.category === "string" ? item.category : "",
         };
       })
     : [];
@@ -173,7 +190,8 @@ export function definitionFromDraft(draft: GameDraft) {
           };
         default: {
           const options = trimTail(q.options.map((o) => o.trim()), (o) => o === "");
-          return { ...common, options, correct: q.correct.filter((c) => c < options.length).sort((a, b) => a - b) };
+          const quiz = { ...common, options, correct: q.correct.filter((c) => c < options.length).sort((a, b) => a - b) };
+          return draft.type === "jeopardy" ? { ...quiz, category: q.category.trim() } : quiz;
         }
       }
     }),
@@ -196,7 +214,8 @@ export type DraftError =
   | "categories"
   | "sortItems"
   | "word"
-  | "crosswordWords";
+  | "crosswordWords"
+  | "category";
 
 const lower = (items: string[]) => items.map((i) => i.toLocaleLowerCase());
 const hasDuplicates = (items: string[]) => new Set(lower(items)).size !== items.length;
@@ -240,6 +259,7 @@ export function validateDraft(draft: GameDraft): { form: DraftError[]; questions
         errors.push("crosswordWords");
       } else if (new Set(words).size !== words.length) errors.push("duplicate");
     }
+    if ("category" in q && (q.category === "" || q.category.length > 50)) errors.push("category");
     if ("options" in q) {
       if (q.options.length < QUIZ_LIMITS.minOptions || q.options.length > QUIZ_LIMITS.maxOptions || q.options.some((o) => o === "" || o.length > QUIZ_LIMITS.maxOption)) {
         errors.push("options");
@@ -277,6 +297,7 @@ export type GameQuestion = {
   width?: number;
   height?: number;
   entries?: CrosswordEntry[];
+  category?: string | null;
 };
 
 /** Слово кроссворда для участника: где стоит, номер и подсказка — без букв. */
@@ -343,7 +364,7 @@ export type HostState = {
   type: GameType;
   pin: string;
   state: "lobby" | "running" | "paused" | "finished";
-  phase: "question" | "reveal";
+  phase: "question" | "reveal" | "board";
   revision: number;
   serverTime: string;
   questionIndex: number;
@@ -360,6 +381,7 @@ export type HostState = {
   participants: GameParticipant[];
   leaderboard: GameLeader[];
   teams: GameTeam[];
+  board?: BoardCell[] | null;
 };
 
 export type PlayerState = {

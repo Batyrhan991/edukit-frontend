@@ -138,7 +138,7 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
     <div className="space-y-5">
       {header}
       <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>{fmt(t.questionOf, { n: String(state.questionIndex + 1), total: String(state.questionCount) })}</span>
+        <span>{state.type === "jeopardy" ? (q?.category ? fmt(t.cost, { category: q.category, value: String(q.points) }) : null) : fmt(t.questionOf, { n: String(state.questionIndex + 1), total: String(state.questionCount) })}</span>
         {asking && left !== null ? (
           <span className="font-mono text-2xl font-bold text-foreground" aria-live="off">
             {fmt(t.timeLeft, { n: String(left) })}
@@ -146,6 +146,12 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
         ) : null}
       </div>
       {state.state === "paused" ? <StatePanel variant="offline" title={t.paused} /> : null}
+      {state.phase === "board" && state.state === "running" ? (
+        <>
+          <StatePanel variant="success" title={t.waitingPick} />
+          <p className="text-center text-sm text-muted-foreground">{fmt(t.rank, { n: String(state.rank), total: String(state.participantCount) })}</p>
+        </>
+      ) : null}
       {q ? (
         <>
           <h1 className="text-xl font-semibold sm:text-2xl">{q.text}</h1>
@@ -171,7 +177,9 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
               ? state.myResult
                 ? state.myResult.correct
                   ? fmt(t.correct, { n: String(state.myResult.points) })
-                  : t.wrong
+                  : state.myResult.points < 0
+                    ? fmt(t.wrongMinus, { n: String(state.myResult.points) })
+                    : t.wrong
                 : t.noAnswer
               : late === state.questionIndex
                 ? t.tooLate
