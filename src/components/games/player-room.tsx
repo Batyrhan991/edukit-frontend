@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api/browser";
 import { fmt } from "@/lib/format";
 import { useGameRoom, useNow } from "@/lib/game-room";
-import { forgetToken, loadToken, secondsLeft, toggleChoice, type GameKey, type GameQuestion, type GameType, type PlayerState } from "@/lib/games";
+import { forgetToken, loadToken, secondsLeft, STEP_GAMES, toggleChoice, type GameKey, type GameProgress, type GameQuestion, type GameType, type PlayerState } from "@/lib/games";
 import { cn } from "@/lib/utils";
 
 type T = Dictionary["games"]["play"];
@@ -81,6 +81,16 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
   const answered = state.myAnswer !== null;
   const left = secondsLeft(state.deadline, now, offset);
 
+  /** Ход в игре из нескольких ходов: сервер проверяет его и возвращает новое состояние. */
+  async function move(body: object) {
+    if (!state) return;
+    setSending(true);
+    const response = await api("POST", `/game-sessions/${id}/moves`, { index: state.questionIndex, move: body }, headers);
+    setSending(false);
+    if (response.ok) apply((await response.json()) as PlayerState);
+    else if (response.status === 409) setLate(state.questionIndex);
+  }
+
   async function send() {
     if (!state || !ready) return;
     setSending(true);
@@ -134,16 +144,19 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
       {q ? (
         <>
           <h1 className="text-xl font-semibold sm:text-2xl">{q.text}</h1>
+          {STEP_GAMES.includes(state.type) ? (
+            <StepAnswer type={state.type} q={q} t={t} progress={state.progress} gameKey={state.key} locked={!asking || answered || sending} onMove={move} />
+          ) : null}
           <PlayerAnswer
             type={state.type}
             q={q}
             t={t}
-            value={state.myAnswer ?? draft}
+            value={(state.myAnswer as Draft) ?? draft}
             gameKey={state.key}
             locked={!asking || answered || sending}
             onChange={(value) => setChosen({ index: state.questionIndex, value })}
           />
-          {asking && !answered ? (
+          {asking && !answered && !STEP_GAMES.includes(state.type) ? (
             <Button size="lg" className="h-12 w-full text-base" onClick={send} disabled={!ready || sending}>
               {sending ? t.sending : t.send}
             </Button>
@@ -199,6 +212,7 @@ function isReady(type: GameType, q: GameQuestion, draft: Draft): boolean {
     case "truefalse":
       return typeof draft === "boolean";
     case "gaps":
+    case "flashcards":
       return typeof draft === "string" && draft.trim() !== "";
     case "matching":
       return Array.isArray(draft) && draft.length === (q.lefts ?? []).length && draft.every((v) => v >= 0) && new Set(draft).size === draft.length;
@@ -237,7 +251,11 @@ function PlayerAnswer({ type, q, t, value, gameKey, locked, onChange }: AnswerPr
           ))}
         </div>
       );
+    case "memory":
+    case "wordguess":
+      return null;
     case "gaps":
+    case "flashcards":
       return (
         <div className="space-y-2">
           <input
@@ -391,4 +409,87 @@ function PlayerAnswer({ type, q, t, value, gameKey, locked, onChange }: AnswerPr
       );
     }
   }
+}
+
+/** Игры из нескольких ходов: каждый ход — запрос к серверу, на экране — то, что сервер разрешил показать. */
+function StepAnswer({ type, q, t, progress, gameKey, locked, onMove }: {
+  type: GameType;
+  q: GameQuestion;
+  t: T;
+  progress: GameProgress | null;
+  gameKey: GameKey | null;
+  locked: boolean;
+  onMove: (move: object) => void;
+}) {
+  const [letter, setLetter] = useState("");
+  if (type === "memory") {
+    const count = q.count ?? 0;
+    const faces = gameKey?.cards ?? progress?.faces ?? [];
+    const found = new Set(progress?.found ?? []);
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          {t.memoryHint} · {fmt(t.foundPairs, { n: String(found.size / 2), total: String(count / 2) })} · {fmt(t.attempts, { n: String(progress?.attempts ?? 0) })}
+        </p>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {Array.from({ length: count }, (_, i) => {
+            const face = faces[i];
+            return (
+              <button
+                key={i}
+                type="button"
+                disabled={locked || found.has(i) || progress?.open === i}
+                aria-label={`${fmt(t.card, { n: String(i + 1) })}: ${face ?? t.hidden}`}
+                onClick={() => onMove({ card: i })}
+                className={cn(
+                  "flex min-h-20 items-center justify-center border-2 p-2 text-center text-base transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default",
+                  found.has(i) ? "border-success bg-success/10" : face ? "border-primary bg-card" : "border-border bg-primary/10 hover:border-primary",
+                )}
+              >
+                {face ?? "?"}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const mask = gameKey?.word ?? progress?.mask ?? q.mask ?? "";
+  const guessed = progress?.guessed ?? [];
+  return (
+    <div className="space-y-3">
+      <p aria-label={mask} className="font-mono text-3xl font-bold tracking-[0.3em] break-all">
+        {mask}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        {fmt(t.mistakes, { n: String(progress?.mistakes ?? 0), max: String(progress?.maxMistakes ?? q.maxMistakes ?? 0) })}
+        {guessed.length > 0 ? ` · ${fmt(t.guessed, { letters: guessed.join(", ") })}` : null}
+      </p>
+      {!locked ? (
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (letter.trim()) onMove({ letter: letter.trim() });
+            setLetter("");
+          }}
+        >
+          <input
+            className="h-12 w-20 rounded-sm border border-input bg-card px-3 text-center text-2xl uppercase outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            aria-label={t.letter}
+            maxLength={1}
+            autoComplete="off"
+            value={letter}
+            onChange={(e) => setLetter(e.target.value)}
+          />
+          <Button type="submit" size="lg" className="h-12" disabled={letter.trim() === ""}>
+            {t.tryLetter}
+          </Button>
+        </form>
+      ) : (
+        <p className="sr-only">{t.wordHint}</p>
+      )}
+    </div>
+  );
 }

@@ -89,6 +89,20 @@ describe("word games draft (ADR-0072)", () => {
     ]);
   });
 
+  it("handles flashcards, memory and word guess (ADR-0074)", () => {
+    expect(definitionFromDraft(draft("flashcards", { text: "Столица?", answers: ["Астана", ""] })).questions[0]).toMatchObject({ answers: ["Астана"] });
+    expect(hasErrors(validateDraft(draft("flashcards", { text: "Столица без пропуска?", answers: ["Астана"] })))).toBe(false);
+    const pairs = Array.from({ length: 7 }, (_, i) => ({ left: `L${i}`, right: `R${i}` }));
+    expect(hasErrors(validateDraft(draft("memory", { text: "Пары", pairs })))).toBe(false);
+    expect(validateDraft(draft("matching", { text: "Пары", pairs })).questions[0]).toEqual(["pairs"]);
+    expect(definitionFromDraft(draft("wordguess", { text: "Животное", word: " Кот ", maxMistakes: 5 })).questions[0]).toEqual({ text: "Животное", word: "Кот", maxMistakes: 5, timeLimit: 20, points: 1000 });
+    expect(validateDraft(draft("wordguess", { text: "?", word: "123" })).questions[0]).toEqual(["word"]);
+    // Память хранит перемешанные карточки — пары собираются по номеру пары.
+    const restored = draftFromDefinition("memory", "И", { questions: [{ text: "?", cards: [{ text: "4", pair: 0 }, { text: "3 + 3", pair: 1 }, { text: "2 + 2", pair: 0 }, { text: "6", pair: 1 }] }] });
+    expect(restored.questions[0].pairs).toEqual([{ left: "4", right: "2 + 2" }, { left: "3 + 3", right: "6" }]);
+    expect(draftFromDefinition("wordguess", "И", { questions: [{ text: "?", word: "Кот", maxMistakes: 4 }] }).questions[0]).toMatchObject({ word: "Кот", maxMistakes: 4 });
+  });
+
   it("restores matching pairs from the stored lefts, rights and match", () => {
     const restored = draftFromDefinition("matching", "Игра", { questions: [{ text: "?", lefts: ["a", "b"], rights: ["2", "1"], match: [1, 0] }] });
     expect(restored.questions[0].pairs).toEqual([{ left: "a", right: "1" }, { left: "b", right: "2" }]);

@@ -329,7 +329,22 @@ function HostAnswers({ room, r }: { room: HostState; r: T["room"] }) {
           ))}
         </ul>
       );
+    case "memory":
+      return (
+        <div className="space-y-2">
+          {key?.cards ? <p className="text-sm text-muted-foreground">{key.cards.join(" · ")}</p> : null}
+          {counts}
+        </div>
+      );
+    case "wordguess":
+      return (
+        <div className="space-y-2">
+          <p className="font-mono text-4xl font-bold tracking-[0.3em] break-all">{key?.word ?? q.mask}</p>
+          {counts}
+        </div>
+      );
     case "gaps":
+    case "flashcards":
       return (
         <div className="space-y-2">
           {key?.answers ? <p className="border border-success bg-success/10 p-4 text-lg">{fmt(r.acceptedAnswers, { answers: key.answers.join(" / ") })}</p> : null}
