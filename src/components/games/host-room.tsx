@@ -11,9 +11,10 @@ import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api/browser";
 import { fmt } from "@/lib/format";
 import { useGameRoom, useNow } from "@/lib/game-room";
-import { joinUrl, secondsLeft, type HostState } from "@/lib/games";
+import { joinUrl, secondsLeft, type GameTeam, type HostState } from "@/lib/games";
 import { cn } from "@/lib/utils";
 import { CrosswordGrid } from "./crossword-grid";
+import { TeamBoard } from "./team-board";
 
 type T = Dictionary["games"];
 
@@ -180,6 +181,8 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
 
       {room.state === "finished" ? <Results id={id} t={t} locale={locale} /> : null}
 
+      <TeamBoard teams={room.teams ?? []} labels={r} />
+
       <div className="grid gap-6 lg:grid-cols-2">
         {room.leaderboard.length > 0 && room.state !== "lobby" ? (
           <section className="space-y-2">
@@ -205,6 +208,7 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
                 <li key={p.id} className={cn("flex items-center gap-1 border bg-card py-1 pl-3 pr-1 text-sm", p.answered && asking ? "border-primary" : "border-border")}>
                   {p.answered && asking ? <Check aria-hidden className="size-3.5 text-primary" /> : null}
                   <span>{p.nickname}</span>
+                  {typeof p.team === "number" ? <span className="text-xs text-muted-foreground">· {fmt(r.team, { n: String(p.team + 1) })}</span> : null}
                   {p.registered ? <span className="sr-only">({r.registered})</span> : null}
                   {room.state !== "finished" ? (
                     <Button
@@ -234,6 +238,7 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
 type Results = {
   participants: { rank: number; nickname: string; score: number; correct: number; answered: number }[];
   questions: { index: number; text: string; answered: number; correct: number }[];
+  teams?: GameTeam[] | null;
 };
 
 /** Итоги: загружаются один раз после завершения; Excel — тем же адресом через сайт. */
@@ -261,6 +266,7 @@ function Results({ id, t, locale }: { id: string; t: T; locale: Locale }) {
           </a>
         </Button>
       </div>
+      {data?.teams?.length ? <TeamBoard teams={data.teams} labels={r} /> : null}
       {data ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <table className="w-full text-sm">

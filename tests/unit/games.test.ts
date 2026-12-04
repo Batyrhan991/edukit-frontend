@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   clockOffset,
   crosswordCells,
+  teamStandings,
   definitionFromDraft,
   draftFromDefinition,
   emptyQuestion,
@@ -153,6 +154,10 @@ describe("room helpers", () => {
     expect(nicknameError("+7 701 123 45 67")).toBe("personal");
     expect(nicknameError("040512345678")).toBe("personal");
     expect(nicknameError("me@mail.kz")).toBe("personal");
+  });
+
+  it("orders teams by score, ties by number (ADR-0076)", () => {
+    expect(teamStandings([{ index: 0, score: 500, members: 2 }, { index: 1, score: 900, members: 1 }, { index: 2, score: 500, members: 3 }]).map((t) => t.index)).toEqual([1, 0, 2]);
   });
 
   it("builds the join link for the QR code", () => {

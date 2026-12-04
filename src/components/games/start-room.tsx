@@ -22,7 +22,8 @@ export function StartRoom({ gameId, locale, t, beforeOpen, label }: { gameId: st
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [options, setOptions] = useState({ guestsAllowed: true, shuffleQuestions: false, shuffleOptions: false, speedBonus: true });
+  const [options, setOptions] = useState({ guestsAllowed: true, shuffleQuestions: false, shuffleOptions: false, speedBonus: true, teamChoice: false });
+  const [teams, setTeams] = useState(0);
   const r = t.room;
 
   async function start() {
@@ -32,7 +33,7 @@ export function StartRoom({ gameId, locale, t, beforeOpen, label }: { gameId: st
       setBusy(false);
       return;
     }
-    const response = await api("POST", "/game-sessions", { gameId, ...options });
+    const response = await api("POST", "/game-sessions", { gameId, ...options, teams, teamChoice: teams > 0 && options.teamChoice });
     if (response.ok) {
       const room = (await response.json()) as { id: string };
       router.push(`/${locale}/teacher/games/rooms/${room.id}`);
@@ -74,6 +75,18 @@ export function StartRoom({ gameId, locale, t, beforeOpen, label }: { gameId: st
       {toggle("shuffleQuestions", r.shuffleQuestions)}
       {toggle("shuffleOptions", r.shuffleOptions)}
       {toggle("speedBonus", r.speedBonus, r.speedBonusHint)}
+      <label className="block space-y-1 text-sm">
+        <span className="block">{r.teamsLabel}</span>
+        <select className="h-10 w-full rounded-sm border border-input bg-card px-3 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" value={teams} onChange={(e) => setTeams(Number(e.target.value))}>
+          <option value={0}>{r.noTeams}</option>
+          {[2, 3, 4].map((n) => (
+            <option key={n} value={n}>
+              {fmt(r.teamsCount, { n: String(n) })}
+            </option>
+          ))}
+        </select>
+      </label>
+      {teams > 0 ? toggle("teamChoice", r.teamChoice, r.teamChoiceHint) : null}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}

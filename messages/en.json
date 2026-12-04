@@ -1725,7 +1725,15 @@
       "correctOrder": "Correct order",
       "wordIs": "Word: {word}",
       "across": "Across",
-      "down": "Down"
+      "down": "Down",
+      "teamsLabel": "Teams",
+      "noTeams": "No teams",
+      "teamsCount": "{n} teams",
+      "teamChoice": "Students choose their team",
+      "teamChoiceHint": "Otherwise the site splits players evenly.",
+      "team": "Team {n}",
+      "teamScores": "Team scores",
+      "members": "players: {n}"
     },
     "play": {
       "title": "Join a game",
@@ -1748,7 +1756,8 @@
         "taken": "This nickname is taken — choose another.",
         "invalid": "This nickname is not allowed — choose another.",
         "failed": "Could not join. Please try again.",
-        "tooMany": "Too many attempts. Wait a minute."
+        "tooMany": "Too many attempts. Wait a minute.",
+        "team": "Choose a team."
       },
       "waiting": "You’re in! Waiting for the teacher to start.",
       "you": "You: {name}",
@@ -1797,7 +1806,10 @@
       "crosswordHint": "Fill in the words from the clues; mismatched letters at crossings are marked red",
       "entry": "{n}. {clue} — letters: {len}",
       "submitCrossword": "Submit crossword",
-      "grid": "Crossword grid"
+      "grid": "Crossword grid",
+      "chooseTeam": "Choose a team",
+      "team": "Team {n}",
+      "teamScores": "Team scores"
     },
     "types": {
       "quiz": "Quiz",

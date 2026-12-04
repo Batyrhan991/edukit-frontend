@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api/browser";
+import { fmt } from "@/lib/format";
 import { nicknameError, PIN_PATTERN, QUIZ_LIMITS, saveToken } from "@/lib/games";
 
 type T = Dictionary["games"]["play"];
@@ -21,6 +22,9 @@ export function JoinForm({ locale, t, initialPin }: { locale: Locale; t: T; init
   const [nickname, setNickname] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ field: "pin" | "nickname" | "form"; text: string } | null>(null);
+  // Комната просит выбрать команду (ADR-0076): сколько команд, сообщает сервер на первую попытку входа.
+  const [teams, setTeams] = useState(0);
+  const [team, setTeam] = useState<number | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -28,9 +32,10 @@ export function JoinForm({ locale, t, initialPin }: { locale: Locale; t: T; init
     if (!PIN_PATTERN.test(cleanPin)) return setError({ field: "pin", text: t.errors.pin });
     const nickError = nicknameError(nickname);
     if (nickError) return setError({ field: "nickname", text: t.errors[nickError] });
+    if (teams > 0 && team === null) return setError({ field: "form", text: t.errors.team });
     setBusy(true);
     setError(null);
-    const response = await api("POST", "/game-sessions/join", { pin: cleanPin, nickname: nickname.trim() });
+    const response = await api("POST", "/game-sessions/join", { pin: cleanPin, nickname: nickname.trim(), team: team ?? undefined });
     if (response.ok) {
       const joined = (await response.json()) as { sessionId: string; token: string };
       saveToken(joined.sessionId, joined.token);
@@ -38,7 +43,11 @@ export function JoinForm({ locale, t, initialPin }: { locale: Locale; t: T; init
       return;
     }
     setBusy(false);
-    const problem = (await response.json().catch(() => ({}))) as { code?: string; errors?: Record<string, string[]> };
+    const problem = (await response.json().catch(() => ({}))) as { code?: string; errors?: Record<string, string[]>; teams?: number };
+    if (problem.code === "game.team_required" && problem.teams) {
+      setTeams(problem.teams);
+      return setError({ field: "form", text: t.errors.team });
+    }
     const nick = problem.errors?.nickname?.[0];
     if (nick === "taken") setError({ field: "nickname", text: t.errors.taken });
     else if (nick) setError({ field: "nickname", text: t.errors.invalid });
@@ -92,6 +101,19 @@ export function JoinForm({ locale, t, initialPin }: { locale: Locale; t: T; init
           {t.nicknameHint}
         </p>
       </div>
+      {teams > 0 ? (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">{t.chooseTeam}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {Array.from({ length: teams }, (_, i) => (
+              <label key={i} className={`flex min-h-12 items-center gap-2 border-2 px-3 ${team === i ? "border-primary bg-primary/10" : "border-border"}`}>
+                <input type="radio" name="team" className="size-4 accent-primary" checked={team === i} onChange={() => setTeam(i)} />
+                {fmt(t.team, { n: String(i + 1) })}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
       {error ? (
         <p id="join-error" role="alert" className="text-sm text-destructive">
           {error.text}
