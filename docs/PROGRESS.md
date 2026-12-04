@@ -2,6 +2,10 @@
 
 Обновляется после каждого этапа. Общий план и backend — `edukit-backend/docs/PROGRESS.md` и `docs/BACKLOG.md`.
 
+## Этап 06, часть 6.3д — командный режим на сайте (04.12.2026)
+
+**Статус:** готово; ждёт CI (ADR-0076; backend слит). Проверки: lint, typecheck, Vitest 242/242, `next build`; E2E с локальным API: `games.spec.ts` 5/5 на desktop и 360 px (новый тест: выбор команды при входе, счёт команд на доске).
+
 ## Этап 06, часть 6.3г — кроссворд на сайте (04.12.2026)
 
 **Статус:** готово; ждёт CI (ADR-0075; backend слит). Проверки: lint, typecheck, Vitest 241/241, `next build`; E2E с локальным API: `games.spec.ts` 4/4 на desktop и 360 px (девять игр 6.3).

@@ -326,7 +326,15 @@ export type GameKey = {
   words?: string[];
 };
 export type GameLeader = { rank: number; nickname: string; score: number };
-export type GameParticipant = { id: string; nickname: string; score: number; answered: boolean; kicked: boolean; registered: boolean };
+export type GameParticipant = { id: string; nickname: string; score: number; answered: boolean; kicked: boolean; registered: boolean; team?: number | null };
+
+/** Команда (ADR-0076): номер с 0, сумма баллов участников, сколько участников. */
+export type GameTeam = { index: number; score: number; members: number };
+
+/** Команды по убыванию счёта — для таблицы на доске и у участника. */
+export function teamStandings(teams: GameTeam[]): GameTeam[] {
+  return [...teams].sort((a, b) => b.score - a.score || a.index - b.index);
+}
 
 export type HostState = {
   id: string;
@@ -351,6 +359,7 @@ export type HostState = {
   tally: number[] | null;
   participants: GameParticipant[];
   leaderboard: GameLeader[];
+  teams: GameTeam[];
 };
 
 export type PlayerState = {
@@ -375,6 +384,8 @@ export type PlayerState = {
   participantCount: number;
   leaderboard: GameLeader[];
   progress: GameProgress | null;
+  team: number | null;
+  teams: GameTeam[];
 };
 
 /** Разница часов «сервер − браузер»: таймер считается по серверному времени, даже если часы компьютера сбиты. */

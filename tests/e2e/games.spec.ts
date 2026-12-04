@@ -247,3 +247,41 @@ test.describe("quiz game (live)", () => {
     }
   });
 });
+
+test.describe("team mode (live)", () => {
+  test.skip(!live, "Set E2E_API_URL to a running backend with the games module enabled");
+
+  test("teacher opens a room with teams chosen by students and sees team scores", async ({ page, browser }) => {
+    await signedInTeacher(page, "teams");
+    await page.goto("/ru/teacher/games/new?type=truefalse");
+    await page.getByLabel("Название игры").fill("Команды: правда или ложь");
+    await page.getByLabel("Утверждение").fill("Вода кипит при 100 °C");
+    await page.getByLabel("Время на ответ").selectOption({ label: "Без таймера" });
+    await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/[0-9a-f-]{36}$/);
+    await page.getByRole("button", { name: "Начать игру" }).click();
+    await page.getByLabel("Команды").selectOption({ label: "2 команды" });
+    await page.getByLabel("Ученики выбирают команду сами").check();
+    await page.getByRole("button", { name: "Открыть комнату" }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/rooms\/[0-9a-f-]{36}$/);
+    const pin = (await page.locator("p.font-mono").first().innerText()).trim();
+
+    const guest = await (await browser.newContext()).newPage();
+    await guest.goto(`/ru/play?pin=${pin}`);
+    await guest.getByLabel("Ник").fill("Сокол");
+    await guest.getByRole("button", { name: "Войти" }).last().click();
+    await expect(guest.getByText("Выберите команду").first()).toBeVisible();
+    await guest.getByLabel("Команда 2").check();
+    await guest.getByRole("button", { name: "Войти" }).last().click();
+    await expect(guest.getByText("Вы в игре!")).toBeVisible();
+    await expect(guest.getByText("Сокол · Команда 2")).toBeVisible();
+
+    await page.getByRole("button", { name: "Начать", exact: true }).click();
+    await guest.getByRole("radio", { name: "Правда" }).click();
+    await guest.getByRole("button", { name: "Ответить" }).click();
+    await expect(guest.getByText(/Верно! \+\d+/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Счёт команд" })).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Команда 2" }).first()).toContainText("1000");
+    await guest.context().close();
+  });
+});

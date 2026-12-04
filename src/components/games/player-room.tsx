@@ -11,6 +11,7 @@ import { api } from "@/lib/api/browser";
 import { fmt } from "@/lib/format";
 import { useGameRoom, useNow } from "@/lib/game-room";
 import { CrosswordGrid } from "./crossword-grid";
+import { TeamBoard } from "./team-board";
 import { forgetToken, loadToken, secondsLeft, STEP_GAMES, toggleChoice, type GameKey, type GameProgress, type GameQuestion, type GameType, type PlayerState } from "@/lib/games";
 import { cn } from "@/lib/utils";
 
@@ -103,7 +104,10 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
 
   const header = (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 text-sm">
-      <span className="font-medium">{fmt(t.you, { name: state.nickname })}</span>
+      <span className="font-medium">
+        {fmt(t.you, { name: state.nickname })}
+        {typeof state.team === "number" ? ` · ${fmt(t.team, { n: String(state.team + 1) })}` : null}
+      </span>
       <span className="font-mono">{fmt(t.score, { n: String(state.score) })}</span>
     </div>
   );
@@ -190,18 +194,21 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
 function Leaders({ t, state }: { t: T; state: PlayerState }) {
   if (state.leaderboard.length === 0) return null;
   return (
-    <section className="space-y-2">
-      <h2 className="font-semibold">{t.top}</h2>
-      <ol className="divide-y divide-border border border-border bg-card">
-        {state.leaderboard.map((p) => (
-          <li key={`${p.rank}-${p.nickname}`} className={cn("flex items-center gap-3 px-4 py-2", p.nickname === state.nickname && "font-semibold")}>
-            <span className="w-6">{p.rank}</span>
-            <span className="flex-1">{p.nickname}</span>
-            <span className="font-mono">{p.score}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <>
+      <TeamBoard teams={state.teams ?? []} labels={t} mine={state.team} />
+      <section className="space-y-2">
+        <h2 className="font-semibold">{t.top}</h2>
+        <ol className="divide-y divide-border border border-border bg-card">
+          {state.leaderboard.map((p) => (
+            <li key={`${p.rank}-${p.nickname}`} className={cn("flex items-center gap-3 px-4 py-2", p.nickname === state.nickname && "font-semibold")}>
+              <span className="w-6">{p.rank}</span>
+              <span className="flex-1">{p.nickname}</span>
+              <span className="font-mono">{p.score}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
   );
 }
 
