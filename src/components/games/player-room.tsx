@@ -10,6 +10,7 @@ import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api/browser";
 import { fmt } from "@/lib/format";
 import { useGameRoom, useNow } from "@/lib/game-room";
+import { CrosswordGrid } from "./crossword-grid";
 import { forgetToken, loadToken, secondsLeft, STEP_GAMES, toggleChoice, type GameKey, type GameProgress, type GameQuestion, type GameType, type PlayerState } from "@/lib/games";
 import { cn } from "@/lib/utils";
 
@@ -422,6 +423,53 @@ function StepAnswer({ type, q, t, progress, gameKey, locked, onMove }: {
   onMove: (move: object) => void;
 }) {
   const [letter, setLetter] = useState("");
+  const [words, setWords] = useState<string[]>([]);
+  if (type === "crossword") {
+    const entries = q.entries ?? [];
+    const shown = progress?.words ?? words;
+    const groups = [
+      { title: t.across, list: entries.map((e, i) => ({ e, i })).filter((x) => x.e.across) },
+      { title: t.down, list: entries.map((e, i) => ({ e, i })).filter((x) => !x.e.across) },
+    ];
+    return (
+      <div className="space-y-4">
+        <CrosswordGrid width={q.width ?? 0} height={q.height ?? 0} entries={entries} words={gameKey?.words ?? shown} label={t.grid} />
+        {!locked ? <p className="text-sm text-muted-foreground">{t.crosswordHint}</p> : null}
+        {groups.map((g) =>
+          g.list.length > 0 ? (
+            <fieldset key={g.title} className="space-y-2">
+              <legend className="font-semibold">{g.title}</legend>
+              {g.list.map(({ e, i }) => {
+                const result = progress?.results?.[i];
+                return (
+                  <label key={i} className="block space-y-1 text-sm">
+                    <span className="block">{fmt(t.entry, { n: String(e.number), clue: e.clue, len: String(e.length) })}</span>
+                    <input
+                      className={cn(
+                        "h-11 w-full rounded-sm border-2 bg-card px-3 font-mono text-lg tracking-[0.2em] uppercase outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                        result === undefined ? "border-input" : result ? "border-success" : "border-destructive",
+                      )}
+                      maxLength={e.length}
+                      autoComplete="off"
+                      disabled={locked}
+                      value={shown[i] ?? ""}
+                      onChange={(ev) => setWords(entries.map((_, j) => (j === i ? ev.target.value : (words[j] ?? ""))))}
+                    />
+                    {gameKey?.words && result === false ? <span className="text-muted-foreground">✓ {gameKey.words[i]}</span> : null}
+                  </label>
+                );
+              })}
+            </fieldset>
+          ) : null,
+        )}
+        {!locked ? (
+          <Button size="lg" className="h-12 w-full text-base" onClick={() => onMove({ words: entries.map((_, i) => words[i] ?? "") })}>
+            {t.submitCrossword}
+          </Button>
+        ) : null}
+      </div>
+    );
+  }
   if (type === "memory") {
     const count = q.count ?? 0;
     const faces = gameKey?.cards ?? progress?.faces ?? [];

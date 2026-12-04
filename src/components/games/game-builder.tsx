@@ -237,6 +237,8 @@ function QuestionFields({ type, ...props }: Fields & { type: GameDraft["type"] }
       return <MatchingFields {...props} max={8} legend={props.b.memoryPairsLegend} />;
     case "wordguess":
       return <WordGuessFields {...props} />;
+    case "crossword":
+      return <CrosswordFields {...props} />;
     case "sorting":
       return <SortingFields {...props} />;
     default:
@@ -534,5 +536,29 @@ function WordGuessFields({ q, b, set }: Fields) {
         </select>
       </label>
     </div>
+  );
+}
+
+function CrosswordFields({ q, b, set }: Fields) {
+  const setWord = (k: number, patch: Partial<{ word: string; clue: string }>) => set({ clueWords: q.clueWords.map((w, j) => (j === k ? { ...w, ...patch } : w)) });
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">{b.crosswordLegend}</legend>
+      {q.clueWords.map((w, k) => (
+        <div key={k} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+          <input className={`${fieldClass} h-10 sm:w-48`} value={w.word} maxLength={15} autoComplete="off" aria-label={fmt(b.wordN, { n: String(k + 1) })} placeholder={fmt(b.wordN, { n: String(k + 1) })} onChange={(e) => setWord(k, { word: e.target.value })} />
+          <input className={`${fieldClass} h-10`} value={w.clue} maxLength={200} aria-label={fmt(b.clueN, { n: String(k + 1) })} placeholder={fmt(b.clueN, { n: String(k + 1) })} onChange={(e) => setWord(k, { clue: e.target.value })} />
+          <Button type="button" variant="ghost" size="icon-lg" disabled={q.clueWords.length <= 2} aria-label={fmt(b.removeWord, { n: String(k + 1) })} title={fmt(b.removeWord, { n: String(k + 1) })} onClick={() => set({ clueWords: q.clueWords.filter((_, j) => j !== k) })}>
+            <X aria-hidden />
+          </Button>
+        </div>
+      ))}
+      {q.clueWords.length < 15 ? (
+        <Button type="button" variant="outline" size="sm" onClick={() => set({ clueWords: [...q.clueWords, { word: "", clue: "" }] })}>
+          <Plus aria-hidden />
+          {b.addWord}
+        </Button>
+      ) : null}
+    </fieldset>
   );
 }

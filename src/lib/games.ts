@@ -18,8 +18,8 @@ export const QUIZ_LIMITS = {
 /** Игры с готовым движком на сервере (ADR-0070, ADR-0072–0074). */
 
 /** Игры из нескольких ходов: ученик присылает ходы (`/moves`), ответ засчитывает сервер (ADR-0074). */
-export const STEP_GAMES: readonly GameType[] = ["memory", "wordguess"];
-export const GAME_TYPES = ["quiz", "truefalse", "gaps", "matching", "sequence", "sorting", "flashcards", "memory", "wordguess"] as const;
+export const STEP_GAMES: readonly GameType[] = ["memory", "wordguess", "crossword"];
+export const GAME_TYPES = ["quiz", "truefalse", "gaps", "matching", "sequence", "sorting", "flashcards", "memory", "wordguess", "crossword"] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
 export function isGameType(value: unknown): value is GameType {
@@ -49,6 +49,7 @@ export type QuestionDraft = {
   sortItems: { text: string; category: number }[];
   word: string;
   maxMistakes: number;
+  clueWords: { word: string; clue: string }[];
 };
 
 export type GameDraft = { type: GameType; title: string; questions: QuestionDraft[] };
@@ -72,6 +73,7 @@ export function emptyQuestion(type: GameType = "quiz"): QuestionDraft {
     sortItems: [0, 1, 0, 1].map((category) => ({ text: "", category })),
     word: "",
     maxMistakes: 6,
+    clueWords: [0, 1, 2].map(() => ({ word: "", clue: "" })),
   };
 }
 
@@ -112,6 +114,9 @@ export function draftFromDefinition(type: GameType, title: string, definition: u
           sortItems: type === "sorting" && shown.length > 0 ? shown.map((text, i) => ({ text, category: typeof groups[i] === "number" ? groups[i] : 0 })) : base.sortItems,
           word: typeof item.word === "string" ? item.word : "",
           maxMistakes: typeof item.maxMistakes === "number" ? item.maxMistakes : base.maxMistakes,
+          clueWords: Array.isArray(item.words)
+            ? (item.words as { word?: unknown; clue?: unknown }[]).map((w) => ({ word: typeof w.word === "string" ? w.word : "", clue: typeof w.clue === "string" ? w.clue : "" }))
+            : base.clueWords,
         };
       })
     : [];
@@ -138,6 +143,14 @@ export function definitionFromDraft(draft: GameDraft) {
           return { ...common, answers: trimTail(q.answers.map((a) => a.trim()), (a) => a === "") };
         case "wordguess":
           return { ...common, word: q.word.trim(), maxMistakes: q.maxMistakes };
+        case "crossword":
+          return {
+            ...common,
+            words: trimTail(
+              q.clueWords.map((w) => ({ word: w.word.trim(), clue: w.clue.trim() })),
+              (w) => w.word === "" && w.clue === "",
+            ),
+          };
         case "matching":
         case "memory":
           return {
@@ -182,7 +195,8 @@ export type DraftError =
   | "sequenceItems"
   | "categories"
   | "sortItems"
-  | "word";
+  | "word"
+  | "crosswordWords";
 
 const lower = (items: string[]) => items.map((i) => i.toLocaleLowerCase());
 const hasDuplicates = (items: string[]) => new Set(lower(items)).size !== items.length;
@@ -220,6 +234,12 @@ export function validateDraft(draft: GameDraft): { form: DraftError[]; questions
       } else if (hasDuplicates(texts) || hasDuplicates(q.categories)) errors.push("duplicate");
     }
     if ("word" in q && (q.word === "" || q.word.length > 30 || !/\p{L}/u.test(q.word))) errors.push("word");
+    if ("words" in q) {
+      const words = q.words.map((w) => w.word.toLocaleUpperCase().replace(/Ё/g, "Е"));
+      if (q.words.length < 2 || q.words.length > 15 || words.some((w) => !/^\p{L}{2,15}$/u.test(w)) || q.words.some((w) => w.clue === "" || w.clue.length > 200)) {
+        errors.push("crosswordWords");
+      } else if (new Set(words).size !== words.length) errors.push("duplicate");
+    }
     if ("options" in q) {
       if (q.options.length < QUIZ_LIMITS.minOptions || q.options.length > QUIZ_LIMITS.maxOptions || q.options.some((o) => o === "" || o.length > QUIZ_LIMITS.maxOption)) {
         errors.push("options");
@@ -254,7 +274,29 @@ export type GameQuestion = {
   count?: number;
   mask?: string;
   maxMistakes?: number;
+  width?: number;
+  height?: number;
+  entries?: CrosswordEntry[];
 };
+
+/** Слово кроссворда для участника: где стоит, номер и подсказка — без букв. */
+export type CrosswordEntry = { number: number; across: boolean; row: number; col: number; length: number; clue: string };
+
+/** Буквы в клетках сетки по словам; клетка, где два слова требуют разных букв, — в conflicts. */
+export function crosswordCells(entries: CrosswordEntry[], words: string[]) {
+  const letters = new Map<string, string>();
+  const conflicts = new Set<string>();
+  entries.forEach((e, i) => {
+    for (let k = 0; k < e.length; k++) {
+      const key = e.across ? `${e.row}:${e.col + k}` : `${e.row + k}:${e.col}`;
+      const letter = (words[i] ?? "")[k]?.toLocaleUpperCase() ?? "";
+      const existing = letters.get(key);
+      if (existing && letter && existing !== letter) conflicts.add(key);
+      if (letter || !existing) letters.set(key, existing && !letter ? existing : letter);
+    }
+  });
+  return { letters, conflicts };
+}
 
 /** Прогресс в игре из нескольких ходов: память — faces/found/open/attempts, угадай слово — mask/guessed/mistakes. */
 export type GameProgress = {
@@ -266,6 +308,8 @@ export type GameProgress = {
   guessed?: string[];
   mistakes?: number;
   maxMistakes?: number;
+  words?: string[];
+  results?: boolean[];
 };
 
 /** Ключ после показа решения: викторина — correct, правда/ложь — answer, пропуски — answers, соответствия — match,
@@ -279,6 +323,7 @@ export type GameKey = {
   groups?: number[];
   cards?: string[];
   word?: string;
+  words?: string[];
 };
 export type GameLeader = { rank: number; nickname: string; score: number };
 export type GameParticipant = { id: string; nickname: string; score: number; answered: boolean; kicked: boolean; registered: boolean };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   clockOffset,
+  crosswordCells,
   definitionFromDraft,
   draftFromDefinition,
   emptyQuestion,
@@ -101,6 +102,26 @@ describe("word games draft (ADR-0072)", () => {
     const restored = draftFromDefinition("memory", "И", { questions: [{ text: "?", cards: [{ text: "4", pair: 0 }, { text: "3 + 3", pair: 1 }, { text: "2 + 2", pair: 0 }, { text: "6", pair: 1 }] }] });
     expect(restored.questions[0].pairs).toEqual([{ left: "4", right: "2 + 2" }, { left: "3 + 3", right: "6" }]);
     expect(draftFromDefinition("wordguess", "И", { questions: [{ text: "?", word: "Кот", maxMistakes: 4 }] }).questions[0]).toMatchObject({ word: "Кот", maxMistakes: 4 });
+  });
+
+  it("handles crossword words and the crossing letters (ADR-0075)", () => {
+    const cw = draft("crossword", { text: "Животные", clueWords: [{ word: " кот ", clue: "Мурлыка" }, { word: "ток", clue: "Электрический" }, { word: "", clue: "" }] });
+    expect(definitionFromDraft(cw).questions[0]).toMatchObject({ words: [{ word: "кот", clue: "Мурлыка" }, { word: "ток", clue: "Электрический" }] });
+    expect(hasErrors(validateDraft(cw))).toBe(false);
+    expect(validateDraft(draft("crossword", { text: "?", clueWords: [{ word: "кот 1", clue: "?" }, { word: "ёж", clue: "?" }] })).questions[0]).toEqual(["crosswordWords"]);
+    expect(validateDraft(draft("crossword", { text: "?", clueWords: [{ word: "кот", clue: "a" }, { word: "КОТ", clue: "b" }] })).questions[0]).toEqual(["duplicate"]);
+    expect(draftFromDefinition("crossword", "И", { questions: [{ text: "?", words: [{ word: "КОТ", clue: "a", row: 0, col: 0 }] }] }).questions[0].clueWords).toEqual([{ word: "КОТ", clue: "a" }]);
+
+    // КОТ по горизонтали и ТОК по вертикали через «Т»: общая клетка, конфликт — если буквы разные.
+    const entries = [
+      { number: 1, across: true, row: 0, col: 0, length: 3, clue: "" },
+      { number: 2, across: false, row: 0, col: 2, length: 3, clue: "" },
+    ];
+    const ok = crosswordCells(entries, ["кот", "ток"]);
+    expect(ok.letters.get("0:2")).toBe("Т");
+    expect(ok.letters.size).toBe(5);
+    expect(ok.conflicts.size).toBe(0);
+    expect(crosswordCells(entries, ["кот", "лук"]).conflicts.has("0:2")).toBe(true);
   });
 
   it("restores matching pairs from the stored lefts, rights and match", () => {
