@@ -200,6 +200,22 @@ test.describe("quiz game (live)", () => {
           }
         },
       },
+      {
+        type: "Кроссворд",
+        fill: async () => {
+          await page.getByLabel("Задание").fill("Животные");
+          await page.getByLabel("Слово 1", { exact: true }).fill("кот");
+          await page.getByLabel("Подсказка к слову 1").fill("Мурлыка");
+          await page.getByLabel("Слово 2", { exact: true }).fill("ток");
+          await page.getByLabel("Подсказка к слову 2").fill("Электрический заряд течёт");
+          await page.getByRole("button", { name: "Убрать слово 3" }).click();
+        },
+        answer: async (guest: Page) => {
+          await guest.getByLabel(/Мурлыка/).fill("кот");
+          await guest.getByLabel(/Электрический/).fill("ток");
+          await guest.getByRole("button", { name: "Сдать кроссворд" }).click();
+        },
+      },
     ];
 
     for (const game of games) {

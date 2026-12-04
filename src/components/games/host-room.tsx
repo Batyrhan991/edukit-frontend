@@ -13,6 +13,7 @@ import { fmt } from "@/lib/format";
 import { useGameRoom, useNow } from "@/lib/game-room";
 import { joinUrl, secondsLeft, type HostState } from "@/lib/games";
 import { cn } from "@/lib/utils";
+import { CrosswordGrid } from "./crossword-grid";
 
 type T = Dictionary["games"];
 
@@ -336,6 +337,27 @@ function HostAnswers({ room, r }: { room: HostState; r: T["room"] }) {
           {counts}
         </div>
       );
+    case "crossword": {
+      const entries = q.entries ?? [];
+      return (
+        <div className="space-y-3">
+          <CrosswordGrid width={q.width ?? 0} height={q.height ?? 0} entries={entries} words={key?.words ?? []} label={r.across} />
+          <div className="grid gap-3 text-base sm:grid-cols-2">
+            {[true, false].map((across) => (
+              <ol key={String(across)} className="space-y-1">
+                <li className="font-semibold">{across ? r.across : r.down}</li>
+                {entries.filter((e) => e.across === across).map((e) => (
+                  <li key={`${e.number}-${across}`}>
+                    {e.number}. {e.clue}
+                  </li>
+                ))}
+              </ol>
+            ))}
+          </div>
+          {counts}
+        </div>
+      );
+    }
     case "wordguess":
       return (
         <div className="space-y-2">

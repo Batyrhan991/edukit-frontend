@@ -1619,7 +1619,8 @@
         "sequenceItems": "You need 3 to 8 filled items (up to 200 characters).",
         "categories": "You need 2 to 4 group names (up to 100 characters).",
         "sortItems": "You need 2 to 12 filled items, each with a group from the list.",
-        "word": "Enter a word (up to 30 characters, at least one letter)."
+        "word": "Enter a word (up to 30 characters, at least one letter).",
+        "crosswordWords": "You need 2 to 15 words (letters only, 2–15 long), each with a clue."
       },
       "newTitleOf": "New game: {type}",
       "statement": "Statement",
@@ -1653,7 +1654,12 @@
       "word": "Hidden word",
       "wordHint": "Up to 30 characters; spaces and hyphens are shown to students right away.",
       "maxMistakes": "Mistakes allowed",
-      "memoryPairsLegend": "Card pairs (2–8): students look for the two cards that make a pair"
+      "memoryPairsLegend": "Card pairs (2–8): students look for the two cards that make a pair",
+      "crosswordLegend": "Words and clues (2–15 words, letters only); the site builds the crossing grid",
+      "wordN": "Word {n}",
+      "clueN": "Clue for word {n}",
+      "addWord": "Add word",
+      "removeWord": "Remove word {n}"
     },
     "room": {
       "optionsTitle": "Room settings",
@@ -1717,7 +1723,9 @@
       "wrongCount": "Wrong: {n}",
       "acceptedAnswers": "Correct answer: {answers}",
       "correctOrder": "Correct order",
-      "wordIs": "Word: {word}"
+      "wordIs": "Word: {word}",
+      "across": "Across",
+      "down": "Down"
     },
     "play": {
       "title": "Join a game",
@@ -1783,7 +1791,13 @@
       "tryLetter": "Check letter",
       "guessed": "Already named: {letters}",
       "mistakes": "Mistakes: {n} of {max}",
-      "wordIs": "Word: {word}"
+      "wordIs": "Word: {word}",
+      "across": "Across",
+      "down": "Down",
+      "crosswordHint": "Fill in the words from the clues; mismatched letters at crossings are marked red",
+      "entry": "{n}. {clue} — letters: {len}",
+      "submitCrossword": "Submit crossword",
+      "grid": "Crossword grid"
     },
     "types": {
       "quiz": "Quiz",
@@ -1794,7 +1808,8 @@
       "sorting": "Sorting",
       "flashcards": "Flashcards",
       "memory": "Memory",
-      "wordguess": "Guess the word"
+      "wordguess": "Guess the word",
+      "crossword": "Crossword"
     },
     "create": "Create a game:",
     "typeLabel": "Type: {type}"
