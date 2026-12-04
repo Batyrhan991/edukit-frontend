@@ -1618,7 +1618,8 @@
         "pairs": "You need 2 to 6 filled pairs (up to 200 characters).",
         "sequenceItems": "You need 3 to 8 filled items (up to 200 characters).",
         "categories": "You need 2 to 4 group names (up to 100 characters).",
-        "sortItems": "You need 2 to 12 filled items, each with a group from the list."
+        "sortItems": "You need 2 to 12 filled items, each with a group from the list.",
+        "word": "Enter a word (up to 30 characters, at least one letter)."
       },
       "newTitleOf": "New game: {type}",
       "statement": "Statement",
@@ -1646,7 +1647,13 @@
       "addCategory": "Add group",
       "removeCategory": "Remove group {n}",
       "sortItemsLegend": "Items and their groups",
-      "itemGroup": "Group of item {n}"
+      "itemGroup": "Group of item {n}",
+      "cardFront": "Question on the card",
+      "hint": "Hint",
+      "word": "Hidden word",
+      "wordHint": "Up to 30 characters; spaces and hyphens are shown to students right away.",
+      "maxMistakes": "Mistakes allowed",
+      "memoryPairsLegend": "Card pairs (2–8): students look for the two cards that make a pair"
     },
     "room": {
       "optionsTitle": "Room settings",
@@ -1709,7 +1716,8 @@
       "falseLabel": "False",
       "wrongCount": "Wrong: {n}",
       "acceptedAnswers": "Correct answer: {answers}",
-      "correctOrder": "Correct order"
+      "correctOrder": "Correct order",
+      "wordIs": "Word: {word}"
     },
     "play": {
       "title": "Join a game",
@@ -1764,7 +1772,18 @@
       "orderHint": "Put the items in order with the “up” and “down” buttons",
       "moveUp": "Up: {item}",
       "moveDown": "Down: {item}",
-      "sortHint": "Choose a group for each item"
+      "sortHint": "Choose a group for each item",
+      "memoryHint": "Turn over two cards at a time and find all pairs",
+      "card": "Card {n}",
+      "hidden": "face down",
+      "attempts": "Attempts: {n}",
+      "foundPairs": "Pairs found: {n} of {total}",
+      "wordHint": "Name letters one at a time",
+      "letter": "Letter",
+      "tryLetter": "Check letter",
+      "guessed": "Already named: {letters}",
+      "mistakes": "Mistakes: {n} of {max}",
+      "wordIs": "Word: {word}"
     },
     "types": {
       "quiz": "Quiz",
@@ -1772,7 +1791,10 @@
       "gaps": "Fill in the gap",
       "matching": "Matching",
       "sequence": "Sequence",
-      "sorting": "Sorting"
+      "sorting": "Sorting",
+      "flashcards": "Flashcards",
+      "memory": "Memory",
+      "wordguess": "Guess the word"
     },
     "create": "Create a game:",
     "typeLabel": "Type: {type}"

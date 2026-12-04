@@ -69,7 +69,8 @@ test.describe("quiz game (live)", () => {
     await guest.context().close();
   });
 
-  test("teacher builds true/false, gap, matching, sequence and sorting games and a guest answers each", async ({ page, browser }) => {
+  test("teacher builds every word and step game and a guest answers each", async ({ page, browser }) => {
+    test.setTimeout(240_000); // восемь игр подряд — каждая от создания до итогов
     await signedInTeacher(page, "games");
     const games = [
       {
@@ -138,6 +139,67 @@ test.describe("quiz game (live)", () => {
           for (const [item, group] of [["Кошка", "Звери"], ["Орёл", "Птицы"], ["Кит", "Звери"], ["Сова", "Птицы"]]) await guest.getByLabel(item).selectOption({ label: group });
         },
       },
+      {
+        type: "Карточки",
+        fill: async () => {
+          await page.getByLabel("Вопрос на карточке").fill("Столица Казахстана?");
+          await page.getByLabel("Ответ 1", { exact: true }).fill("Астана");
+        },
+        answer: async (guest: Page) => {
+          await guest.getByLabel("Ваш ответ").fill("Астана");
+        },
+      },
+      {
+        type: "Угадай слово",
+        fill: async () => {
+          await page.getByLabel("Подсказка").fill("Домашнее животное");
+          await page.getByLabel("Загаданное слово").fill("Кот");
+        },
+        answer: async (guest: Page) => {
+          for (const letter of ["к", "о", "т"]) {
+            await guest.getByLabel("Буква").fill(letter);
+            await guest.getByRole("button", { name: "Проверить букву" }).click();
+            await expect(guest.getByLabel("Буква").or(guest.getByText(/Верно!/))).toBeVisible();
+          }
+        },
+      },
+      {
+        type: "Память",
+        fill: async () => {
+          await page.getByLabel("Задание").fill("Найдите пары");
+          await page.getByLabel("Пара 1: Слева").fill("2 + 2");
+          await page.getByLabel("Пара 1: Справа").fill("4");
+          await page.getByLabel("Пара 2: Слева").fill("3 + 3");
+          await page.getByLabel("Пара 2: Справа").fill("6");
+          await page.getByRole("button", { name: "Убрать пару 3" }).click();
+        },
+        answer: async (guest: Page) => {
+          // Открываем по две и запоминаем лица, затем собираем оставшиеся пары. Пока ход отправляется, карточки
+          // заблокированы — перед каждым нажатием ждём, когда карточка снова доступна.
+          const partner: Record<string, string> = { "2 + 2": "4", "4": "2 + 2", "3 + 3": "6", "6": "3 + 3" };
+          const card = (i: number) => guest.getByRole("button", { name: new RegExp(`^Карточка ${i + 1}:`) });
+          const flip = async (i: number) => {
+            await expect(card(i)).toBeEnabled();
+            await card(i).click();
+            await expect(card(i)).not.toHaveAttribute("aria-label", /закрыта$/);
+            return ((await card(i).getAttribute("aria-label")) ?? "").split(": ")[1];
+          };
+          const seen: string[] = [];
+          const done = new Set<number>();
+          for (const [a, b] of [[0, 1], [2, 3]]) {
+            seen[a] = await flip(a);
+            seen[b] = await flip(b);
+            if (partner[seen[a]] === seen[b]) [a, b].forEach((x) => done.add(x));
+          }
+          for (const i of [0, 1, 2, 3]) {
+            if (done.has(i)) continue;
+            const j = seen.indexOf(partner[seen[i]]);
+            await flip(i);
+            await flip(j);
+            [i, j].forEach((x) => done.add(x));
+          }
+        },
+      },
     ];
 
     for (const game of games) {
@@ -161,7 +223,7 @@ test.describe("quiz game (live)", () => {
       await expect(guest.getByText("Вы в игре!")).toBeVisible();
       await page.getByRole("button", { name: "Начать", exact: true }).click();
       await game.answer(guest);
-      await guest.getByRole("button", { name: "Ответить" }).click();
+      if (await guest.getByRole("button", { name: "Ответить" }).isVisible()) await guest.getByRole("button", { name: "Ответить" }).click();
       await expect(guest.getByText(/Верно! \+\d+/)).toBeVisible();
       await page.getByRole("button", { name: "Показать итоги" }).click();
       await expect(page.getByRole("heading", { name: "Итоги игры" })).toBeVisible();

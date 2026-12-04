@@ -146,7 +146,7 @@ export function GameBuilder({ locale, t, initial, saved: initialSaved }: { local
               </div>
               <div className="space-y-1">
                 <label htmlFor={textId} className="text-sm font-medium">
-                  {draft.type === "truefalse" ? b.statement : draft.type === "gaps" ? b.sentence : draft.type === "quiz" ? b.questionText : b.task}
+                  {({ truefalse: b.statement, gaps: b.sentence, quiz: b.questionText, flashcards: b.cardFront, wordguess: b.hint } as Partial<Record<GameDraft["type"], string>>)[draft.type] ?? b.task}
                 </label>
                 <textarea
                   id={textId}
@@ -231,6 +231,12 @@ function QuestionFields({ type, ...props }: Fields & { type: GameDraft["type"] }
       return <MatchingFields {...props} />;
     case "sequence":
       return <SequenceFields {...props} />;
+    case "flashcards":
+      return <GapsFields {...props} />;
+    case "memory":
+      return <MatchingFields {...props} max={8} legend={props.b.memoryPairsLegend} />;
+    case "wordguess":
+      return <WordGuessFields {...props} />;
     case "sorting":
       return <SortingFields {...props} />;
     default:
@@ -341,11 +347,11 @@ function GapsFields({ q, b, set }: Fields) {
   );
 }
 
-function MatchingFields({ q, b, set }: Fields) {
+function MatchingFields({ q, b, set, max = 6, legend }: Fields & { max?: number; legend?: string }) {
   const setPair = (k: number, side: "left" | "right", value: string) => set({ pairs: q.pairs.map((p, j) => (j === k ? { ...p, [side]: value } : p)) });
   return (
     <fieldset className="space-y-2">
-      <legend className="sr-only">{b.task}</legend>
+      <legend className={legend ? "text-sm font-medium" : "sr-only"}>{legend ?? b.task}</legend>
       {q.pairs.map((pair, k) => (
         <div key={k} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
           <span className="w-16 shrink-0 text-sm text-muted-foreground">{fmt(b.pair, { n: String(k + 1) })}</span>
@@ -379,7 +385,7 @@ function MatchingFields({ q, b, set }: Fields) {
           </Button>
         </div>
       ))}
-      {q.pairs.length < 6 ? (
+      {q.pairs.length < max ? (
         <Button type="button" variant="outline" size="sm" onClick={() => set({ pairs: [...q.pairs, { left: "", right: "" }] })}>
           <Plus aria-hidden />
           {b.addPair}
@@ -505,6 +511,28 @@ function SortingFields({ q, b, set }: Fields) {
           </Button>
         ) : null}
       </fieldset>
+    </div>
+  );
+}
+
+function WordGuessFields({ q, b, set }: Fields) {
+  return (
+    <div className="flex flex-wrap gap-4">
+      <label className="min-w-0 flex-1 space-y-1 text-sm font-medium">
+        <span className="block">{b.word}</span>
+        <input className={`${fieldClass} h-10`} value={q.word} maxLength={30} autoComplete="off" onChange={(e) => set({ word: e.target.value })} />
+        <span className="block text-xs font-normal text-muted-foreground">{b.wordHint}</span>
+      </label>
+      <label className="space-y-1 text-sm font-medium">
+        <span className="block">{b.maxMistakes}</span>
+        <select className={`${fieldClass} h-10 w-28`} value={q.maxMistakes} onChange={(e) => set({ maxMistakes: Number(e.target.value) })}>
+          {[3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   );
 }
