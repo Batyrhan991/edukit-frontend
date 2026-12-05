@@ -13,6 +13,7 @@ import {
   secondsLeft,
   toggleChoice,
   validateDraft,
+  wheelAngle,
   type GameDraft,
 } from "@/lib/games";
 import en from "../../messages/en.json";
@@ -192,5 +193,16 @@ describe("jeopardy (ADR-0077)", () => {
     ]);
     expect(columns.map((c) => c.category)).toEqual(["Б", "А"]);
     expect(columns[0].cells.map((c) => c.index)).toEqual([2, 0]);
+  });
+});
+
+describe("wheel of fortune (ADR-0078)", () => {
+  it("puts the middle of the chosen sector under the top pointer and always spins forward", () => {
+    // 4 сектора по 90°: середина второго (45°…) — на 135°, значит колесо повёрнуто на −135 ≡ 225.
+    expect(wheelAngle(0, 1, 4)).toBe(225);
+    const next = wheelAngle(225, 3, 4, 4);
+    expect(next).toBeGreaterThan(225 + 4 * 360 - 1);
+    expect((((next % 360) + 360) % 360)).toBe(45); // −315 ≡ 45
+    expect(wheelAngle(100, -1, 4, 4)).toBe(100);
   });
 });

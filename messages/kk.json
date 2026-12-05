@@ -1742,7 +1742,10 @@
       "pickHint": "Ұяшықты басыңыз — барлық оқушы осы сұрақты алады",
       "toBoard": "Таблоға",
       "played": "ойналды",
-      "cell": "{category}, {value}"
+      "cell": "{category}, {value}",
+      "wheelChose": "Дөңгелек таңдады: {name}",
+      "wheelNobody": "Дөңгелек ешкімді таңдамады — қайта айналдырыңыз",
+      "spinAgain": "Қайта айналдыру"
     },
     "play": {
       "title": "Ойынға кіру",
@@ -1821,7 +1824,10 @@
       "teamScores": "Командалар есебі",
       "waitingPick": "Мұғалім сұрақ таңдап жатыр…",
       "wrongMinus": "Қате: {n}",
-      "cost": "{category} · {value}"
+      "cost": "{category} · {value}",
+      "yourTurn": "Дөңгелек сізді таңдады — жауап беріңіз!",
+      "theirTurn": "{name} жауап береді",
+      "theirResult": "{name} жауап берді"
     },
     "types": {
       "quiz": "Викторина",
@@ -1834,7 +1840,8 @@
       "memory": "Есте сақтау",
       "wordguess": "Сөзді тап",
       "crossword": "Сөзжұмбақ",
-      "jeopardy": "Өз ойыны"
+      "jeopardy": "Өз ойыны",
+      "wheel": "Сәттілік дөңгелегі"
     },
     "create": "Ойын жасау:",
     "typeLabel": "Түрі: {type}"

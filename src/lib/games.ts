@@ -19,7 +19,7 @@ export const QUIZ_LIMITS = {
 
 /** Игры из нескольких ходов: ученик присылает ходы (`/moves`), ответ засчитывает сервер (ADR-0074). */
 export const STEP_GAMES: readonly GameType[] = ["memory", "wordguess", "crossword"];
-export const GAME_TYPES = ["quiz", "truefalse", "gaps", "matching", "sequence", "sorting", "flashcards", "memory", "wordguess", "crossword", "jeopardy"] as const;
+export const GAME_TYPES = ["quiz", "truefalse", "gaps", "matching", "sequence", "sorting", "flashcards", "memory", "wordguess", "crossword", "jeopardy", "wheel"] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
 export function isGameType(value: unknown): value is GameType {
@@ -52,6 +52,16 @@ export type QuestionDraft = {
   clueWords: { word: string; clue: string }[];
   category: string;
 };
+
+/**
+ * Колесо удачи (ADR-0078): угол поворота, при котором середина сектора `at` из `n` встаёт под стрелку сверху.
+ * Колесо всегда крутится вперёд от `from`, сделав `turns` полных оборотов; at < 0 — остаётся на месте.
+ */
+export function wheelAngle(from: number, at: number, n: number, turns = 0): number {
+  if (at < 0) return from;
+  const target = -(360 / n) * (at + 0.5);
+  return from + turns * 360 + ((((target - from) % 360) + 360) % 360);
+}
 
 /** Стоимости вопроса в своей игре (ADR-0077). */
 export const JEOPARDY_VALUES = [100, 200, 300, 400, 500, 1000] as const;
@@ -382,6 +392,7 @@ export type HostState = {
   leaderboard: GameLeader[];
   teams: GameTeam[];
   board?: BoardCell[] | null;
+  chosenId?: string | null;
 };
 
 export type PlayerState = {
@@ -408,6 +419,8 @@ export type PlayerState = {
   progress: GameProgress | null;
   team: number | null;
   teams: GameTeam[];
+  chosen?: string | null;
+  myTurn?: boolean;
 };
 
 /** Разница часов «сервер − браузер»: таймер считается по серверному времени, даже если часы компьютера сбиты. */

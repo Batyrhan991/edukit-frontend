@@ -1742,7 +1742,10 @@
       "pickHint": "Tap a cell — every student gets that question",
       "toBoard": "Back to board",
       "played": "played",
-      "cell": "{category}, {value}"
+      "cell": "{category}, {value}",
+      "wheelChose": "The wheel chose: {name}",
+      "wheelNobody": "The wheel chose nobody — spin again",
+      "spinAgain": "Spin again"
     },
     "play": {
       "title": "Join a game",
@@ -1821,7 +1824,10 @@
       "teamScores": "Team scores",
       "waitingPick": "The teacher is choosing a question…",
       "wrongMinus": "Wrong: {n}",
-      "cost": "{category} · {value}"
+      "cost": "{category} · {value}",
+      "yourTurn": "The wheel chose you — answer now!",
+      "theirTurn": "{name} is answering",
+      "theirResult": "{name} answered"
     },
     "types": {
       "quiz": "Quiz",
@@ -1834,7 +1840,8 @@
       "memory": "Memory",
       "wordguess": "Guess the word",
       "crossword": "Crossword",
-      "jeopardy": "Jeopardy"
+      "jeopardy": "Jeopardy",
+      "wheel": "Wheel of fortune"
     },
     "create": "Create a game:",
     "typeLabel": "Type: {type}"

@@ -343,3 +343,55 @@ test.describe("jeopardy (live)", () => {
     await guest.context().close();
   });
 });
+
+test.describe("wheel of fortune (live)", () => {
+  test.skip(!live, "Set E2E_API_URL to a running backend with the games module enabled");
+
+  test("the wheel chooses one student; only they answer, the teacher can spin again", async ({ page, browser }) => {
+    await signedInTeacher(page, "wheel");
+    await page.goto("/ru/teacher/games/new?type=wheel");
+    await expect(page.getByRole("heading", { name: "Новая игра: Колесо удачи" })).toBeVisible();
+    await page.getByLabel("Название игры").fill("Колесо: столицы");
+    await page.getByLabel("Текст вопроса").fill("Столица Казахстана?");
+    for (const [letter, value] of [["A", "Астана"], ["B", "Алматы"], ["C", "Шымкент"], ["D", "Караганда"]]) {
+      await page.getByLabel(`Вариант ${letter}`, { exact: true }).fill(value);
+    }
+    await page.getByLabel("Время на ответ").selectOption({ label: "Без таймера" });
+    await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/[0-9a-f-]{36}$/);
+    await page.getByRole("button", { name: "Начать игру" }).click();
+    await page.getByRole("button", { name: "Открыть комнату" }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/rooms\/[0-9a-f-]{36}$/);
+    const pin = (await page.locator("p.font-mono").first().innerText()).trim();
+
+    const guests: Record<string, Page> = {};
+    for (const name of ["Сова", "Ёж"]) {
+      const guest = await (await browser.newContext()).newPage();
+      await guest.goto(`/ru/play?pin=${pin}`);
+      await guest.getByLabel("Ник").fill(name);
+      await guest.getByRole("button", { name: "Войти" }).last().click();
+      await expect(guest.getByText("Вы в игре!")).toBeVisible();
+      guests[name] = guest;
+    }
+
+    await page.getByRole("button", { name: "Начать", exact: true }).click();
+    const status = page.getByRole("status").filter({ hasText: "Колесо выбрало:" });
+    await expect(status).toBeVisible();
+    const first = (await status.innerText()).includes("Сова") ? "Сова" : "Ёж";
+    const second = first === "Сова" ? "Ёж" : "Сова";
+    await expect(guests[first].getByText("Колесо выбрало вас — отвечайте!")).toBeVisible();
+    await expect(guests[second].getByText(`Отвечает ${first}`)).toBeVisible();
+    await expect(guests[second].getByRole("button", { name: "Ответить" })).toHaveCount(0);
+
+    // Выбранный «отошёл» — учитель крутит ещё раз, ход у другого.
+    await page.getByRole("button", { name: "Крутить ещё раз" }).click();
+    await expect(page.getByText(`Колесо выбрало: ${second}`)).toBeVisible();
+    await expect(guests[second].getByText("Колесо выбрало вас — отвечайте!")).toBeVisible();
+    await guests[second].getByRole("radio", { name: /Астана/ }).click();
+    await guests[second].getByRole("button", { name: "Ответить" }).click();
+    await expect(guests[second].getByText(/Верно! \+\d+/)).toBeVisible();
+    await expect(guests[first].getByText(`Отвечал(а) ${second}`)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Крутить ещё раз" })).toHaveCount(0);
+    for (const guest of Object.values(guests)) await guest.context().close();
+  });
+});

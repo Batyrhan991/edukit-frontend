@@ -1742,7 +1742,10 @@
       "pickHint": "Нажмите ячейку — все ученики получат этот вопрос",
       "toBoard": "К табло",
       "played": "сыграно",
-      "cell": "{category}, {value}"
+      "cell": "{category}, {value}",
+      "wheelChose": "Колесо выбрало: {name}",
+      "wheelNobody": "Колесо никого не выбрало — крутите ещё раз",
+      "spinAgain": "Крутить ещё раз"
     },
     "play": {
       "title": "Войти в игру",
@@ -1821,7 +1824,10 @@
       "teamScores": "Счёт команд",
       "waitingPick": "Учитель выбирает вопрос…",
       "wrongMinus": "Неверно: {n}",
-      "cost": "{category} · {value}"
+      "cost": "{category} · {value}",
+      "yourTurn": "Колесо выбрало вас — отвечайте!",
+      "theirTurn": "Отвечает {name}",
+      "theirResult": "Отвечал(а) {name}"
     },
     "types": {
       "quiz": "Викторина",
@@ -1834,7 +1840,8 @@
       "memory": "Память",
       "wordguess": "Угадай слово",
       "crossword": "Кроссворд",
-      "jeopardy": "Своя игра"
+      "jeopardy": "Своя игра",
+      "wheel": "Колесо удачи"
     },
     "create": "Создать игру:",
     "typeLabel": "Тип: {type}"
