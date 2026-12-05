@@ -18,8 +18,8 @@ export const QUIZ_LIMITS = {
 /** Игры с готовым движком на сервере (ADR-0070, ADR-0072–0074). */
 
 /** Игры из нескольких ходов: ученик присылает ходы (`/moves`), ответ засчитывает сервер (ADR-0074). */
-export const STEP_GAMES: readonly GameType[] = ["memory", "wordguess", "crossword"];
-export const GAME_TYPES = ["quiz", "truefalse", "gaps", "matching", "sequence", "sorting", "flashcards", "memory", "wordguess", "crossword", "jeopardy", "wheel"] as const;
+export const STEP_GAMES: readonly GameType[] = ["memory", "wordguess", "crossword", "quest"];
+export const GAME_TYPES = ["quiz", "truefalse", "gaps", "matching", "sequence", "sorting", "flashcards", "memory", "wordguess", "crossword", "jeopardy", "wheel", "quest"] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
 export function isGameType(value: unknown): value is GameType {
@@ -51,6 +51,8 @@ export type QuestionDraft = {
   maxMistakes: number;
   clueWords: { word: string; clue: string }[];
   category: string;
+  /** Квест (ADR-0079): станции; верные ответы — через «;». */
+  stations: { task: string; answers: string; hint: string }[];
 };
 
 /**
@@ -99,6 +101,7 @@ export function emptyQuestion(type: GameType = "quiz"): QuestionDraft {
     maxMistakes: 6,
     clueWords: [0, 1, 2].map(() => ({ word: "", clue: "" })),
     category: "",
+    stations: [0, 1, 2].map(() => ({ task: "", answers: "", hint: "" })),
     ...(type === "jeopardy" ? { points: 100 } : {}),
   };
 }
@@ -144,6 +147,13 @@ export function draftFromDefinition(type: GameType, title: string, definition: u
             ? (item.words as { word?: unknown; clue?: unknown }[]).map((w) => ({ word: typeof w.word === "string" ? w.word : "", clue: typeof w.clue === "string" ? w.clue : "" }))
             : base.clueWords,
           category: typeof item.category === "string" ? item.category : "",
+          stations: Array.isArray(item.stations)
+            ? (item.stations as { task?: unknown; answers?: unknown; hint?: unknown }[]).map((s) => ({
+                task: typeof s.task === "string" ? s.task : "",
+                answers: strings(s.answers, []).join("; "),
+                hint: typeof s.hint === "string" ? s.hint : "",
+              }))
+            : base.stations,
         };
       })
     : [];
@@ -170,6 +180,14 @@ export function definitionFromDraft(draft: GameDraft) {
           return { ...common, answers: trimTail(q.answers.map((a) => a.trim()), (a) => a === "") };
         case "wordguess":
           return { ...common, word: q.word.trim(), maxMistakes: q.maxMistakes };
+        case "quest":
+          return {
+            ...common,
+            stations: trimTail(
+              q.stations.map((s) => ({ task: s.task.trim(), answers: s.answers.split(";").map((a) => a.trim()).filter(Boolean), hint: s.hint.trim() })),
+              (s) => s.task === "" && s.answers.length === 0 && s.hint === "",
+            ).map(({ hint, ...s }) => (hint ? { ...s, hint } : s)),
+          };
         case "crossword":
           return {
             ...common,
@@ -225,7 +243,8 @@ export type DraftError =
   | "sortItems"
   | "word"
   | "crosswordWords"
-  | "category";
+  | "category"
+  | "stations";
 
 const lower = (items: string[]) => items.map((i) => i.toLocaleLowerCase());
 const hasDuplicates = (items: string[]) => new Set(lower(items)).size !== items.length;
@@ -269,6 +288,11 @@ export function validateDraft(draft: GameDraft): { form: DraftError[]; questions
         errors.push("crosswordWords");
       } else if (new Set(words).size !== words.length) errors.push("duplicate");
     }
+    if ("stations" in q) {
+      const bad = q.stations.some((s) => s.task === "" || s.task.length > QUIZ_LIMITS.maxText || ("hint" in s && s.hint.length > 200) || s.answers.length === 0 || s.answers.length > 5 || s.answers.some((a) => a.length > 100));
+      if (q.stations.length < 2 || q.stations.length > 10 || bad) errors.push("stations");
+      else if (q.stations.some((s) => hasDuplicates(s.answers.map((a) => a.replace(/ё/gi, "е"))))) errors.push("duplicate");
+    }
     if ("category" in q && (q.category === "" || q.category.length > 50)) errors.push("category");
     if ("options" in q) {
       if (q.options.length < QUIZ_LIMITS.minOptions || q.options.length > QUIZ_LIMITS.maxOptions || q.options.some((o) => o === "" || o.length > QUIZ_LIMITS.maxOption)) {
@@ -308,6 +332,7 @@ export type GameQuestion = {
   height?: number;
   entries?: CrosswordEntry[];
   category?: string | null;
+  stationCount?: number;
 };
 
 /** Слово кроссворда для участника: где стоит, номер и подсказка — без букв. */
@@ -341,6 +366,12 @@ export type GameProgress = {
   maxMistakes?: number;
   words?: string[];
   results?: boolean[];
+  /** Квест: пройдено станций, всего, текущее задание, подсказка (после 3 ошибок), итог последнего ответа. */
+  station?: number;
+  total?: number;
+  task?: string;
+  hint?: string;
+  last?: boolean | null;
 };
 
 /** Ключ после показа решения: викторина — correct, правда/ложь — answer, пропуски — answers, соответствия — match,
@@ -355,9 +386,10 @@ export type GameKey = {
   cards?: string[];
   word?: string;
   words?: string[];
+  stations?: { task: string; answers: string[] }[];
 };
 export type GameLeader = { rank: number; nickname: string; score: number };
-export type GameParticipant = { id: string; nickname: string; score: number; answered: boolean; kicked: boolean; registered: boolean; team?: number | null };
+export type GameParticipant = { id: string; nickname: string; score: number; answered: boolean; kicked: boolean; registered: boolean; team?: number | null; passed?: number | null };
 
 /** Команда (ADR-0076): номер с 0, сумма баллов участников, сколько участников. */
 export type GameTeam = { index: number; score: number; members: number };

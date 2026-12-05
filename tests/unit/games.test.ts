@@ -206,3 +206,21 @@ describe("wheel of fortune (ADR-0078)", () => {
     expect(wheelAngle(100, -1, 4, 4)).toBe(100);
   });
 });
+
+describe("quest (ADR-0079)", () => {
+  const station = (task: string, answers: string, hint = "") => ({ task, answers, hint });
+
+  it("splits answers by «;», drops an empty hint and trailing empty stations", () => {
+    const question = { ...emptyQuestion("quest"), text: "Путь", stations: [station(" Столица? ", "Астана; Нур-Султан ", " На «А» "), station("2 + 2", "4"), station("", "")] };
+    const draft: GameDraft = { type: "quest", title: "Квест", questions: [question] };
+    expect(definitionFromDraft(draft).questions[0]).toMatchObject({
+      stations: [{ task: "Столица?", answers: ["Астана", "Нур-Султан"], hint: "На «А»" }, { task: "2 + 2", answers: ["4"] }],
+    });
+    expect(hasErrors(validateDraft(draft))).toBe(false);
+    expect(validateDraft({ ...draft, questions: [{ ...question, stations: [station("Одна", "да")] }] }).questions[0]).toEqual(["stations"]);
+    expect(validateDraft({ ...draft, questions: [{ ...question, stations: [station("А", "да; ДА"), station("Б", "нет")] }] }).questions[0]).toEqual(["duplicate"]);
+    const restored = draftFromDefinition("quest", "К", { questions: [{ text: "?", stations: [{ task: "a", answers: ["x", "y"] }] }] });
+    expect(restored.questions[0].stations).toEqual([{ task: "a", answers: "x; y", hint: "" }]);
+  });
+});
+

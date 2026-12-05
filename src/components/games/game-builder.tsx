@@ -146,7 +146,7 @@ export function GameBuilder({ locale, t, initial, saved: initialSaved }: { local
               </div>
               <div className="space-y-1">
                 <label htmlFor={textId} className="text-sm font-medium">
-                  {({ truefalse: b.statement, gaps: b.sentence, quiz: b.questionText, jeopardy: b.questionText, wheel: b.questionText, flashcards: b.cardFront, wordguess: b.hint } as Partial<Record<GameDraft["type"], string>>)[draft.type] ?? b.task}
+                  {({ truefalse: b.statement, gaps: b.sentence, quiz: b.questionText, jeopardy: b.questionText, wheel: b.questionText, quest: b.questIntro, flashcards: b.cardFront, wordguess: b.hint } as Partial<Record<GameDraft["type"], string>>)[draft.type] ?? b.task}
                 </label>
                 <textarea
                   id={textId}
@@ -266,6 +266,8 @@ function QuestionFields({ type, ...props }: Fields & { type: GameDraft["type"] }
       return <WordGuessFields {...props} />;
     case "crossword":
       return <CrosswordFields {...props} />;
+    case "quest":
+      return <QuestFields {...props} />;
     case "sorting":
       return <SortingFields {...props} />;
     default:
@@ -563,6 +565,36 @@ function WordGuessFields({ q, b, set }: Fields) {
         </select>
       </label>
     </div>
+  );
+}
+
+function QuestFields({ q, b, set }: Fields) {
+  const setStation = (k: number, patch: Partial<QuestionDraft["stations"][number]>) => set({ stations: q.stations.map((s, j) => (j === k ? { ...s, ...patch } : s)) });
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-sm font-medium">{b.stationsLegend}</legend>
+      {q.stations.map((s, k) => {
+        const n = String(k + 1);
+        return (
+          <div key={k} className="space-y-2 border-l-2 border-primary/40 pl-3">
+            <div className="flex items-start gap-2">
+              <textarea rows={2} className={fieldClass} value={s.task} maxLength={QUIZ_LIMITS.maxText} aria-label={fmt(b.stationTask, { n })} placeholder={fmt(b.stationTask, { n })} onChange={(e) => setStation(k, { task: e.target.value })} />
+              <Button type="button" variant="ghost" size="icon-lg" disabled={q.stations.length <= 2} aria-label={fmt(b.removeStation, { n })} title={fmt(b.removeStation, { n })} onClick={() => set({ stations: q.stations.filter((_, j) => j !== k) })}>
+                <X aria-hidden />
+              </Button>
+            </div>
+            <input className={`${fieldClass} h-10`} value={s.answers} maxLength={520} autoComplete="off" aria-label={fmt(b.stationAnswers, { n })} placeholder={fmt(b.stationAnswers, { n })} onChange={(e) => setStation(k, { answers: e.target.value })} />
+            <input className={`${fieldClass} h-10`} value={s.hint} maxLength={200} aria-label={fmt(b.stationHint, { n })} placeholder={fmt(b.stationHint, { n })} onChange={(e) => setStation(k, { hint: e.target.value })} />
+          </div>
+        );
+      })}
+      {q.stations.length < 10 ? (
+        <Button type="button" variant="outline" size="sm" onClick={() => set({ stations: [...q.stations, { task: "", answers: "", hint: "" }] })}>
+          <Plus aria-hidden />
+          {b.addStation}
+        </Button>
+      ) : null}
+    </fieldset>
   );
 }
 
