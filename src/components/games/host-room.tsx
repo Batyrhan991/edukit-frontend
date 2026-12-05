@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, Lock, LockOpen, Pause, Play, SkipForward, Square, UserX, Eye } from "lucide-react";
+import { Check, Copy, Download, Lock, LockOpen, Pause, Play, SkipForward, Square, UserX, Eye, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { QrCode } from "@/components/auth/qr-code";
@@ -15,6 +15,7 @@ import { boardColumns, joinUrl, secondsLeft, type GameTeam, type HostState } fro
 import { cn } from "@/lib/utils";
 import { CrosswordGrid } from "./crossword-grid";
 import { TeamBoard } from "./team-board";
+import { WheelSpinner } from "./wheel-spinner";
 
 type T = Dictionary["games"];
 
@@ -84,6 +85,7 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
   const board = room.board ?? null;
   const last = board ? board.every((c) => c.played) : room.questionIndex + 1 >= room.questionCount;
   const question = room.question;
+  const chosenName = active.find((p) => p.id === room.chosenId)?.nickname ?? null;
 
   return (
     <div className="space-y-6">
@@ -198,11 +200,27 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
       {question && room.state !== "finished" ? (
         <section className="space-y-4 border border-border bg-card p-5" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-            <span>{fmt(r.answered, { n: String(room.answeredCount), total: String(active.length) })}</span>
+            <span>{fmt(r.answered, { n: String(room.answeredCount), total: String(room.type === "wheel" ? 1 : active.length) })}</span>
             <span className="font-mono text-2xl font-bold text-foreground">
               {room.state === "paused" ? r.paused : asking ? (left === null ? r.noTimer : fmt(r.timeLeft, { n: String(left) })) : null}
             </span>
           </div>
+          {room.type === "wheel" ? (
+            <div className="flex flex-wrap items-center gap-6">
+              <WheelSpinner players={active} chosenId={room.chosenId ?? null} />
+              <div className="space-y-3">
+                <p role="status" className="text-2xl font-bold">
+                  {chosenName ? fmt(r.wheelChose, { name: chosenName }) : r.wheelNobody}
+                </p>
+                {asking && room.answeredCount === 0 ? (
+                  <Button variant="outline" onClick={() => control("spin", { index: room.questionIndex })} disabled={busy}>
+                    <RotateCw aria-hidden />
+                    {r.spinAgain}
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
           <h2 className="text-2xl font-semibold sm:text-3xl">{question.text}</h2>
           <HostAnswers room={room} r={r} />
         </section>

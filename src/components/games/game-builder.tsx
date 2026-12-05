@@ -146,7 +146,7 @@ export function GameBuilder({ locale, t, initial, saved: initialSaved }: { local
               </div>
               <div className="space-y-1">
                 <label htmlFor={textId} className="text-sm font-medium">
-                  {({ truefalse: b.statement, gaps: b.sentence, quiz: b.questionText, jeopardy: b.questionText, flashcards: b.cardFront, wordguess: b.hint } as Partial<Record<GameDraft["type"], string>>)[draft.type] ?? b.task}
+                  {({ truefalse: b.statement, gaps: b.sentence, quiz: b.questionText, jeopardy: b.questionText, wheel: b.questionText, flashcards: b.cardFront, wordguess: b.hint } as Partial<Record<GameDraft["type"], string>>)[draft.type] ?? b.task}
                 </label>
                 <textarea
                   id={textId}

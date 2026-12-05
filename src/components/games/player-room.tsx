@@ -81,6 +81,8 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
   const draft = chosen.index === state.questionIndex ? chosen.value : q ? startAnswer(state.type, q) : null;
   const ready = q !== null && isReady(state.type, q, draft);
   const answered = state.myAnswer !== null;
+  // Колесо удачи: отвечает только выбранный, остальные смотрят.
+  const watching = state.type === "wheel" && !state.myTurn;
   const left = secondsLeft(state.deadline, now, offset);
 
   /** Ход в игре из нескольких ходов: сервер проверяет его и возвращает новое состояние. */
@@ -146,6 +148,11 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
         ) : null}
       </div>
       {state.state === "paused" ? <StatePanel variant="offline" title={t.paused} /> : null}
+      {state.type === "wheel" && q ? (
+        <p className={`text-center text-lg font-semibold ${state.myTurn ? "text-primary" : ""}`}>
+          {state.myTurn ? t.yourTurn : state.chosen ? fmt(state.phase === "reveal" ? t.theirResult : t.theirTurn, { name: state.chosen }) : null}
+        </p>
+      ) : null}
       {state.phase === "board" && state.state === "running" ? (
         <>
           <StatePanel variant="success" title={t.waitingPick} />
@@ -164,10 +171,10 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
             t={t}
             value={(state.myAnswer as Draft) ?? draft}
             gameKey={state.key}
-            locked={!asking || answered || sending}
+            locked={!asking || answered || sending || watching}
             onChange={(value) => setChosen({ index: state.questionIndex, value })}
           />
-          {asking && !answered && !STEP_GAMES.includes(state.type) ? (
+          {asking && !answered && !watching && !STEP_GAMES.includes(state.type) ? (
             <Button size="lg" className="h-12 w-full text-base" onClick={send} disabled={!ready || sending}>
               {sending ? t.sending : t.send}
             </Button>
@@ -180,7 +187,9 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
                   : state.myResult.points < 0
                     ? fmt(t.wrongMinus, { n: String(state.myResult.points) })
                     : t.wrong
-                : t.noAnswer
+                : watching
+                  ? null
+                  : t.noAnswer
               : late === state.questionIndex
                 ? t.tooLate
                 : answered
