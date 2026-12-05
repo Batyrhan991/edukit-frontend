@@ -1621,7 +1621,8 @@
         "sortItems": "You need 2 to 12 filled items, each with a group from the list.",
         "word": "Enter a word (up to 30 characters, at least one letter).",
         "crosswordWords": "You need 2 to 15 words (letters only, 2–15 long), each with a clue.",
-        "category": "Enter a category (up to 50 characters)."
+        "category": "Enter a category (up to 50 characters).",
+        "stations": "Add 2 to 10 stations, each with a task and 1 to 5 answers."
       },
       "newTitleOf": "New game: {type}",
       "statement": "Statement",
@@ -1663,7 +1664,14 @@
       "removeWord": "Remove word {n}",
       "value": "Value",
       "jeopardyHint": "Questions with the same category share a board column, ordered by value.",
-      "topic": "Category"
+      "topic": "Category",
+      "questIntro": "Quest name",
+      "stationsLegend": "Stations in order (2–10)",
+      "stationTask": "Station {n} task",
+      "stationAnswers": "Station {n} correct answers (separated by ;)",
+      "stationHint": "Station {n} hint (after 3 mistakes, optional)",
+      "addStation": "Add station",
+      "removeStation": "Remove station {n}"
     },
     "room": {
       "optionsTitle": "Room settings",
@@ -1745,7 +1753,9 @@
       "cell": "{category}, {value}",
       "wheelChose": "The wheel chose: {name}",
       "wheelNobody": "The wheel chose nobody — spin again",
-      "spinAgain": "Spin again"
+      "spinAgain": "Spin again",
+      "stationsPassed": "stations: {n} of {total}",
+      "questKey": "Station {n}: {task} — {answers}"
     },
     "play": {
       "title": "Join a game",
@@ -1827,7 +1837,14 @@
       "cost": "{category} · {value}",
       "yourTurn": "The wheel chose you — answer now!",
       "theirTurn": "{name} is answering",
-      "theirResult": "{name} answered"
+      "theirResult": "{name} answered",
+      "station": "Station {n} of {total}",
+      "questHint": "Hint: {hint}",
+      "questWrong": "Wrong, try again",
+      "questRight": "Correct! Next station",
+      "questDone": "Quest complete!",
+      "questAnswer": "Answer",
+      "questSend": "Check"
     },
     "types": {
       "quiz": "Quiz",
@@ -1841,7 +1858,8 @@
       "wordguess": "Guess the word",
       "crossword": "Crossword",
       "jeopardy": "Jeopardy",
-      "wheel": "Wheel of fortune"
+      "wheel": "Wheel of fortune",
+      "quest": "Quest"
     },
     "create": "Create a game:",
     "typeLabel": "Type: {type}"

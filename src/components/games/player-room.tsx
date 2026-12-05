@@ -278,6 +278,7 @@ function PlayerAnswer({ type, q, t, value, gameKey, locked, onChange }: AnswerPr
       );
     case "memory":
     case "wordguess":
+    case "quest":
       return null;
     case "gaps":
     case "flashcards":
@@ -491,6 +492,61 @@ function StepAnswer({ type, q, t, progress, gameKey, locked, onMove }: {
             {t.submitCrossword}
           </Button>
         ) : null}
+      </div>
+    );
+  }
+  if (type === "quest") {
+    const total = progress?.total ?? q.stationCount ?? 0;
+    const passed = progress?.station ?? 0;
+    return (
+      <div className="space-y-3">
+        <ol className="flex gap-1" aria-label={fmt(t.station, { n: String(Math.min(passed + 1, total)), total: String(total) })}>
+          {Array.from({ length: total }, (_, i) => (
+            <li key={i} className={cn("h-2 flex-1", i < passed ? "bg-primary" : i === passed ? "bg-primary/40" : "bg-muted")} />
+          ))}
+        </ol>
+        {gameKey?.stations ? (
+          <ol className="space-y-1 text-sm">
+            {gameKey.stations.map((s, i) => (
+              <li key={i} className={i < passed ? "text-success" : "text-muted-foreground"}>
+                {fmt(t.station, { n: String(i + 1), total: String(total) })}: {s.task} — {s.answers.join(", ")}
+              </li>
+            ))}
+          </ol>
+        ) : passed >= total ? (
+          <p className="text-center text-lg font-semibold text-success">{t.questDone}</p>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">{fmt(t.station, { n: String(passed + 1), total: String(total) })}</p>
+            <p className="text-lg font-semibold">{progress?.task}</p>
+            {progress?.hint ? <p className="border-l-2 border-primary pl-3 text-sm">{fmt(t.questHint, { hint: progress.hint })}</p> : null}
+            <p role="status" className={cn("text-sm font-medium", progress?.last === false ? "text-destructive" : "text-success")}>
+              {progress?.last === false ? t.questWrong : progress?.last ? t.questRight : null}
+            </p>
+            {!locked ? (
+              <form
+                className="flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (letter.trim()) onMove({ answer: letter.trim() });
+                  setLetter("");
+                }}
+              >
+                <input
+                  className="h-12 min-w-0 flex-1 rounded-sm border border-input bg-card px-3 text-lg outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  aria-label={t.questAnswer}
+                  maxLength={100}
+                  autoComplete="off"
+                  value={letter}
+                  onChange={(e) => setLetter(e.target.value)}
+                />
+                <Button type="submit" size="lg" className="h-12" disabled={letter.trim() === ""}>
+                  {t.questSend}
+                </Button>
+              </form>
+            ) : null}
+          </>
+        )}
       </div>
     );
   }

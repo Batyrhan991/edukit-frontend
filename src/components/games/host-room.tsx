@@ -255,6 +255,9 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
                 <li key={p.id} className={cn("flex items-center gap-1 border bg-card py-1 pl-3 pr-1 text-sm", p.answered && asking ? "border-primary" : "border-border")}>
                   {p.answered && asking ? <Check aria-hidden className="size-3.5 text-primary" /> : null}
                   <span>{p.nickname}</span>
+                  {room.type === "quest" && typeof p.passed === "number" && room.state !== "lobby" ? (
+                    <span className="text-xs text-muted-foreground">· {fmt(r.stationsPassed, { n: String(p.passed), total: String(question?.stationCount ?? 0) })}</span>
+                  ) : null}
                   {typeof p.team === "number" ? <span className="text-xs text-muted-foreground">· {fmt(r.team, { n: String(p.team + 1) })}</span> : null}
                   {p.registered ? <span className="sr-only">({r.registered})</span> : null}
                   {room.state !== "finished" ? (
@@ -411,6 +414,19 @@ function HostAnswers({ room, r }: { room: HostState; r: T["room"] }) {
         </div>
       );
     }
+    case "quest":
+      return (
+        <div className="space-y-2">
+          {key?.stations ? (
+            <ol className="space-y-1 text-base">
+              {key.stations.map((s, i) => (
+                <li key={i}>{fmt(r.questKey, { n: String(i + 1), task: s.task, answers: s.answers.join(", ") })}</li>
+              ))}
+            </ol>
+          ) : null}
+          {counts}
+        </div>
+      );
     case "wordguess":
       return (
         <div className="space-y-2">

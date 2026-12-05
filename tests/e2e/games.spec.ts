@@ -395,3 +395,55 @@ test.describe("wheel of fortune (live)", () => {
     for (const guest of Object.values(guests)) await guest.context().close();
   });
 });
+
+test.describe("quest (live)", () => {
+  test.skip(!live, "Set E2E_API_URL to a running backend with the games module enabled");
+
+  test("a student walks the stations, gets the hint after three mistakes and completes the quest", async ({ page, browser }) => {
+    await signedInTeacher(page, "quest");
+    await page.goto("/ru/teacher/games/new?type=quest");
+    await expect(page.getByRole("heading", { name: "Новая игра: Квест" })).toBeVisible();
+    await page.getByLabel("Название игры").fill("Квест: география");
+    await page.getByLabel("Название пути").fill("Путешествие по Казахстану");
+    await page.getByLabel("Задание станции 1", { exact: true }).fill("Столица Казахстана?");
+    await page.getByLabel("Верные ответы станции 1 (через ;)").fill("Астана; Нур-Султан");
+    await page.getByLabel("Подсказка станции 1 (после 3 ошибок, необязательно)").fill("Начинается на «А»");
+    await page.getByLabel("Задание станции 2", { exact: true }).fill("Самое большое озеро в Казахстане?");
+    await page.getByLabel("Верные ответы станции 2 (через ;)").fill("Балхаш");
+    await page.getByRole("button", { name: "Убрать станцию 3" }).click();
+    await page.getByLabel("Время на ответ").selectOption({ label: "Без таймера" });
+    await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/[0-9a-f-]{36}$/);
+    await page.getByRole("button", { name: "Начать игру" }).click();
+    await page.getByRole("button", { name: "Открыть комнату" }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/rooms\/[0-9a-f-]{36}$/);
+    const pin = (await page.locator("p.font-mono").first().innerText()).trim();
+
+    const guest = await (await browser.newContext()).newPage();
+    await guest.goto(`/ru/play?pin=${pin}`);
+    await guest.getByLabel("Ник").fill("Сокол");
+    await guest.getByRole("button", { name: "Войти" }).last().click();
+    await expect(guest.getByText("Вы в игре!")).toBeVisible();
+    await page.getByRole("button", { name: "Начать", exact: true }).click();
+
+    await expect(guest.getByText("Столица Казахстана?")).toBeVisible();
+    for (let i = 0; i < 3; i++) {
+      await guest.getByLabel("Ответ").fill("Алматы");
+      await guest.getByRole("button", { name: "Проверить" }).click();
+      await expect(guest.getByText("Неверно, попробуйте ещё")).toBeVisible();
+    }
+    await expect(guest.getByText("Подсказка: Начинается на «А»")).toBeVisible();
+    await guest.getByLabel("Ответ").fill("астана");
+    await guest.getByRole("button", { name: "Проверить" }).click();
+    await expect(guest.getByText("Самое большое озеро в Казахстане?")).toBeVisible();
+    await expect(page.getByText("станций: 1 из 2")).toBeVisible();
+
+    await guest.getByLabel("Ответ").fill("Балхаш");
+    await guest.getByRole("button", { name: "Проверить" }).click();
+    // Единственный участник дошёл до конца — решение показывается сразу.
+    await expect(guest.getByText(/Верно! \+\d+/)).toBeVisible();
+    await expect(page.getByText("Станция 2: Самое большое озеро в Казахстане? — Балхаш")).toBeVisible();
+    await guest.context().close();
+  });
+});
+
