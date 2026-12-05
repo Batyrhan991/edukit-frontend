@@ -447,3 +447,28 @@ test.describe("quest (live)", () => {
   });
 });
 
+test.describe("game with AI (live)", () => {
+  test.skip(!live, "Set E2E_API_URL to a running backend with the games module enabled");
+
+  test("teacher makes a quest with AI for credits and opens it in the builder", async ({ page }) => {
+    await signedInTeacher(page, "gameai");
+    await page.goto("/ru/teacher/games");
+    await page.getByRole("link", { name: "Составить с AI" }).click();
+    await expect(page.getByRole("heading", { name: "Игра с AI" })).toBeVisible();
+    await expect(page.getByTestId("credits")).toContainText("Стоимость игры: 3 кр.");
+    await page.getByLabel("Вид игры").selectOption({ label: "Квест" });
+    await page.getByLabel("Предмет").fill("География");
+    await page.getByLabel("Класс").fill("5");
+    await page.getByLabel("Вопросов (1–20)").fill("2");
+    await page.getByLabel("Тема").fill("Реки Казахстана");
+    await page.getByRole("button", { name: "Составить игру" }).click();
+
+    await expect(page.getByRole("heading", { name: /Игра по теме «Реки Казахстана»/ })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Квест · Вопросов: 2")).toBeVisible();
+    await page.getByRole("button", { name: "Открыть в конструкторе" }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/[0-9a-f-]{36}$/);
+    await expect(page.getByLabel("Задание станции 1", { exact: true })).toHaveCount(2); // два квеста, у каждого свои станции
+    await expect(page.getByLabel("Задание станции 1", { exact: true }).first()).not.toHaveValue("");
+  });
+});
+

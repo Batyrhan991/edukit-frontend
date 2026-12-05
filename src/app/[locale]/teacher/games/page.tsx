@@ -1,4 +1,4 @@
-import { Gamepad2, Plus } from "lucide-react";
+import { Gamepad2, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -23,10 +23,18 @@ export default async function GamesPage() {
           <p className="mt-2 max-w-prose text-muted-foreground">{t.games.intro}</p>
         </div>
       </div>
-      <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label={t.games.create}>
+      <div className="mt-6">
+        <Button asChild>
+          <Link href={`/${locale}/teacher/games/ai`}>
+            <Sparkles aria-hidden />
+            {t.games.ai.link}
+          </Link>
+        </Button>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label={t.games.create}>
         <span className="text-sm font-medium">{t.games.create}</span>
         {GAME_TYPES.map((type) => (
-          <Button key={type} asChild variant={type === "quiz" ? "default" : "outline"}>
+          <Button key={type} asChild variant="outline">
             <Link href={`/${locale}/teacher/games/new?type=${type}`}>
               <Plus aria-hidden />
               {t.games.types[type]}

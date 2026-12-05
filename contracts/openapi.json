@@ -1102,6 +1102,66 @@
         }
       }
     },
+    "/api/v1/generators/game": {
+      "post": {
+        "tags": [
+          "Generators"
+        ],
+        "summary": "Составить учебную игру с AI (любой из 14 видов; ответ проверяет движок игры). Заголовок Idempotency-Key обязателен.",
+        "operationId": "GenerateGame",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameAiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/generations": {
       "get": {
         "tags": [
@@ -3306,6 +3366,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -3576,6 +3646,48 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/GameAnswerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GamePlayerState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/game-sessions/{id}/moves": {
+      "post": {
+        "tags": [
+          "Games"
+        ],
+        "summary": "Ход в игре из нескольких ходов — память { card }, угадай слово { letter } (X-Game-Token). Конец игры на вопросе — ответ засчитан.",
+        "operationId": "MoveGame",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameMoveRequest"
               }
             }
           },
@@ -4451,6 +4563,21 @@
               "null",
               "boolean"
             ]
+          },
+          "teams": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "teamChoice": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -4674,6 +4801,75 @@
           }
         }
       },
+      "GameAiRequest": {
+        "required": [
+          "type",
+          "subject",
+          "grade",
+          "topic",
+          "questionCount",
+          "notes",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "questionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": "string"
+          }
+        }
+      },
+      "GameAiResult": {
+        "required": [
+          "title",
+          "type",
+          "definition",
+          "warnings"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "GameAnswerRequest": {
         "required": [
           "index",
@@ -4757,6 +4953,24 @@
           },
           "registered": {
             "type": "boolean"
+          },
+          "team": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "passed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -4783,7 +4997,8 @@
           "answeredCount",
           "tally",
           "participants",
-          "leaderboard"
+          "leaderboard",
+          "teams"
         ],
         "type": "object",
         "properties": {
@@ -4916,6 +5131,29 @@
             "items": {
               "$ref": "#/components/schemas/GameLeader"
             }
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameTeam"
+            }
+          },
+          "board": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonArray"
+              }
+            ]
+          },
+          "chosenId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -4991,6 +5229,26 @@
           }
         }
       },
+      "GameMoveRequest": {
+        "required": [
+          "index",
+          "move"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "move": {
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        }
+      },
       "GamePage": {
         "required": [
           "items",
@@ -5055,7 +5313,10 @@
           "score",
           "rank",
           "participantCount",
-          "leaderboard"
+          "leaderboard",
+          "progress",
+          "team",
+          "teams"
         ],
         "type": "object",
         "properties": {
@@ -5191,6 +5452,41 @@
             "items": {
               "$ref": "#/components/schemas/GameLeader"
             }
+          },
+          "progress": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            ]
+          },
+          "team": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameTeam"
+            }
+          },
+          "chosen": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "myTurn": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -5285,6 +5581,15 @@
               "string"
             ],
             "format": "int32"
+          },
+          "team": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -5370,6 +5675,15 @@
             "items": {
               "$ref": "#/components/schemas/GameResultQuestion"
             }
+          },
+          "teams": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GameTeam"
+            }
           }
         }
       },
@@ -5417,6 +5731,40 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "GameTeam": {
+        "required": [
+          "index",
+          "score",
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "members": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -5636,6 +5984,16 @@
               },
               {
                 "$ref": "#/components/schemas/PresentationDocument"
+              }
+            ]
+          },
+          "game": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GameAiResult"
               }
             ]
           }
@@ -5957,6 +6315,15 @@
           },
           "nickname": {
             "type": "string"
+          },
+          "team": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -5980,6 +6347,9 @@
             "type": "string"
           }
         }
+      },
+      "JsonArray": {
+        "type": "array"
       },
       "JsonElement": { },
       "JsonObject": {
