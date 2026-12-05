@@ -1862,6 +1862,19 @@
       "quest": "Quest"
     },
     "create": "Create a game:",
-    "typeLabel": "Type: {type}"
+    "typeLabel": "Type: {type}",
+    "ai": {
+      "title": "Game with AI",
+      "intro": "AI will make a game on your topic. You review and edit it in the builder before the lesson.",
+      "back": "← Games",
+      "type": "Game type",
+      "count": "Questions (1–20)",
+      "countHint": "For a quest or crossword this is the number of separate tasks: each is its own route or grid.",
+      "submit": "Make the game",
+      "review": "AI can make mistakes: check the questions and answers in the builder.",
+      "open": "Open in the builder",
+      "link": "Make with AI",
+      "price": "Game price: {price} credits"
+    }
   }
 }

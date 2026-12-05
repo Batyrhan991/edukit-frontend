@@ -16,6 +16,7 @@ import {
   wheelAngle,
   type GameDraft,
 } from "@/lib/games";
+import { validateGameAiForm } from "@/components/games/game-ai";
 import en from "../../messages/en.json";
 import kk from "../../messages/kk.json";
 import ru from "../../messages/ru.json";
@@ -221,6 +222,15 @@ describe("quest (ADR-0079)", () => {
     expect(validateDraft({ ...draft, questions: [{ ...question, stations: [station("А", "да; ДА"), station("Б", "нет")] }] }).questions[0]).toEqual(["duplicate"]);
     const restored = draftFromDefinition("quest", "К", { questions: [{ text: "?", stations: [{ task: "a", answers: ["x", "y"] }] }] });
     expect(restored.questions[0].stations).toEqual([{ task: "a", answers: "x; y", hint: "" }]);
+  });
+});
+
+describe("game with AI form (ADR-0080)", () => {
+  const form = { type: "quiz" as const, subject: "География", grade: "5", topic: "Реки", count: "8", notes: "", language: "ru" as const };
+  it("needs subject, grade, topic and 1–20 questions", () => {
+    expect(validateGameAiForm(form)).toEqual({});
+    expect(validateGameAiForm({ ...form, topic: " ", count: "21" })).toEqual({ topic: "required", questionCount: "out_of_range" });
+    expect(validateGameAiForm({ ...form, count: "0" }).questionCount).toBe("out_of_range");
   });
 });
 

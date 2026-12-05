@@ -474,6 +474,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/generators/game": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Составить учебную игру с AI (любой из 14 видов; ответ проверяет движок игры). Заголовок Idempotency-Key обязателен. */
+        post: operations["GenerateGame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/generations": {
         parameters: {
             query?: never;
@@ -1369,6 +1386,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/game-sessions/{id}/moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ход в игре из нескольких ходов — память { card }, угадай слово { letter } (X-Game-Token). Конец игры на вопросе — ответ засчитан. */
+        post: operations["MoveGame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/mfa": {
         parameters: {
             query?: never;
@@ -1665,6 +1699,9 @@ export interface components {
             shuffleQuestions: null | boolean;
             shuffleOptions: null | boolean;
             speedBonus: null | boolean;
+            /** Format: int32 */
+            teams?: null | number | string;
+            teamChoice?: null | boolean;
         };
         CreditBalanceResponse: {
             /** Format: int32 */
@@ -1723,6 +1760,22 @@ export interface components {
         FeatureFlagUpdateRequest: {
             enabled: boolean;
         };
+        GameAiRequest: {
+            type: string;
+            subject: string;
+            grade: string;
+            topic: string;
+            /** Format: int32 */
+            questionCount: number | string;
+            notes: null | string;
+            language: string;
+        };
+        GameAiResult: {
+            title: string;
+            type: string;
+            definition: components["schemas"]["JsonElement"];
+            warnings: string[];
+        };
         GameAnswerRequest: {
             /** Format: int32 */
             index: number | string;
@@ -1744,6 +1797,10 @@ export interface components {
             answered: boolean;
             kicked: boolean;
             registered: boolean;
+            /** Format: int32 */
+            team?: null | number | string;
+            /** Format: int32 */
+            passed?: null | number | string;
         };
         GameHostState: {
             /** Format: uuid */
@@ -1777,6 +1834,10 @@ export interface components {
             tally: null | (number | string)[];
             participants: components["schemas"]["GameHostParticipant"][];
             leaderboard: components["schemas"]["GameLeader"][];
+            teams: components["schemas"]["GameTeam"][];
+            board?: null | components["schemas"]["JsonArray"];
+            /** Format: uuid */
+            chosenId?: null | string;
         };
         GameLeader: {
             /** Format: int32 */
@@ -1796,6 +1857,11 @@ export interface components {
             version: number | string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        GameMoveRequest: {
+            /** Format: int32 */
+            index: number | string;
+            move: components["schemas"]["JsonElement"];
         };
         GamePage: {
             items: components["schemas"]["GameListItem"][];
@@ -1838,6 +1904,13 @@ export interface components {
             /** Format: int32 */
             participantCount: number | string;
             leaderboard: components["schemas"]["GameLeader"][];
+            progress: null | components["schemas"]["JsonObject"];
+            /** Format: int32 */
+            team: null | number | string;
+            teams: components["schemas"]["GameTeam"][];
+            chosen?: null | string;
+            /** @default false */
+            myTurn: boolean;
         };
         GameResponse: {
             /** Format: uuid */
@@ -1863,6 +1936,8 @@ export interface components {
             correct: number | string;
             /** Format: int32 */
             answered: number | string;
+            /** Format: int32 */
+            team?: null | number | string;
         };
         GameResultQuestion: {
             /** Format: int32 */
@@ -1884,6 +1959,7 @@ export interface components {
             finishedAt: null | string;
             participants: components["schemas"]["GameResultParticipant"][];
             questions: components["schemas"]["GameResultQuestion"][];
+            teams?: null | components["schemas"]["GameTeam"][];
         };
         GameSessionListItem: {
             /** Format: uuid */
@@ -1898,6 +1974,14 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             finishedAt: null | string;
+        };
+        GameTeam: {
+            /** Format: int32 */
+            index: number | string;
+            /** Format: int32 */
+            score: number | string;
+            /** Format: int32 */
+            members: number | string;
         };
         GenerateImageRequest: {
             prompt: string;
@@ -1939,6 +2023,7 @@ export interface components {
             methodical?: null | components["schemas"]["MethodicalDocument"];
             tickets?: null | components["schemas"]["TicketsDocument"];
             presentation?: null | components["schemas"]["PresentationDocument"];
+            game?: null | components["schemas"]["GameAiResult"];
         };
         HomeworkDocument: {
             title: string;
@@ -2015,6 +2100,8 @@ export interface components {
         JoinGameRequest: {
             pin: string;
             nickname: string;
+            /** Format: int32 */
+            team?: null | number | string;
         };
         JoinGameResponse: {
             /** Format: uuid */
@@ -2023,6 +2110,7 @@ export interface components {
             participantId: string;
             token: string;
         };
+        JsonArray: unknown[];
         JsonElement: unknown;
         JsonObject: Record<string, never>;
         KspDocument: {
@@ -3539,6 +3627,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PresentationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GenerateGame: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GameAiRequest"];
             };
         };
         responses: {
@@ -5211,6 +5343,15 @@ export interface operations {
                     "application/json": components["schemas"]["GameHostState"];
                 };
             };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
         };
     };
     GetGameSession: {
@@ -5381,6 +5522,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["GameAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GamePlayerState"];
+                };
+            };
+        };
+    };
+    MoveGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GameMoveRequest"];
             };
         };
         responses: {
