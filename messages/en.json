@@ -1675,6 +1675,20 @@
     },
     "room": {
       "optionsTitle": "Room settings",
+      "analysis": {
+        "title": "AI gap analysis",
+        "intro": "AI looks at the questions the class got wrong and suggests what to review in class. Student nicknames are not sent to AI.",
+        "run": "Analyze · {price} cr.",
+        "running": "Analyzing…",
+        "balance": "Balance: {balance} cr.",
+        "noAnswers": "Nobody has answered yet — nothing to analyze.",
+        "mock": "Sample without AI: conclusions use only the share of correct answers.",
+        "noGaps": "No clear gaps: the class handled every question.",
+        "questions": "Questions: {list}",
+        "recommendation": "What to do: {text}",
+        "ideas": "Ideas for the lesson",
+        "noGrades": "The analysis does not affect grades."
+      },
       "modeLabel": "Where do you play",
       "modeClass": "In class — the teacher leads the game",
       "modeHomework": "Homework — everyone plays alone until the deadline",
