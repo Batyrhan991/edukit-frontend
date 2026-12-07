@@ -328,6 +328,41 @@ test.describe("homework game (live)", () => {
   });
 });
 
+test.describe("gap analysis (live)", () => {
+  test.skip(!live, "Set E2E_API_URL to a running backend with the games module enabled");
+
+  test("after the game the teacher runs the AI gap analysis for one credit", async ({ page, browser }) => {
+    await signedInTeacher(page, "gaps");
+    await page.goto("/ru/teacher/games/new?type=truefalse");
+    await page.getByLabel("Название игры").fill("Анализ: правда или ложь");
+    await page.getByLabel("Утверждение").fill("Вода кипит при 100 °C");
+    await page.getByLabel("Время на ответ").selectOption({ label: "Без таймера" });
+    await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/[0-9a-f-]{36}$/);
+    await page.getByRole("button", { name: "Начать игру" }).click();
+    await page.getByRole("button", { name: "Открыть комнату" }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/rooms\/[0-9a-f-]{36}$/);
+    const pin = (await page.locator("p.font-mono").first().innerText()).trim();
+
+    const student = await (await browser.newContext()).newPage();
+    await student.goto(`/ru/play?pin=${pin}`);
+    await student.getByLabel("Ник").fill("Барс");
+    await student.getByRole("button", { name: "Войти" }).last().click();
+    await expect(student.getByText("Вы в игре!")).toBeVisible();
+    await page.getByRole("button", { name: "Начать", exact: true }).click();
+    await student.getByRole("radio", { name: "Ложь" }).click();
+    await student.getByRole("button", { name: "Ответить" }).click();
+    await expect(student.getByText("Неверно").first()).toBeVisible();
+    await student.context().close();
+
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.getByRole("button", { name: "Завершить игру" }).click();
+    await page.getByRole("button", { name: "Проанализировать · 1 кр." }).click();
+    await expect(page.getByText("Вопросы: 1")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Анализ не влияет на оценки.")).toBeVisible();
+  });
+});
+
 test.describe("jeopardy (live)", () => {
   test.skip(!live, "Set E2E_API_URL to a running backend with the games module enabled");
 

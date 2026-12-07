@@ -29,5 +29,5 @@ async function Room({ params }: { params: PageProps<"/[locale]/teacher/games/roo
     return <StatePanel variant="error" title={room.reason === "disabled" ? t.games.room.notFound : t.auth.errors.unavailable} />;
   }
 
-  return <HostRoom id={id} locale={locale} t={t.games} initial={room.data as HostState} />;
+  return <HostRoom id={id} locale={locale} t={t.games} errors={t.quiz.errors} initial={room.data as HostState} />;
 }

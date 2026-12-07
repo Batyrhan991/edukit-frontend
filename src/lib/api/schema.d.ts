@@ -491,6 +491,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/generators/game-analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** AI-анализ пробелов по итогам своей игровой комнаты (1 кредит; в AI — только сводка по вопросам, без ников). Заголовок Idempotency-Key обязателен. */
+        post: operations["GenerateGameAnalysis"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/generations": {
         parameters: {
             query?: never;
@@ -1795,6 +1812,23 @@ export interface components {
             definition: components["schemas"]["JsonElement"];
             warnings: string[];
         };
+        GameAnalysisGap: {
+            topic: string;
+            questions: (number | string)[];
+            reason: string;
+            recommendation: string;
+        };
+        GameAnalysisRequest: {
+            /** Format: uuid */
+            sessionId: string;
+            language: string;
+        };
+        GameAnalysisResult: {
+            summary: string;
+            gaps: components["schemas"]["GameAnalysisGap"][];
+            lessonIdeas: string[];
+            warnings: string[];
+        };
         GameAnswerRequest: {
             /** Format: int32 */
             index: number | string;
@@ -2055,6 +2089,7 @@ export interface components {
             tickets?: null | components["schemas"]["TicketsDocument"];
             presentation?: null | components["schemas"]["PresentationDocument"];
             game?: null | components["schemas"]["GameAiResult"];
+            gameAnalysis?: null | components["schemas"]["GameAnalysisResult"];
         };
         HomeworkDocument: {
             title: string;
@@ -3702,6 +3737,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["GameAiRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GenerateGameAnalysis: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GameAnalysisRequest"];
             };
         };
         responses: {

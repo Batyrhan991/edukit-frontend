@@ -14,6 +14,7 @@ import { useGameRoom, useNow } from "@/lib/game-room";
 import { boardColumns, joinUrl, secondsLeft, type GameTeam, type HostState } from "@/lib/games";
 import { cn } from "@/lib/utils";
 import { CrosswordGrid } from "./crossword-grid";
+import { GapAnalysis } from "./gap-analysis";
 import { TeamBoard } from "./team-board";
 import { WheelSpinner } from "./wheel-spinner";
 
@@ -28,7 +29,7 @@ const serverTimeOf = (s: HostState) => s.serverTime;
  * Команда несёт номер вопроса на экране: если комната ушла вперёд (двойное нажатие, вторая вкладка), сервер отвечает 409,
  * а экран просто обновляется.
  */
-export function HostRoom({ id, locale, t, initial }: { id: string; locale: Locale; t: T; initial: HostState }) {
+export function HostRoom({ id, locale, t, errors, initial }: { id: string; locale: Locale; t: T; errors: Dictionary["quiz"]["errors"]; initial: HostState }) {
   const r = t.room;
   const fetchState = useCallback(async () => {
     const response = await api("GET", `/game-sessions/${id}`);
@@ -233,7 +234,7 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
         </section>
       ) : null}
 
-      {room.state === "finished" ? <Results id={id} t={t} locale={locale} /> : null}
+      {room.state === "finished" ? <Results id={id} t={t} locale={locale} errors={errors} /> : null}
 
       <TeamBoard teams={room.teams ?? []} labels={r} />
 
@@ -302,7 +303,7 @@ type Results = {
 };
 
 /** Итоги: загружаются один раз после завершения; Excel — тем же адресом через сайт. */
-function Results({ id, t, locale }: { id: string; t: T; locale: Locale }) {
+function Results({ id, t, locale, errors }: { id: string; t: T; locale: Locale; errors: Dictionary["quiz"]["errors"] }) {
   const r = t.room;
   const [data, setData] = useState<Results | null>(null);
   useEffect(() => {
@@ -365,6 +366,7 @@ function Results({ id, t, locale }: { id: string; t: T; locale: Locale }) {
           </div>
         </div>
       ) : null}
+      {data && data.questions.some((q) => q.answered > 0) ? <GapAnalysis sessionId={id} locale={locale} t={r.analysis} errors={errors} /> : null}
     </section>
   );
 }

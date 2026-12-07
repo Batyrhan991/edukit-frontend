@@ -1162,6 +1162,66 @@
         }
       }
     },
+    "/api/v1/generators/game-analysis": {
+      "post": {
+        "tags": [
+          "Generators"
+        ],
+        "summary": "AI-анализ пробелов по итогам своей игровой комнаты (1 кредит; в AI — только сводка по вопросам, без ников). Заголовок Idempotency-Key обязателен.",
+        "operationId": "GenerateGameAnalysis",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameAnalysisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/generations": {
       "get": {
         "tags": [
@@ -4919,6 +4979,85 @@
           }
         }
       },
+      "GameAnalysisGap": {
+        "required": [
+          "topic",
+          "questions",
+          "reason",
+          "recommendation"
+        ],
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          "reason": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        }
+      },
+      "GameAnalysisRequest": {
+        "required": [
+          "sessionId",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "language": {
+            "type": "string"
+          }
+        }
+      },
+      "GameAnalysisResult": {
+        "required": [
+          "summary",
+          "gaps",
+          "lessonIdeas",
+          "warnings"
+        ],
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string"
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameAnalysisGap"
+            }
+          },
+          "lessonIdeas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "GameAnswerRequest": {
         "required": [
           "index",
@@ -6089,6 +6228,16 @@
               },
               {
                 "$ref": "#/components/schemas/GameAiResult"
+              }
+            ]
+          },
+          "gameAnalysis": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GameAnalysisResult"
               }
             ]
           }
