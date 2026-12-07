@@ -3344,7 +3344,7 @@
         "tags": [
           "Games"
         ],
-        "summary": "Открыть комнату по своей игре: PIN из 6 цифр, до 30 участников, не больше 3 открытых комнат.",
+        "summary": "Открыть комнату по своей игре: PIN из 6 цифр, до 30 участников, не больше 3 открытых комнат. homeworkUntil — домашняя игра (до 14 дней, до 10 открытых).",
         "operationId": "CreateGameSession",
         "requestBody": {
           "content": {
@@ -3688,6 +3688,48 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/GameMoveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GamePlayerState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/game-sessions/{id}/next": {
+      "post": {
+        "tags": [
+          "Games"
+        ],
+        "summary": "Домашняя игра: перейти к следующему вопросу (X-Game-Token; index — вопрос на экране). Неотвеченный — без баллов.",
+        "operationId": "NextGameQuestion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameNextRequest"
               }
             }
           },
@@ -4578,6 +4620,13 @@
               "null",
               "boolean"
             ]
+          },
+          "homeworkUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -4971,6 +5020,15 @@
               "string"
             ],
             "format": "int32"
+          },
+          "done": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -5154,6 +5212,13 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "homeworkUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -5246,6 +5311,22 @@
           },
           "move": {
             "$ref": "#/components/schemas/JsonElement"
+          }
+        }
+      },
+      "GameNextRequest": {
+        "required": [
+          "index"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -5487,6 +5568,13 @@
           "myTurn": {
             "type": "boolean",
             "default": false
+          },
+          "homeworkUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -5726,6 +5814,13 @@
             "format": "date-time"
           },
           "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "homeworkUntil": {
             "type": [
               "null",
               "string"

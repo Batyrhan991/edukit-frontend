@@ -286,6 +286,48 @@ test.describe("team mode (live)", () => {
   });
 });
 
+test.describe("homework game (live)", () => {
+  test.skip(!live, "Set E2E_API_URL to a running backend with the games module enabled");
+
+  test("teacher opens a game as homework; a student goes through it alone, answers and skips", async ({ page, browser }) => {
+    await signedInTeacher(page, "homework");
+    await page.goto("/ru/teacher/games/new?type=truefalse");
+    await page.getByLabel("Название игры").fill("Домашка: правда или ложь");
+    for (const [i, text] of ["Вода кипит при 100 °C", "Солнце вращается вокруг Земли"].entries()) {
+      if (i > 0) await page.getByRole("button", { name: "Добавить вопрос" }).click();
+      await page.locator("ol > li").nth(i).getByLabel("Утверждение").fill(text);
+    }
+    await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/[0-9a-f-]{36}$/);
+    await page.getByRole("button", { name: "Начать игру" }).click();
+    await page.getByLabel("Домашнее задание — каждый сам до срока").check();
+    await expect(page.getByLabel("Команды")).toHaveCount(0);
+    await page.getByRole("button", { name: "Открыть комнату" }).click();
+    await expect(page).toHaveURL(/\/ru\/teacher\/games\/rooms\/[0-9a-f-]{36}$/);
+    await expect(page.getByText(/домашнее задание до/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Начать", exact: true })).toHaveCount(0);
+    const pin = (await page.locator("p.font-mono").first().innerText()).trim();
+
+    const student = await (await browser.newContext()).newPage();
+    await student.goto(`/ru/play?pin=${pin}`);
+    await student.getByLabel("Ник").fill("Сова");
+    await student.getByRole("button", { name: "Войти" }).last().click();
+    await expect(student.getByText(/Домашнее задание до/)).toBeVisible();
+    await expect(student.getByText("Вопрос 1 из 2")).toBeVisible();
+    await student.getByRole("radio", { name: "Правда" }).click();
+    await student.getByRole("button", { name: "Ответить" }).click();
+    await expect(student.getByText(/Верно! \+\d+/)).toBeVisible();
+    await student.getByRole("button", { name: "Следующий вопрос" }).click();
+    await expect(student.getByText("Вопрос 2 из 2")).toBeVisible();
+    student.once("dialog", (dialog) => void dialog.accept());
+    await student.getByRole("button", { name: "Пропустить вопрос" }).click();
+    await expect(student.getByRole("heading", { name: "Игра окончена" })).toBeVisible();
+
+    await expect(page.getByText("вопросов: 2 из 2")).toBeVisible();
+    await student.context().close();
+  });
+});
+
 test.describe("jeopardy (live)", () => {
   test.skip(!live, "Set E2E_API_URL to a running backend with the games module enabled");
 

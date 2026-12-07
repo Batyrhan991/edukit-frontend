@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   clockOffset,
+  dateInputValue,
+  HOMEWORK_TYPES,
+  homeworkDeadline,
   boardColumns,
   crosswordCells,
   teamStandings,
@@ -234,3 +237,20 @@ describe("game with AI form (ADR-0080)", () => {
   });
 });
 
+describe("homework (ADR-0081)", () => {
+  it("ends the chosen day by the browser clock and rejects bad dates", () => {
+    const iso = homeworkDeadline("2026-12-10");
+    expect(iso).not.toBeNull();
+    const end = new Date(iso!);
+    expect(dateInputValue(end)).toBe("2026-12-10");
+    expect([end.getHours(), end.getMinutes()]).toEqual([23, 59]);
+    expect(homeworkDeadline("")).toBeNull();
+    expect(homeworkDeadline("10.12.2026")).toBeNull();
+  });
+
+  it("leaves out games that need the teacher at the board", () => {
+    expect(HOMEWORK_TYPES).not.toContain("wheel");
+    expect(HOMEWORK_TYPES).not.toContain("jeopardy");
+    expect(HOMEWORK_TYPES).toContain("quest");
+  });
+});

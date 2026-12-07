@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api/browser";
-import { fmt } from "@/lib/format";
+import { fmt, formatDateTime } from "@/lib/format";
 import { useGameRoom, useNow } from "@/lib/game-room";
 import { CrosswordGrid } from "./crossword-grid";
 import { TeamBoard } from "./team-board";
@@ -57,7 +57,7 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
     const problem = (await response.json().catch(() => ({}))) as { code?: string };
     return { ok: false as const, status: response.status, code: problem.code };
   }, [id, headers]);
-  const { state, error, offset, apply } = useGameRoom<PlayerState>({
+  const { state, error, offset, apply, refresh } = useGameRoom<PlayerState>({
     fetchState,
     watch: { method: "WatchPlayer", args: [id, token] },
     revisionOf,
@@ -68,6 +68,16 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
   const [late, setLate] = useState<number | null>(null);
   const asking = state?.state === "running" && state.phase === "question";
   const now = useNow(asking === true && state?.deadline !== null);
+  const homework = Boolean(state?.homeworkUntil);
+  const personalDeadline = homework && asking ? (state?.deadline ?? null) : null;
+
+  // Дома свой таймер никто не закрывает за участника: когда время вышло, снимок перечитывается (сервер покажет решение).
+  useEffect(() => {
+    if (!personalDeadline) return;
+    const wait = Date.parse(personalDeadline) - (Date.now() + offset) + 1700;
+    const timer = setTimeout(() => void refresh(), Math.max(wait, 0));
+    return () => clearTimeout(timer);
+  }, [personalDeadline, offset, refresh]);
 
   useEffect(() => {
     if (error?.status === 401 || error?.status === 403) forgetToken(id);
@@ -95,6 +105,16 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
     else if (response.status === 409) setLate(state.questionIndex);
   }
 
+  /** Домашний режим: к следующему вопросу (неотвеченный пропускается без баллов). */
+  async function next() {
+    if (!state) return;
+    setSending(true);
+    const response = await api("POST", `/game-sessions/${id}/next`, { index: state.questionIndex }, headers);
+    setSending(false);
+    if (response.ok) apply((await response.json()) as PlayerState);
+    else void refresh();
+  }
+
   async function send() {
     if (!state || !ready) return;
     setSending(true);
@@ -111,6 +131,7 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
         {typeof state.team === "number" ? ` · ${fmt(t.team, { n: String(state.team + 1) })}` : null}
       </span>
       <span className="font-mono">{fmt(t.score, { n: String(state.score) })}</span>
+      {state.homeworkUntil ? <span className="w-full text-muted-foreground">{fmt(t.homeworkUntil, { date: formatDateTime(state.homeworkUntil, locale) })}</span> : null}
     </div>
   );
 
@@ -196,6 +217,16 @@ function Room({ id, token, locale, t, loading }: { id: string; token: string; lo
                   ? t.sent
                   : null}
           </p>
+          {homework && state.phase === "reveal" ? (
+            <Button size="lg" className="h-12 w-full text-base" onClick={next} disabled={sending}>
+              {state.questionIndex + 1 >= state.questionCount ? t.finishHomework : t.nextQuestion}
+            </Button>
+          ) : null}
+          {homework && asking && !answered ? (
+            <Button variant="ghost" className="w-full" onClick={() => window.confirm(t.skipConfirm) && next()} disabled={sending}>
+              {t.skip}
+            </Button>
+          ) : null}
           {state.phase === "reveal" ? (
             <>
               <p className="text-center text-sm text-muted-foreground">{fmt(t.rank, { n: String(state.rank), total: String(state.participantCount) })}</p>

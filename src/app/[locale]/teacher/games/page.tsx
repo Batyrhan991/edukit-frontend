@@ -82,7 +82,7 @@ async function Games() {
                   </p>
                 </div>
               </div>
-              <GameRowActions id={game.id} title={game.title} locale={locale} t={g} />
+              {isGameType(game.type) ? <GameRowActions id={game.id} title={game.title} type={game.type} locale={locale} t={g} /> : null}
             </li>
           ))}
         </ul>
@@ -100,6 +100,7 @@ async function Games() {
                     <p className="font-medium">{room.title}</p>
                     <p className="text-sm text-muted-foreground">
                       {g.states[room.state as keyof typeof g.states] ?? room.state} · {fmt(g.players, { n: String(room.participantCount) })} · {formatDateTime(room.createdAt, locale)}
+                      {room.homeworkUntil ? ` · ${fmt(g.room.homeworkUntil, { date: formatDateTime(room.homeworkUntil, locale) })}` : null}
                     </p>
                   </div>
                   <Button asChild variant="outline">

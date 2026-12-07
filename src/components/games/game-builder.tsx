@@ -236,7 +236,7 @@ export function GameBuilder({ locale, t, initial, saved: initialSaved }: { local
           <Save aria-hidden />
           {busy ? b.saving : b.save}
         </Button>
-        {saved ? <StartRoom gameId={saved.id} locale={locale} t={t} beforeOpen={save} label={dirty ? b.startAfterSave : t.start} /> : null}
+        {saved ? <StartRoom gameId={saved.id} type={draft.type} locale={locale} t={t} beforeOpen={save} label={dirty ? b.startAfterSave : t.start} /> : null}
         <p role={message?.kind === "error" ? "alert" : "status"} className={`self-center text-sm ${message?.kind === "error" ? "text-destructive" : "text-muted-foreground"}`}>
           {message?.text}
         </p>
