@@ -1675,6 +1675,15 @@
     },
     "room": {
       "optionsTitle": "Room settings",
+      "modeLabel": "Where do you play",
+      "modeClass": "In class — the teacher leads the game",
+      "modeHomework": "Homework — everyone plays alone until the deadline",
+      "homeworkDate": "Deadline (end of day)",
+      "homeworkHint": "Students join by link or PIN at any time before the deadline and go through the questions at their own pace.",
+      "homeworkLimit": "You already have 10 open homework games. Finish one of them.",
+      "homeworkInvalid": "Check the deadline: from today up to 13 days ahead. Wheel of fortune and Jeopardy are not available as homework.",
+      "homeworkUntil": "homework until {date}",
+      "done": "questions: {n} of {total}",
       "guests": "Guests can join by PIN without signing in",
       "guestsHint": "If turned off, only EduKit users can join.",
       "shuffleQuestions": "Shuffle questions",
@@ -1758,6 +1767,11 @@
       "questKey": "Station {n}: {task} — {answers}"
     },
     "play": {
+      "homeworkUntil": "Homework until {date}",
+      "nextQuestion": "Next question",
+      "finishHomework": "Finish",
+      "skip": "Skip question",
+      "skipConfirm": "Skip this question? You can't come back to it and it gives no points.",
       "title": "Join a game",
       "intro": "Enter the PIN from the board and choose a nickname.",
       "pin": "PIN",

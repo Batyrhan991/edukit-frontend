@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { api } from "@/lib/api/browser";
-import { fmt } from "@/lib/format";
+import { fmt, formatDateTime } from "@/lib/format";
 import { useGameRoom, useNow } from "@/lib/game-room";
 import { boardColumns, joinUrl, secondsLeft, type GameTeam, type HostState } from "@/lib/games";
 import { cn } from "@/lib/utils";
@@ -52,7 +52,9 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
     setOrigin(window.location.origin);
   }, []);
   const room = state ?? initial;
-  const asking = room.state === "running" && room.phase === "question";
+  // Домашний режим (ADR-0081): вопросы каждый открывает сам — у учителя только вход, исключение и завершение.
+  const homework = Boolean(room.homeworkUntil);
+  const asking = room.state === "running" && room.phase === "question" && !homework;
   const now = useNow(asking && room.deadline !== null);
   const left = secondsLeft(room.deadline, now, offset);
   const link = origin ? joinUrl(origin, locale, room.pin) : "";
@@ -94,7 +96,11 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
           <h1 className="text-2xl font-bold tracking-tight">{room.title}</h1>
           <p className="text-sm text-muted-foreground">
             {t.states[room.state]}
-            {room.state !== "lobby" && room.state !== "finished" && !board ? ` · ${fmt(r.questionOf, { n: String(room.questionIndex + 1), total: String(room.questionCount) })}` : null}
+            {room.homeworkUntil
+              ? ` · ${fmt(r.homeworkUntil, { date: formatDateTime(room.homeworkUntil, locale) })}`
+              : room.state !== "lobby" && room.state !== "finished" && !board
+                ? ` · ${fmt(r.questionOf, { n: String(room.questionIndex + 1), total: String(room.questionCount) })}`
+                : null}
           </p>
         </div>
         <p role="status" className="text-xs text-muted-foreground">
@@ -106,11 +112,12 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
 
       {room.state !== "finished" ? (
         <section aria-label={r.pinLabel} className="flex flex-wrap items-center gap-6 border border-border bg-card p-5">
-          {link ? <QrCode value={link} label={r.qrLabel} size={room.state === "lobby" ? 220 : 120} /> : <div className={room.state === "lobby" ? "size-[220px]" : "size-[120px]"} aria-hidden />}
+          {link ? <QrCode value={link} label={r.qrLabel} size={room.state === "lobby" || homework ? 220 : 120} /> : <div className={room.state === "lobby" || homework ? "size-[220px]" : "size-[120px]"} aria-hidden />}
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">{r.pinLabel}</p>
             <p className="font-mono text-5xl font-bold tracking-[0.2em] sm:text-6xl">{room.pin}</p>
             <p className="max-w-md text-sm text-muted-foreground">{fmt(r.joinAt, { url: `${(origin ?? "").replace(/^https?:\/\//, "")}/${locale}/play` })}</p>
+            {homework ? <p className="max-w-md text-sm">{r.homeworkHint}</p> : null}
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="outline" size="sm" onClick={copy}>
                 {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
@@ -136,13 +143,13 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
             {r.reveal}
           </Button>
         ) : null}
-        {room.state === "running" && room.phase === "reveal" ? (
+        {room.state === "running" && room.phase === "reveal" && !homework ? (
           <Button size="lg" onClick={() => control("next", { index: room.questionIndex })} disabled={busy}>
             <SkipForward aria-hidden />
             {last ? r.finishLast : board ? r.toBoard : r.next}
           </Button>
         ) : null}
-        {room.state === "running" ? (
+        {room.state === "running" && !homework ? (
           <Button size="lg" variant="outline" onClick={() => control("pause")} disabled={busy}>
             <Pause aria-hidden />
             {r.pause}
@@ -257,6 +264,9 @@ export function HostRoom({ id, locale, t, initial }: { id: string; locale: Local
                   <span>{p.nickname}</span>
                   {room.type === "quest" && typeof p.passed === "number" && room.state !== "lobby" ? (
                     <span className="text-xs text-muted-foreground">· {fmt(r.stationsPassed, { n: String(p.passed), total: String(question?.stationCount ?? 0) })}</span>
+                  ) : null}
+                  {homework && typeof p.done === "number" ? (
+                    <span className="text-xs text-muted-foreground">· {fmt(r.done, { n: String(p.done), total: String(room.questionCount) })}</span>
                   ) : null}
                   {typeof p.team === "number" ? <span className="text-xs text-muted-foreground">· {fmt(r.team, { n: String(p.team + 1) })}</span> : null}
                   {p.registered ? <span className="sr-only">({r.registered})</span> : null}

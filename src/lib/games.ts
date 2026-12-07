@@ -389,7 +389,7 @@ export type GameKey = {
   stations?: { task: string; answers: string[] }[];
 };
 export type GameLeader = { rank: number; nickname: string; score: number };
-export type GameParticipant = { id: string; nickname: string; score: number; answered: boolean; kicked: boolean; registered: boolean; team?: number | null; passed?: number | null };
+export type GameParticipant = { id: string; nickname: string; score: number; answered: boolean; kicked: boolean; registered: boolean; team?: number | null; passed?: number | null; done?: number | null };
 
 /** Команда (ADR-0076): номер с 0, сумма баллов участников, сколько участников. */
 export type GameTeam = { index: number; score: number; members: number };
@@ -425,6 +425,7 @@ export type HostState = {
   teams: GameTeam[];
   board?: BoardCell[] | null;
   chosenId?: string | null;
+  homeworkUntil?: string | null;
 };
 
 export type PlayerState = {
@@ -453,7 +454,27 @@ export type PlayerState = {
   teams: GameTeam[];
   chosen?: string | null;
   myTurn?: boolean;
+  homeworkUntil?: string | null;
 };
+
+/** Домашний режим (ADR-0081): колесу и своей игре нужен учитель у доски. */
+export const HOMEWORK_TYPES: readonly GameType[] = GAME_TYPES.filter((type) => type !== "wheel" && type !== "jeopardy");
+
+/** Самый поздний день срока: сервер принимает не дальше 14 суток, конец 14-го дня уже за пределом. */
+export const HOMEWORK_MAX_DAYS = 13;
+
+/** Дата для поля «date» (ГГГГ-ММ-ДД) по часам браузера. */
+export function dateInputValue(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Срок домашней игры — конец выбранного дня по часам браузера; неверная дата — null. */
+export function homeworkDeadline(day: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const end = new Date(`${day}T23:59:00`);
+  return Number.isNaN(end.getTime()) ? null : end.toISOString();
+}
 
 /** Разница часов «сервер − браузер»: таймер считается по серверному времени, даже если часы компьютера сбиты. */
 export function clockOffset(serverTime: string, receivedAt: number): number {

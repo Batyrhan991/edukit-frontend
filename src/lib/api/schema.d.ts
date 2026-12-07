@@ -1259,7 +1259,7 @@ export interface paths {
         /** Свои комнаты за 30 дней (последние 50). */
         get: operations["ListGameSessions"];
         put?: never;
-        /** Открыть комнату по своей игре: PIN из 6 цифр, до 30 участников, не больше 3 открытых комнат. */
+        /** Открыть комнату по своей игре: PIN из 6 цифр, до 30 участников, не больше 3 открытых комнат. homeworkUntil — домашняя игра (до 14 дней, до 10 открытых). */
         post: operations["CreateGameSession"];
         delete?: never;
         options?: never;
@@ -1397,6 +1397,23 @@ export interface paths {
         put?: never;
         /** Ход в игре из нескольких ходов — память { card }, угадай слово { letter } (X-Game-Token). Конец игры на вопросе — ответ засчитан. */
         post: operations["MoveGame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/game-sessions/{id}/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Домашняя игра: перейти к следующему вопросу (X-Game-Token; index — вопрос на экране). Неотвеченный — без баллов. */
+        post: operations["NextGameQuestion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1702,6 +1719,8 @@ export interface components {
             /** Format: int32 */
             teams?: null | number | string;
             teamChoice?: null | boolean;
+            /** Format: date-time */
+            homeworkUntil?: null | string;
         };
         CreditBalanceResponse: {
             /** Format: int32 */
@@ -1801,6 +1820,8 @@ export interface components {
             team?: null | number | string;
             /** Format: int32 */
             passed?: null | number | string;
+            /** Format: int32 */
+            done?: null | number | string;
         };
         GameHostState: {
             /** Format: uuid */
@@ -1838,6 +1859,8 @@ export interface components {
             board?: null | components["schemas"]["JsonArray"];
             /** Format: uuid */
             chosenId?: null | string;
+            /** Format: date-time */
+            homeworkUntil?: null | string;
         };
         GameLeader: {
             /** Format: int32 */
@@ -1862,6 +1885,10 @@ export interface components {
             /** Format: int32 */
             index: number | string;
             move: components["schemas"]["JsonElement"];
+        };
+        GameNextRequest: {
+            /** Format: int32 */
+            index: number | string;
         };
         GamePage: {
             items: components["schemas"]["GameListItem"][];
@@ -1911,6 +1938,8 @@ export interface components {
             chosen?: null | string;
             /** @default false */
             myTurn: boolean;
+            /** Format: date-time */
+            homeworkUntil?: null | string;
         };
         GameResponse: {
             /** Format: uuid */
@@ -1974,6 +2003,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             finishedAt: null | string;
+            /** Format: date-time */
+            homeworkUntil?: null | string;
         };
         GameTeam: {
             /** Format: int32 */
@@ -5548,6 +5579,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["GameMoveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GamePlayerState"];
+                };
+            };
+        };
+    };
+    NextGameQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GameNextRequest"];
             };
         };
         responses: {
