@@ -231,3 +231,33 @@ export async function getAiBudget(): Promise<ApiResult<AiBudget>> {
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/admin/ai-budget", { signal: AbortSignal.timeout(5000) }));
 }
+
+export type MyOrganizations = components["schemas"]["MyOrganizationsResponse"];
+export type OrgMember = components["schemas"]["OrgMemberView"];
+export type OrgInvite = components["schemas"]["OrgInviteView"];
+export type OrgAdminItem = components["schemas"]["OrgAdminView"];
+
+/** Мои учреждения и заявки (ADR-0083). Модуль выключен — reason "disabled". */
+export async function getMyOrganizations(): Promise<ApiResult<MyOrganizations>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/mine", { signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getOrgMembers(id: string): Promise<ApiResult<OrgMember[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/members", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getOrgInvites(id: string): Promise<ApiResult<OrgInvite[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/invites", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getAdminOrganizations(status: "pending" | "active" | "rejected"): Promise<ApiResult<OrgAdminItem[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/admin/organizations", { params: { query: { status } }, signal: AbortSignal.timeout(5000) }));
+}

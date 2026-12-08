@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, FolderOpen, Gamepad2, LayoutDashboard, Library, MessageSquare, Presentation, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
+import { CreditCard, FolderOpen, Gamepad2, LayoutDashboard, Library, MessageSquare, Presentation, School, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
@@ -15,23 +15,24 @@ const ICONS: Record<CabinetSection, LucideIcon> = {
   presentations: Presentation,
   games: Gamepad2,
   library: Library,
+  school: School,
   billing: CreditCard,
   admin: ShieldCheck,
 };
 
-type Props = { locale: Locale; labels: Record<CabinetSection, string>; label: string; isAdmin: boolean; billing?: boolean; chat?: boolean; games?: boolean };
+type Props = { locale: Locale; labels: Record<CabinetSection, string>; label: string; isAdmin: boolean; billing?: boolean; chat?: boolean; games?: boolean; school?: boolean };
 
-/** Пункты меню с подсветкой текущего раздела. «Администрирование» — только администратору, «Тариф» — при включённой оплате (права проверяет API). */
+/** Пункты меню с подсветкой текущего раздела. «Администрирование» — только администратору, «Тариф» — при включённой оплате, «Моя школа» — при включённом модуле учреждений (права проверяет API). */
 export function SidebarNav(props: Props) {
   return <SidebarLinks {...props} active={activeSection(usePathname())} />;
 }
 
 /** Те же пункты без подсветки — пока адрес страницы неизвестен (внутри Suspense). */
-export function SidebarLinks({ locale, labels, label, isAdmin, billing = false, chat = false, games = false, active = null }: Props & { active?: CabinetSection | null }) {
+export function SidebarLinks({ locale, labels, label, isAdmin, billing = false, chat = false, games = false, school = false, active = null }: Props & { active?: CabinetSection | null }) {
   return (
     <nav aria-label={label}>
       <ul className="space-y-0.5">
-        {CABINET_SECTIONS.filter((s) => (s !== "admin" || isAdmin) && (s !== "billing" || billing) && (s !== "chat" || chat) && (s !== "games" || games)).map((section) => {
+        {CABINET_SECTIONS.filter((s) => (s !== "admin" || isAdmin) && (s !== "billing" || billing) && (s !== "chat" || chat) && (s !== "games" || games) && (s !== "school" || school)).map((section) => {
           const Icon = ICONS[section];
           const current = active === section;
           return (
