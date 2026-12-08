@@ -426,6 +426,28 @@
         "taken": "This code already exists.",
         "unknown": "Could not save. Please try again."
       }
+    },
+    "organizations": {
+      "link": "Institution requests",
+      "title": "Institutions",
+      "intro": "Check the name, BIN and address against public sources. Approval makes the requester the principal.",
+      "tabs": {
+        "pending": "Under review",
+        "active": "Active",
+        "rejected": "Rejected"
+      },
+      "empty": "Nothing here yet.",
+      "requester": "Requester: {name}",
+      "bin": "BIN: {bin}",
+      "approve": "Approve",
+      "reject": "Reject",
+      "note": "Rejection reason (shown to the requester)",
+      "noteRequired": "Enter a rejection reason.",
+      "done": "Done.",
+      "failed": "Could not complete.",
+      "directorKey": "Issue principal key",
+      "directorKeyHint": "To change the principal: the current one becomes a teacher. One-time key, 7 days.",
+      "keyCreated": "Principal key (shown once): {code}"
     }
   },
   "ksp": {
@@ -1425,7 +1447,8 @@
       "search": "Search",
       "billing": "Plan",
       "chat": "AI chat",
-      "games": "Games"
+      "games": "Games",
+      "school": "My school"
     },
     "roles": {
       "Staff": "Teacher",
@@ -1904,5 +1927,77 @@
       "link": "Make with AI",
       "price": "Game price: {price} credits"
     }
+  },
+  "org": {
+    "title": "My school",
+    "intro": "Your school and its staff. Join with a code from the principal, or submit a request if you are the principal.",
+    "back": "← Dashboard",
+    "roles": {
+      "director": "Principal",
+      "deputy": "Deputy principal",
+      "teacher": "Teacher"
+    },
+    "permissions": {
+      "invite_staff": "Invite and remove teachers",
+      "manage_classes": "Create classes",
+      "assign_homeroom": "Assign homeroom teachers",
+      "view_grades": "See grades"
+    },
+    "statuses": {
+      "pending": "Under review",
+      "active": "Approved",
+      "rejected": "Rejected"
+    },
+    "switchLabel": "Institution",
+    "yourRole": "Your role: {role}",
+    "joinTitle": "Join with a code",
+    "joinHint": "The principal or deputy gives a 10-character code, e.g. ABCDE-FGHJK.",
+    "code": "Invitation code",
+    "check": "Check code",
+    "preview": "“{name}” invites you as: {role}.",
+    "join": "Join",
+    "joined": "You have joined the institution.",
+    "requestTitle": "Register a school",
+    "requestHint": "For principals. An EduKit administrator checks the details and approves — you become the principal.",
+    "name": "Official name",
+    "bin": "BIN",
+    "binHint": "12 digits",
+    "address": "Legal address",
+    "send": "Submit request",
+    "sent": "Request submitted. Please wait for review.",
+    "myRequests": "My requests",
+    "reason": "Reason: {note}",
+    "staff": "Staff",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name} from the institution? Their account and documents stay.",
+    "save": "Save permissions",
+    "saved": "Saved.",
+    "inviteTitle": "Invite staff",
+    "role": "Position",
+    "email": "Email (optional)",
+    "emailHint": "If set, only the owner of this email can join.",
+    "deputyRights": "What the deputy may do",
+    "create": "Create invitation",
+    "created": "Invitation ready. The code is shown once — share it now.",
+    "link": "Link",
+    "copy": "Copy",
+    "copied": "Copied",
+    "qr": "Invitation QR code",
+    "expires": "Valid until {date}",
+    "invites": "Active invitations",
+    "noInvites": "No active invitations.",
+    "revoke": "Revoke",
+    "errors": {
+      "organization.invite_invalid": "The code is wrong, used, revoked or expired.",
+      "organization.already_member": "You are already a member of this institution.",
+      "organization.wrong_recipient": "This invitation is for another account.",
+      "organization.request_pending": "You already have a request under review.",
+      "organization.bin_taken": "An institution with this BIN already exists or is under review.",
+      "bin": "Check the BIN: 12 digits, the last one is a check digit.",
+      "code": "Enter the 10-character code.",
+      "forbidden": "You are not allowed to do this.",
+      "failed": "Something went wrong. Try again."
+    },
+    "close": "Hide"
   }
 }

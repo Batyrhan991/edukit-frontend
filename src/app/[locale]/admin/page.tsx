@@ -72,6 +72,11 @@ async function AdminContent() {
           {a.billing.link} →
         </Link>
       </p>
+      <p>
+        <Link className="font-medium text-primary underline-offset-4 hover:underline" href={`/${locale}/admin/organizations`}>
+          {a.organizations.link} →
+        </Link>
+      </p>
 
       <section aria-labelledby="modules-title">
         <h2 id="modules-title" className="text-xl font-semibold">

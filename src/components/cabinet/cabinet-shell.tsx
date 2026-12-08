@@ -50,6 +50,7 @@ function SidebarContent({ locale, t, mobile = false }: Props & { mobile?: boolea
     presentations: s.nav.presentations,
     games: s.nav.games,
     library: s.nav.library,
+    school: s.nav.school,
     billing: s.nav.billing,
     admin: s.nav.admin,
   };
@@ -97,6 +98,7 @@ async function Nav({ locale, t, labels }: Props & { labels: Record<CabinetSectio
       billing={info.ok && info.data.features.billing === true}
       chat={info.ok && info.data.features["ai.chat"] === true && me.ok && me.data.baseRole !== "Student"}
       games={info.ok && info.data.features.games === true && me.ok && me.data.baseRole !== "Student"}
+      school={info.ok && info.data.features.organizations === true && me.ok && me.data.baseRole !== "Student"}
     />
   );
 }
