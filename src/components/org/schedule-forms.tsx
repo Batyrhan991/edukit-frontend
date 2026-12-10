@@ -424,7 +424,7 @@ export function WeekGrid({ t, orgId, owner, slots, lessons, free, rooms, canEdit
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto border border-border">
-        <table className="w-full min-w-[720px] border-collapse text-sm" data-testid="week-grid">
+        <table className="w-full min-w-[720px] table-fixed border-collapse text-sm" data-testid="week-grid">
           <thead>
             <tr className="bg-muted">
               <th scope="col" className="w-28 border-b border-border px-2 py-2 text-left font-medium" />
@@ -543,3 +543,197 @@ export function WeekGrid({ t, orgId, owner, slots, lessons, free, rooms, canEdit
   );
 }
 
+
+type Proposal = {
+  lessons: { assignmentId: string; classId: string; className: string; subjectName: string; teacherName: string; day: number | string; number: number | string; roomName: string | null }[];
+  unplaced: { assignmentId: string; className: string; subjectName: string; teacherName: string; hours: number | string }[];
+};
+
+/** Автоподбор (ADR-0087): предложение показывается, записывается только по «Применить» — целиком. */
+export function AutoPanel({ t, orgId }: { t: T; orgId: string }) {
+  const router = useRouter();
+  const [days, setDays] = useState(5);
+  const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [message, setMessage] = useState<Message>(null);
+  const [busy, setBusy] = useState(false);
+  const dayNames = t.days as Record<string, string>;
+
+  async function propose() {
+    setBusy(true);
+    setMessage(null);
+    const response = await api("POST", `/organizations/${orgId}/schedule/auto`, { days });
+    setBusy(false);
+    if (response.ok) setProposal((await response.json()) as Proposal);
+    else setMessage({ ok: false, text: (await errorText(response, t)).text });
+  }
+
+  async function apply() {
+    if (!proposal) return;
+    setBusy(true);
+    const body = proposal.lessons.map((l) => ({ assignmentId: l.assignmentId, day: Number(l.day), number: Number(l.number) }));
+    const response = await api("POST", `/organizations/${orgId}/schedule/auto/apply`, body);
+    setBusy(false);
+    setProposal(null);
+    if (response.ok) {
+      setMessage({ ok: true, text: fmt(t.autoApplied, { count: String(body.length) }) });
+      router.refresh();
+    } else setMessage({ ok: false, text: (await errorText(response, t)).text });
+  }
+
+  const byClass = proposal ? Map.groupBy(proposal.lessons, (l) => l.className) : null;
+  return (
+    <Panel id="auto-title" title={t.autoTitle} hint={t.autoHint}>
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="grid w-48 gap-1 text-sm font-medium">
+          {t.workDays}
+          <select className={fieldClass} value={days} onChange={(e) => setDays(Number(e.target.value))} data-testid="auto-days">
+            <option value={5}>5</option>
+            <option value={6}>6</option>
+          </select>
+        </label>
+        <Button type="button" disabled={busy} onClick={() => void propose()} data-testid="auto-run">
+          {busy && !proposal ? t.autoRunning : t.autoRun}
+        </Button>
+      </div>
+      {proposal ? (
+        <div className="space-y-3" data-testid="auto-proposal">
+          <p className="font-medium">{proposal.lessons.length > 0 ? fmt(t.autoResult, { count: String(proposal.lessons.length) }) : t.autoNothing}</p>
+          {byClass && byClass.size > 0 ? (
+            <ul className="divide-y divide-border border border-border">
+              {[...byClass].map(([className, items]) => (
+                <li key={className}>
+                  <details>
+                    <summary className="cursor-pointer px-3 py-2 text-sm">
+                      <span className="font-medium">{className}</span> · {items.length}
+                    </summary>
+                    <ul className="space-y-0.5 px-3 pb-2 text-sm text-muted-foreground">
+                      {items.map((l, i) => (
+                        <li key={i}>{[`${dayNames[String(l.day)]}, ${fmt(t.lessonN, { n: String(l.number) })}`, l.subjectName, l.teacherName, l.roomName].filter(Boolean).join(" · ")}</li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {proposal.unplaced.length > 0 ? (
+            <div role="alert" className="space-y-1 border border-warning p-3 text-sm" data-testid="auto-unplaced">
+              <p className="font-medium">{t.autoUnplaced}</p>
+              <ul className="list-disc pl-5">
+                {proposal.unplaced.map((u) => (
+                  <li key={u.assignmentId}>{fmt(t.autoUnplacedItem, { className: u.className, subject: u.subjectName, teacher: u.teacherName, hours: String(u.hours) })}</li>
+                ))}
+              </ul>
+              <p className="text-muted-foreground">{t.autoUnplacedHint}</p>
+            </div>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            {proposal.lessons.length > 0 ? (
+              <Button type="button" disabled={busy} onClick={() => void apply()} data-testid="auto-apply">
+                <Save aria-hidden />
+                {t.autoApply}
+              </Button>
+            ) : null}
+            <Button type="button" variant="outline" disabled={busy} onClick={() => setProposal(null)}>
+              {t.autoDiscard}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+      <Feedback message={message} />
+    </Panel>
+  );
+}
+
+type Block = { day: number; startsAt: string; endsAt: string; whole: boolean };
+
+/** «Не может» учителя: весь день или промежуток. Сохраняется список выбранного учителя целиком. */
+export function UnavailabilityForm({ t, orgId, teachers, initial }: { t: T; orgId: string; teachers: Named[]; initial: { teacherId: string; day: number | string; startsAt: string | null; endsAt: string | null }[] }) {
+  const toBlocks = (id: string): Block[] =>
+    initial.filter((u) => u.teacherId === id).map((u) => ({ day: Number(u.day), startsAt: u.startsAt?.slice(0, 5) ?? "", endsAt: u.endsAt?.slice(0, 5) ?? "", whole: u.startsAt === null }));
+  const [teacherId, setTeacherId] = useState(teachers[0]?.id ?? "");
+  const [rows, setRows] = useState<Block[]>(() => toBlocks(teachers[0]?.id ?? ""));
+  const { message, busy, run } = useSave(t);
+  const dayNames = t.days as Record<string, string>;
+  const set = (i: number, patch: Partial<Block>) => setRows(rows.map((r, k) => (k === i ? { ...r, ...patch } : r)));
+  if (teachers.length === 0) return null;
+
+  return (
+    <Panel id="unavailable-title" title={t.unavailableTitle} hint={t.unavailableHint}>
+      <label className="grid gap-1 text-sm font-medium">
+        {t.teacher}
+        <select
+          className={fieldClass}
+          value={teacherId}
+          onChange={(e) => {
+            setTeacherId(e.target.value);
+            setRows(toBlocks(e.target.value));
+          }}
+          data-testid="unavailable-teacher"
+        >
+          {teachers.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <form
+        className="space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const body = rows.map((r) => (r.whole ? { day: r.day, startsAt: null, endsAt: null } : { day: r.day, startsAt: r.startsAt, endsAt: r.endsAt }));
+          void run("PUT", `/organizations/${orgId}/schedule/teachers/${teacherId}/unavailability`, body);
+        }}
+      >
+        {rows.length === 0 ? <p className="text-sm text-muted-foreground">{t.unavailableNone}</p> : null}
+        <ul className="space-y-2">
+          {rows.map((r, i) => (
+            <li key={i} className="flex flex-wrap items-end gap-2">
+              <label className="grid w-24 gap-1 text-sm font-medium">
+                {t.day}
+                <select className={fieldClass} value={r.day} onChange={(e) => set(i, { day: Number(e.target.value) })}>
+                  {DAYS.map((d) => (
+                    <option key={d} value={d}>
+                      {dayNames[String(d)]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex h-10 items-center gap-2 text-sm">
+                <input type="checkbox" className="size-4 accent-primary" checked={r.whole} onChange={(e) => set(i, { whole: e.target.checked })} />
+                {t.wholeDay}
+              </label>
+              {!r.whole ? (
+                <>
+                  <label className="grid w-28 gap-1 text-sm font-medium">
+                    {t.from}
+                    <input type="time" className={fieldClass} value={r.startsAt} required onChange={(e) => set(i, { startsAt: e.target.value })} />
+                  </label>
+                  <label className="grid w-28 gap-1 text-sm font-medium">
+                    {t.to}
+                    <input type="time" className={fieldClass} value={r.endsAt} required onChange={(e) => set(i, { endsAt: e.target.value })} />
+                  </label>
+                </>
+              ) : null}
+              <Button type="button" variant="ghost" size="icon" aria-label={`${t.remove}: ${dayNames[String(r.day)]}`} onClick={() => setRows(rows.filter((_, k) => k !== i))}>
+                <X aria-hidden />
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" disabled={rows.length >= 20} onClick={() => setRows([...rows, { day: 1, startsAt: "", endsAt: "", whole: true }])} data-testid="unavailable-add">
+            <Plus aria-hidden />
+            {t.addUnavailable}
+          </Button>
+          <Button type="submit" disabled={busy} data-testid="unavailable-save">
+            <Save aria-hidden />
+            {t.save}
+          </Button>
+        </div>
+        <Feedback message={message} />
+      </form>
+    </Panel>
+  );
+}

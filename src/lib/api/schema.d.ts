@@ -2163,6 +2163,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{id}/schedule/unavailability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Когда учителя не могут вести уроки (все учителя учреждения). */
+        get: operations["TeacherUnavailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{id}/schedule/teachers/{teacherId}/unavailability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Весь список «не может» учителя: день целиком или промежуток времени. */
+        put: operations["ReplaceTeacherUnavailability"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{id}/schedule/auto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Автоподбор: недостающие часы без накладок и «не может»; ничего не записывает — предложение и «не поместилось». */
+        post: operations["ProposeSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{id}/schedule/auto/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Утвердить предложение целиком; если расписание успело измениться — 409 schedule.stale и ничего не записано. */
+        post: operations["ApplySchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/mfa": {
         parameters: {
             query?: never;
@@ -2340,6 +2408,18 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        ApplyLessonRequest: {
+            /** Format: uuid */
+            assignmentId: string;
+            /** Format: int32 */
+            day: number | string;
+            /** Format: int32 */
+            number: number | string;
+        };
+        ApplyResponse: {
+            /** Format: int32 */
+            placed: number | string;
+        };
         ArchiveRequest: {
             archived: boolean;
         };
@@ -2387,6 +2467,14 @@ export interface components {
         };
         AuthProvidersResponse: {
             google: boolean;
+        };
+        AutoProposal: {
+            lessons: components["schemas"]["ProposedLesson"][];
+            unplaced: components["schemas"]["UnplacedHours"][];
+        };
+        AutoRequest: {
+            /** Format: int32 */
+            days: number | string;
         };
         BellRequest: {
             /** Format: int32 */
@@ -3672,6 +3760,26 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        ProposedLesson: {
+            /** Format: uuid */
+            assignmentId: string;
+            /** Format: uuid */
+            classId: string;
+            className: string;
+            subjectName: string;
+            /** Format: uuid */
+            teacherId: string;
+            teacherName: string;
+            /** Format: int32 */
+            day: number | string;
+            /** Format: int32 */
+            number: number | string;
+            /** Format: int32 */
+            shift: number | string;
+            /** Format: uuid */
+            roomId: null | string;
+            roomName: null | string;
+        };
         PublishRequest: {
             /** Format: uuid */
             documentId: string;
@@ -3898,6 +4006,33 @@ export interface components {
             practical: boolean;
             notes: null | string;
             language: string;
+        };
+        UnavailabilityRequest: {
+            /** Format: int32 */
+            day: number | string;
+            /** Format: time */
+            startsAt: null | string;
+            /** Format: time */
+            endsAt: null | string;
+        };
+        UnavailabilityView: {
+            /** Format: uuid */
+            teacherId: string;
+            /** Format: int32 */
+            day: number | string;
+            /** Format: time */
+            startsAt: null | string;
+            /** Format: time */
+            endsAt: null | string;
+        };
+        UnplacedHours: {
+            /** Format: uuid */
+            assignmentId: string;
+            className: string;
+            subjectName: string;
+            teacherName: string;
+            /** Format: int32 */
+            hours: number | string;
         };
         UpdateConversationRequest: {
             title: null | string;
@@ -8220,6 +8355,132 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    TeacherUnavailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnavailabilityView"][];
+                };
+            };
+        };
+    };
+    ReplaceTeacherUnavailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnavailabilityRequest"][];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ProposeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoProposal"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ApplySchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyLessonRequest"][];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplyResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
             };
         };
     };

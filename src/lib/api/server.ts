@@ -321,3 +321,11 @@ export async function getLessons(id: string, filter: { classId?: string; teacher
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/organizations/{id}/schedule/lessons", { params: { path: { id }, query: filter }, signal: AbortSignal.timeout(5000) }));
 }
+
+export type TeacherBlock = components["schemas"]["UnavailabilityView"];
+
+export async function getUnavailability(id: string): Promise<ApiResult<TeacherBlock[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/schedule/unavailability", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
+}
