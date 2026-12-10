@@ -13,7 +13,7 @@ import { fmt } from "@/lib/format";
 import { isInviteCode, isStudentLogin, normalizeInviteCode, normalizeStudentLogin } from "@/lib/organizations";
 
 type T = Dictionary["classes"];
-type Preview = { schoolName: string; className: string; kind: string };
+type Preview = { schoolName: string; className: string; kind: string; firstName?: string | null; lastName?: string | null };
 type Message = { ok: boolean; text: string } | null;
 
 const fieldClass =
@@ -44,7 +44,12 @@ export function StudentJoin({ t, locale, initialCode, signedIn }: { t: T; locale
     setBusy(true);
     const response = await api("POST", "/classes/join/preview", { code: normalizeInviteCode(code) });
     setBusy(false);
-    if (response.ok) setPreview((await response.json()) as Preview);
+    if (response.ok) {
+      const found = (await response.json()) as Preview;
+      setPreview(found);
+      // Код из списка школы знает имя — ученик проверяет его и задаёт только логин и пароль.
+      if (found.firstName || found.lastName) setForm((f) => ({ ...f, firstName: found.firstName ?? f.firstName, lastName: found.lastName ?? f.lastName }));
+    }
     else setMessage({ ok: false, text: await classErrorText(response, t) });
   }
 

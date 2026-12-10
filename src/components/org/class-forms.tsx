@@ -257,7 +257,7 @@ export function ClassInviteForm({ t, orgId, classId, locale }: { t: T; orgId: st
   );
 }
 
-export function ClassInviteList({ t, orgId, classId, locale, invites }: { t: T; orgId: string; classId: string; locale: string; invites: { id: string; kind: string; expiresAt: string }[] }) {
+export function ClassInviteList({ t, orgId, classId, locale, invites }: { t: T; orgId: string; classId: string; locale: string; invites: { id: string; kind: string; firstName?: string | null; lastName?: string | null; expiresAt: string }[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   if (invites.length === 0) return null;
@@ -266,6 +266,7 @@ export function ClassInviteList({ t, orgId, classId, locale, invites }: { t: T; 
       {invites.map((i) => (
         <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-4">
           <span className="font-medium">{(t.kinds as Record<string, string>)[i.kind] ?? i.kind}</span>
+          {i.lastName || i.firstName ? <span>{fmt(t.invitedName, { name: `${i.lastName ?? ""} ${i.firstName ?? ""}`.trim() })}</span> : null}
           <span className="text-sm text-muted-foreground">{fmt(t.expires, { date: formatDateTime(i.expiresAt, locale) })}</span>
           <Button
             variant="ghost"

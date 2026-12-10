@@ -2111,6 +2111,81 @@
       "soon": "Class assignments, grades and games will appear here later.",
       "sessions": "Active sessions",
       "logout": "Sign out"
+    },
+    "invitedName": "For: {name}"
+  },
+  "roster": {
+    "title": "Import a list from Excel or CSV",
+    "intro": "Upload a table and the site shows which rows are ready and which have errors. No accounts are created: everyone gets a personal code and signs up themselves.",
+    "kindLabel": "Who are you adding",
+    "kinds": {
+      "teachers": "Teachers",
+      "students": "Students"
+    },
+    "hint": {
+      "teachers": "Columns: Last name, First name, Email. The code works only for that email.",
+      "students": "Columns: Last name, First name, Class (for example, 5 A). Missing classes will be created."
+    },
+    "template": "Download a template",
+    "file": "XLSX or CSV file (up to 1 MB and 1,000 rows)",
+    "check": "Check the list",
+    "summary": "Ready: {ready} · skipped: {skipped} · with errors: {errors}",
+    "newClasses": "Classes to be created: {classes}",
+    "apply": "Create codes: {count}",
+    "applied": "Codes created: {count}. Download the table and hand out the codes — they are valid until {date}.",
+    "download": "Download the table of codes",
+    "again": "Upload another list",
+    "nothing": "No rows are ready to import. Fix the errors in the file and upload it again.",
+    "col": {
+      "line": "Row",
+      "lastName": "Last name",
+      "firstName": "First name",
+      "email": "Email",
+      "className": "Class",
+      "status": "Result",
+      "code": "Code",
+      "link": "Link"
+    },
+    "example": {
+      "teachers": [
+        "Akhmetova",
+        "Dinara",
+        "d.akhmetova@school.kz"
+      ],
+      "students": [
+        "Nurlanova",
+        "Aruzhan",
+        "5 A"
+      ]
+    },
+    "statuses": {
+      "ok": "Ready",
+      "skip": "Skipped",
+      "error": "Error"
+    },
+    "newClass": "new class",
+    "reasons": {
+      "name_required": "Last or first name missing",
+      "name_too_long": "Name too long",
+      "email_required": "Email missing",
+      "email_invalid": "Invalid email",
+      "class_required": "Class missing",
+      "class_too_long": "Class name too long",
+      "class_grade": "The new class name has no grade number",
+      "duplicate": "Repeats a row above",
+      "already_member": "Already in the school",
+      "already_invited": "Already invited"
+    },
+    "errors": {
+      "import.file_required": "Choose one file.",
+      "import.too_large": "The file is larger than 1 MB.",
+      "import.unreadable": "The file could not be read. An XLSX or CSV table is needed.",
+      "import.no_header": "The first row must contain column names, as in the template.",
+      "import.empty": "The list has no rows.",
+      "import.too_many_rows": "More than 1,000 rows — split the list.",
+      "import.conflict": "Something changed in the school while you were looking. Check the list again.",
+      "forbidden": "You can't run this import.",
+      "failed": "That didn't work. Try again."
     }
   }
 }
