@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChartColumn } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ClassCreateForm } from "@/components/org/class-forms";
@@ -114,6 +114,12 @@ async function Organization({ membership }: { membership: MyOrganizations["membe
           <CalendarDays className="size-4" aria-hidden />
           {t.schedule.open}
         </Link>
+        {canManageClasses(membership) ? (
+          <Link href={`/${locale}/teacher/school/${id}/analytics`} className="mt-3 ml-2 inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm font-medium hover:bg-muted" data-testid="open-analytics">
+            <ChartColumn className="size-4" aria-hidden />
+            {t.analytics.open}
+          </Link>
+        ) : null}
       </div>
       <Suspense fallback={<LoadingPanel label={t.states.loading} />}>
         <Classes membership={membership} />
