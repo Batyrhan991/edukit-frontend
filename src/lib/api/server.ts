@@ -261,3 +261,41 @@ export async function getAdminOrganizations(status: "pending" | "active" | "reje
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/admin/organizations", { params: { query: { status } }, signal: AbortSignal.timeout(5000) }));
 }
+
+export type SchoolClassItem = components["schemas"]["ClassView"];
+export type ClassStudentItem = components["schemas"]["ClassStudentView"];
+export type ClassInviteItem = components["schemas"]["ClassInviteView"];
+export type ClassRequestItem = components["schemas"]["JoinRequestView"];
+export type StudentClassItem = components["schemas"]["StudentClassView"];
+
+/** Классы учреждения (ADR-0084): директор и завуч — все, учитель — свои. */
+export async function getOrgClasses(id: string, archived = false): Promise<ApiResult<SchoolClassItem[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/classes", { params: { path: { id }, query: { archived } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getClassStudents(id: string, classId: string): Promise<ApiResult<ClassStudentItem[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/classes/{classId}/students", { params: { path: { id, classId } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getClassInvites(id: string, classId: string): Promise<ApiResult<ClassInviteItem[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/classes/{classId}/invites", { params: { path: { id, classId } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getClassRequests(id: string, classId: string): Promise<ApiResult<ClassRequestItem[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/classes/{classId}/requests", { params: { path: { id, classId } }, signal: AbortSignal.timeout(5000) }));
+}
+
+/** Классы ученика и его заявки. */
+export async function getMyClasses(): Promise<ApiResult<StudentClassItem[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/classes/mine", { signal: AbortSignal.timeout(5000) }));
+}

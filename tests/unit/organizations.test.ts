@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { canInviteTeachers, canSeeStaff, inviteLink, isInviteCode, isValidBin, normalizeInviteCode } from "@/lib/organizations";
+import {
+  canAssignHomeroom,
+  canInviteTeachers,
+  canManageClasses,
+  canSeeStaff,
+  classJoinLink,
+  inviteLink,
+  isInviteCode,
+  isStudentLogin,
+  isValidBin,
+  normalizeInviteCode,
+} from "@/lib/organizations";
 
 describe("organizations", () => {
   it("checks the BIN control digit like the server", () => {
@@ -29,5 +40,19 @@ describe("organizations", () => {
 
   it("builds the invite link to the school page", () => {
     expect(inviteLink("https://x.test", "kk", "ABCDE-FGHJK")).toBe("https://x.test/kk/teacher/school?code=ABCDE-FGHJK");
+  });
+
+  it("matches the server rules for classes and student logins", () => {
+    const deputy = { role: "deputy", permissions: ["manage_classes"] };
+    expect(canManageClasses(deputy)).toBe(true);
+    expect(canAssignHomeroom(deputy)).toBe(false);
+    expect(canAssignHomeroom({ role: "director", permissions: [] })).toBe(true);
+    expect(canManageClasses({ role: "teacher", permissions: ["manage_classes"] })).toBe(false);
+    expect(isStudentLogin(" Aigerim.K ")).toBe(true);
+    expect(isStudentLogin("ab")).toBe(false);
+    expect(isStudentLogin("a@school")).toBe(false);
+    expect(isStudentLogin("_start")).toBe(false);
+    expect(isStudentLogin("айгерим")).toBe(false);
+    expect(classJoinLink("https://edukit.test", "kk", "ABCDE-FGHJK")).toBe("https://edukit.test/kk/join?code=ABCDE-FGHJK");
   });
 });
