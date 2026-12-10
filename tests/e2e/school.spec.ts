@@ -26,6 +26,11 @@ test("student join page keeps the class code and the student cabinet asks to sig
   await expect(page).toHaveURL(/\/ru\/login\?next=.*student/);
 });
 
+test("school timetable asks to sign in", async ({ page }) => {
+  await page.goto("/ru/teacher/school/00000000-0000-0000-0000-000000000001/schedule");
+  await expect(page).toHaveURL(/\/ru\/login\?next=.*schedule/);
+});
+
 test.describe("my school (live)", () => {
   test.skip(!live, "Set E2E_API_URL to a running backend with organizations enabled");
 
