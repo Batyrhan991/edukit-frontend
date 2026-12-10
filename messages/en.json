@@ -2266,7 +2266,8 @@
     "conflicts": {
       "class": "Class {className} already has {subject} in lesson {n}",
       "teacher": "The teacher already teaches {subject} in {className} at this time (lesson {n})",
-      "room": "The room is busy: {subject}, {className} (lesson {n})"
+      "room": "The room is busy: {subject}, {className} (lesson {n})",
+      "unavailable": "The teacher cannot work at this time (lesson {n})"
     },
     "errors": {
       "schedule.not_found": "Not found — refresh the page.",
@@ -2279,8 +2280,30 @@
       "forbidden": "Not enough rights.",
       "failed": "That did not work. Check the data and try again.",
       "periods": "Check the dates: terms must not overlap and must end after they start.",
-      "bells": "Check the bells: a lesson ends after it starts and lessons do not overlap."
+      "bells": "Check the bells: a lesson ends after it starts and lessons do not overlap.",
+      "schedule.stale": "The timetable changed while you were looking at the proposal. Build it again."
     },
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "autoTitle": "Auto-build",
+    "autoHint": "Lessons already placed stay; the missing hours are placed without clashes and outside the times teachers cannot work. Nothing is saved until you press “Apply”.",
+    "workDays": "School days per week",
+    "autoRun": "Build automatically",
+    "autoRunning": "Building…",
+    "autoResult": "Lessons proposed: {count}",
+    "autoNothing": "Nothing to add: every hour of the teaching load is already placed.",
+    "autoUnplaced": "Did not fit",
+    "autoUnplacedItem": "{className} — {subject} ({teacher}): {hours} h",
+    "autoUnplacedHint": "Place these hours by hand, free up the teacher or room, or add bells.",
+    "autoApply": "Apply",
+    "autoApplied": "Done: lessons placed — {count}.",
+    "autoDiscard": "Discard",
+    "unavailableTitle": "When a teacher cannot work",
+    "unavailableHint": "Neither auto-build nor manual placement will put a lesson at this time.",
+    "unavailableNone": "No limits — the teacher can work any time.",
+    "wholeDay": "Whole day",
+    "addUnavailable": "Add",
+    "day": "Day",
+    "from": "From",
+    "to": "To"
   }
 }

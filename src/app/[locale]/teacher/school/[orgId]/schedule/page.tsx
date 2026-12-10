@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { BellsForm, CatalogForm, LoadForm, LoadRow, PeriodsForm, ShiftForm, WeekGrid } from "@/components/org/schedule-forms";
+import { AutoPanel, BellsForm, CatalogForm, LoadForm, LoadRow, PeriodsForm, ShiftForm, UnavailabilityForm, WeekGrid } from "@/components/org/schedule-forms";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getAssignments, getLessons, getMyOrganizations, getOrgClasses, getOrgMembers, getScheduleSettings } from "@/lib/api/server";
+import { getAssignments, getLessons, getMyOrganizations, getOrgClasses, getOrgMembers, getScheduleSettings, getUnavailability } from "@/lib/api/server";
 import { fmt } from "@/lib/format";
 import { canManageClasses } from "@/lib/organizations";
 import { hhmm, schoolYear } from "@/lib/schedule";
@@ -37,7 +37,14 @@ async function Schedule({ params, searchParams }: { params: Props["params"]; sea
   if (!membership) notFound();
   const canEdit = canManageClasses(membership);
 
-  const [settings, classes, assignments, members] = await Promise.all([getScheduleSettings(orgId), getOrgClasses(orgId), getAssignments(orgId), canEdit ? getOrgMembers(orgId) : null]);
+  const [settings, classes, assignments, members, blocks] = await Promise.all([
+    getScheduleSettings(orgId),
+    getOrgClasses(orgId),
+    getAssignments(orgId),
+    canEdit ? getOrgMembers(orgId) : null,
+    canEdit ? getUnavailability(orgId) : null,
+  ]);
+  const staff = members?.ok ? members.data.map((m) => ({ id: m.userId, name: `${m.lastName} ${m.firstName}`.trim() })).sort((a, b) => a.name.localeCompare(b.name)) : [];
   if (!settings.ok || !classes.ok || !assignments.ok) return <StatePanel variant="error" title={t.auth.errors.unavailable} />;
   const { periods, bells, rooms, subjects } = settings.data;
 
@@ -83,6 +90,7 @@ async function Schedule({ params, searchParams }: { params: Props["params"]; sea
         <h2 id="grid-title" className="text-xl font-semibold">
           {s.gridTitle}
         </h2>
+        {canEdit && classes.data.length > 0 ? <AutoPanel t={s} orgId={orgId} /> : null}
         {classes.data.length === 0 ? (
           <StatePanel variant="empty" title={s.noClasses} />
         ) : (
@@ -146,7 +154,7 @@ async function Schedule({ params, searchParams }: { params: Props["params"]; sea
             orgId={orgId}
             classes={classes.data.map((k) => ({ id: k.id, name: k.name }))}
             subjects={subjects}
-            teachers={members.data.map((m) => ({ id: m.userId, name: `${m.lastName} ${m.firstName}`.trim() })).sort((a, b) => a.name.localeCompare(b.name))}
+            teachers={staff}
           />
         ) : null}
       </section>
@@ -165,6 +173,7 @@ async function Schedule({ params, searchParams }: { params: Props["params"]; sea
           />
           <CatalogForm t={s} orgId={orgId} kind="rooms" items={rooms} rooms={rooms} canEdit={canEdit} />
           <CatalogForm t={s} orgId={orgId} kind="subjects" items={subjects} rooms={rooms} canEdit={canEdit} />
+          {canEdit && blocks?.ok ? <UnavailabilityForm t={s} orgId={orgId} teachers={staff} initial={blocks.data} /> : null}
         </div>
       </section>
     </div>
