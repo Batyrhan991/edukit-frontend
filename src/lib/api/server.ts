@@ -329,3 +329,11 @@ export async function getUnavailability(id: string): Promise<ApiResult<TeacherBl
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/organizations/{id}/schedule/unavailability", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
 }
+
+export type SchoolAnalytics = components["schemas"]["SchoolAnalytics"];
+
+export async function getSchoolAnalytics(id: string): Promise<ApiResult<SchoolAnalytics>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/analytics", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
+}

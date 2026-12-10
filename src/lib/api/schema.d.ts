@@ -2231,6 +2231,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{id}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Школа в цифрах: сотрудники, классы, ученики, ожидающие заявки и коды. */
+        get: operations["SchoolAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{id}/analytics.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** То же в Excel (locale — kk, ru, en). */
+        get: operations["ExportSchoolAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/mfa": {
         parameters: {
             query?: never;
@@ -2614,6 +2648,18 @@ export interface components {
             name: null | string;
             /** Format: int32 */
             grade: null | number | string;
+        };
+        ClassStat: {
+            name: string;
+            /** Format: int32 */
+            grade: number | string;
+            homeroomName: null | string;
+            /** Format: int32 */
+            students: number | string;
+            /** Format: int32 */
+            pendingRequests: number | string;
+            /** Format: int32 */
+            openCodes: number | string;
         };
         ClassStudentView: {
             /** Format: uuid */
@@ -3037,6 +3083,14 @@ export interface components {
             presentation?: null | components["schemas"]["PresentationDocument"];
             game?: null | components["schemas"]["GameAiResult"];
             gameAnalysis?: null | components["schemas"]["GameAnalysisResult"];
+        };
+        GradeStat: {
+            /** Format: int32 */
+            grade: number | string;
+            /** Format: int32 */
+            classes: number | string;
+            /** Format: int32 */
+            students: number | string;
         };
         HomeroomRequest: {
             /** Format: uuid */
@@ -3852,6 +3906,31 @@ export interface components {
             bells: components["schemas"]["BellView"][];
             rooms: components["schemas"]["RoomView"][];
             subjects: components["schemas"]["SubjectView"][];
+        };
+        SchoolAnalytics: {
+            name: string;
+            /** Format: date-time */
+            generatedAt: string;
+            /** Format: int32 */
+            directors: number | string;
+            /** Format: int32 */
+            deputies: number | string;
+            /** Format: int32 */
+            teachers: number | string;
+            /** Format: int32 */
+            pendingStaffInvites: number | string;
+            /** Format: int32 */
+            activeClasses: number | string;
+            /** Format: int32 */
+            archivedClasses: number | string;
+            /** Format: int32 */
+            students: number | string;
+            /** Format: int32 */
+            pendingRequests: number | string;
+            /** Format: int32 */
+            openStudentCodes: number | string;
+            grades: components["schemas"]["GradeStat"][];
+            classes: components["schemas"]["ClassStat"][];
         };
         SendChatMessageRequest: {
             text: string;
@@ -8481,6 +8560,50 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
+            };
+        };
+    };
+    SchoolAnalytics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolAnalytics"];
+                };
+            };
+        };
+    };
+    ExportSchoolAnalytics: {
+        parameters: {
+            query?: {
+                locale?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
