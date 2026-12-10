@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CalendarDays } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ClassCreateForm } from "@/components/org/class-forms";
@@ -109,6 +110,10 @@ async function Organization({ membership }: { membership: MyOrganizations["membe
           {membership.name}
         </h2>
         <p className="mt-1 text-muted-foreground">{fmt(o.yourRole, { role: (o.roles as Record<string, string>)[membership.role] ?? membership.role })}</p>
+        <Link href={`/${locale}/teacher/school/${id}/schedule`} className="mt-3 inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm font-medium hover:bg-muted" data-testid="open-schedule">
+          <CalendarDays className="size-4" aria-hidden />
+          {t.schedule.open}
+        </Link>
       </div>
       <Suspense fallback={<LoadingPanel label={t.states.loading} />}>
         <Classes membership={membership} />
