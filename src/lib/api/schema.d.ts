@@ -1062,6 +1062,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{id}/import/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** kind = teachers (Фамилия, Имя, Почта) или students (Фамилия, Имя, Класс); поле file — XLSX или CSV до 1 МБ, до 1 000 строк. Аккаунты не создаются — личные коды. */
+        post: operations["ImportRoster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/mfa/verify": {
         parameters: {
             query?: never;
@@ -2237,6 +2254,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             kind: string;
+            firstName: null | string;
+            lastName: null | string;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2251,6 +2270,8 @@ export interface components {
             schoolName: string;
             className: string;
             kind: string;
+            firstName: null | string;
+            lastName: null | string;
         };
         ClassRequest: {
             name: null | string;
@@ -2753,6 +2774,32 @@ export interface components {
         };
         ImportImageRequest: {
             externalId: string;
+        };
+        ImportReport: {
+            kind: string;
+            applied: boolean;
+            /** Format: int32 */
+            ready: number | string;
+            /** Format: int32 */
+            skipped: number | string;
+            /** Format: int32 */
+            errors: number | string;
+            newClasses: string[];
+            /** Format: date-time */
+            expiresAt: null | string;
+            rows: components["schemas"]["ImportRowView"][];
+        };
+        ImportRowView: {
+            /** Format: int32 */
+            line: number | string;
+            lastName: string;
+            firstName: string;
+            email: null | string;
+            className: null | string;
+            status: string;
+            reason: null | string;
+            newClass: boolean;
+            code: null | string;
         };
         InviteCreatedResponse: {
             /** Format: uuid */
@@ -5683,6 +5730,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ImportRoster: {
+        parameters: {
+            query?: {
+                apply?: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["IFormFile"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReport"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
             };
         };
     };

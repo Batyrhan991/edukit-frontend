@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ClassCreateForm } from "@/components/org/class-forms";
+import { RosterImport } from "@/components/org/roster-import";
 import { InviteForm, InviteList, JoinForm, RequestForm, StaffList } from "@/components/org/school-forms";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -100,6 +101,7 @@ async function Organization({ membership }: { membership: MyOrganizations["membe
   const staff = canSeeStaff(membership);
   const invite = canInviteTeachers(membership);
   const [members, invites] = await Promise.all([staff ? getOrgMembers(id) : null, invite ? getOrgInvites(id) : null]);
+  const importKinds = [...(invite ? (["teachers"] as const) : []), ...(canManageClasses(membership) ? (["students"] as const) : [])];
   return (
     <section className="space-y-6" aria-labelledby="org-title" data-testid="org-current">
       <div className="border border-border bg-card p-5">
@@ -117,6 +119,7 @@ async function Organization({ membership }: { membership: MyOrganizations["membe
           {members.ok ? <StaffList t={o} orgId={id} me={membership} members={members.data} /> : <StatePanel variant="error" title={t.auth.errors.unavailable} />}
         </div>
       ) : null}
+      {importKinds.length > 0 ? <RosterImport t={t.roster} orgId={id} locale={locale} kinds={importKinds} /> : null}
       {invite ? <InviteForm t={o} orgId={id} locale={locale} isDirector={membership.role === "director"} /> : null}
       {invites ? (
         <div className="space-y-3">

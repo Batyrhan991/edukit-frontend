@@ -10,6 +10,7 @@ import {
   isStudentLogin,
   isValidBin,
   normalizeInviteCode,
+  toCsv,
 } from "@/lib/organizations";
 
 describe("organizations", () => {
@@ -54,5 +55,15 @@ describe("organizations", () => {
     expect(isStudentLogin("_start")).toBe(false);
     expect(isStudentLogin("айгерим")).toBe(false);
     expect(classJoinLink("https://edukit.test", "kk", "ABCDE-FGHJK")).toBe("https://edukit.test/kk/join?code=ABCDE-FGHJK");
+  });
+
+  it("builds a CSV that Excel opens in Cyrillic without running formulas", () => {
+    const csv = toCsv([
+      ["Фамилия", "Имя"],
+      ["=HYPERLINK(\"x\")", "О\"Нил"],
+      ["-1", "@a"],
+    ]);
+    expect(csv.startsWith("﻿")).toBe(true);
+    expect(csv).toBe(`﻿"Фамилия";"Имя"\r\n"'=HYPERLINK(""x"")";"О""Нил"\r\n"'-1";"'@a"\r\n`);
   });
 });

@@ -2806,6 +2806,73 @@
         }
       }
     },
+    "/api/v1/organizations/{id}/import/{kind}": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "kind = teachers (Фамилия, Имя, Почта) или students (Фамилия, Имя, Класс); поле file — XLSX или CSV до 1 МБ, до 1 000 строк. Аккаунты не создаются — личные коды.",
+        "operationId": "ImportRoster",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apply",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/IFormFile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/mfa/verify": {
       "post": {
         "tags": [
@@ -5991,6 +6058,8 @@
         "required": [
           "id",
           "kind",
+          "firstName",
+          "lastName",
           "createdAt",
           "expiresAt"
         ],
@@ -6002,6 +6071,18 @@
           },
           "kind": {
             "type": "string"
+          },
+          "firstName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -6033,7 +6114,9 @@
         "required": [
           "schoolName",
           "className",
-          "kind"
+          "kind",
+          "firstName",
+          "lastName"
         ],
         "type": "object",
         "properties": {
@@ -6045,6 +6128,18 @@
           },
           "kind": {
             "type": "string"
+          },
+          "firstName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -8237,6 +8332,130 @@
         "properties": {
           "externalId": {
             "type": "string"
+          }
+        }
+      },
+      "ImportReport": {
+        "required": [
+          "kind",
+          "applied",
+          "ready",
+          "skipped",
+          "errors",
+          "newClasses",
+          "expiresAt",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "ready": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "skipped": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "errors": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "newClasses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRowView"
+            }
+          }
+        }
+      },
+      "ImportRowView": {
+        "required": [
+          "line",
+          "lastName",
+          "firstName",
+          "email",
+          "className",
+          "status",
+          "reason",
+          "newClass",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "line": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "className": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newClass": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -11718,10 +11937,10 @@
       "name": "Billing"
     },
     {
-      "name": "Games"
+      "name": "Organizations"
     },
     {
-      "name": "Organizations"
+      "name": "Games"
     },
     {
       "name": "Classes"

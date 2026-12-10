@@ -70,3 +70,17 @@ export function isStudentLogin(value: string): boolean {
 export function gradeName(t: { gradeZero: string }, grade: number): string {
   return grade === 0 ? t.gradeZero : String(grade);
 }
+
+/**
+ * Ячейка CSV для Excel: в кавычках; текст, который Excel принял бы за формулу (= + - @ и управляющие знаки в начале),
+ * получает апостроф — имена из чужого файла не должны выполняться при открытии таблицы с кодами.
+ */
+export function csvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+/** Таблица CSV для Excel: BOM (иначе кириллица ломается), разделитель «;», переводы строк CRLF. */
+export function toCsv(rows: readonly (readonly string[])[]): string {
+  return `\uFEFF${rows.map((r) => r.map(csvCell).join(";")).join("\r\n")}\r\n`;
+}
