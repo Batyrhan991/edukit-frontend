@@ -49,6 +49,9 @@ async function TeacherHome() {
     return <StatePanel variant="error" title={me.reason === "disabled" ? t.auth.errors.moduleDisabled : t.auth.errors.unavailable} />;
   }
 
+  // Ученику — свой кабинет (ADR-0084): AI-инструменты и документы учителя ему недоступны.
+  if (me.data.baseRole === "Student") redirect(`/${locale}/student`);
+
   return (
     <section aria-labelledby="cabinet-title" className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">

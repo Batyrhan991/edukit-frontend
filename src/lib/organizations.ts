@@ -41,3 +41,32 @@ export function isValidBin(value: string): boolean {
 export function inviteLink(origin: string, locale: string, code: string): string {
   return `${origin}/${locale}/teacher/school?code=${encodeURIComponent(code)}`;
 }
+
+/** Создаёт, переименовывает, архивирует классы и переводит учеников: директор или завуч с галочкой «классы» (ADR-0084). */
+export function canManageClasses(m: Member): boolean {
+  return m.role === "director" || (m.role === "deputy" && m.permissions.includes("manage_classes"));
+}
+
+/** Назначает классного руководителя: директор или завуч с галочкой «руководители». */
+export function canAssignHomeroom(m: Member): boolean {
+  return m.role === "director" || (m.role === "deputy" && m.permissions.includes("assign_homeroom"));
+}
+
+/** Ссылка для ученика: страница вступления в класс с уже вписанным кодом. */
+export function classJoinLink(origin: string, locale: string, code: string): string {
+  return `${origin}/${locale}/join?code=${encodeURIComponent(code)}`;
+}
+
+/** Логин ученика — то же правило, что на сервере (StudentLogin): 3–32 знака a–z, 0–9, «.», «_», «-», первый — буква или цифра. */
+export function normalizeStudentLogin(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+export function isStudentLogin(value: string): boolean {
+  return /^[a-z0-9][a-z0-9._-]{2,31}$/.test(normalizeStudentLogin(value));
+}
+
+/** Параллель для показа: 0 — «Предшкола» (подпись из словаря), иначе номер. */
+export function gradeName(t: { gradeZero: string }, grade: number): string {
+  return grade === 0 ? t.gradeZero : String(grade);
+}

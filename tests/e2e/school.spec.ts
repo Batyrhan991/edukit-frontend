@@ -18,6 +18,14 @@ test("school page asks to sign in and keeps the invitation code", async ({ page 
   await expect(page).toHaveURL(/\/ru\/login\?next=.*school.*code/);
 });
 
+test("student join page keeps the class code and the student cabinet asks to sign in", async ({ page }) => {
+  await page.goto("/ru/join?code=ABCDE-FGHJK");
+  await expect(page.getByRole("heading", { name: "Вступить в класс", level: 1 })).toBeVisible();
+  await expect(page.getByTestId("class-code")).toHaveValue("ABCDE-FGHJK");
+  await page.goto("/ru/student");
+  await expect(page).toHaveURL(/\/ru\/login\?next=.*student/);
+});
+
 test.describe("my school (live)", () => {
   test.skip(!live, "Set E2E_API_URL to a running backend with organizations enabled");
 

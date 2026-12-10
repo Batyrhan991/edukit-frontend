@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ClassCreateForm } from "@/components/org/class-forms";
 import { InviteForm, InviteList, JoinForm, RequestForm, StaffList } from "@/components/org/school-forms";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getMyOrganizations, getOrgInvites, getOrgMembers, type MyOrganizations } from "@/lib/api/server";
+import { getMyOrganizations, getOrgClasses, getOrgInvites, getOrgMembers, type MyOrganizations } from "@/lib/api/server";
 import { fmt, formatDate } from "@/lib/format";
-import { canInviteTeachers, canSeeStaff } from "@/lib/organizations";
+import { canInviteTeachers, canManageClasses, canSeeStaff, gradeName } from "@/lib/organizations";
 
 type SearchParams = PageProps<"/[locale]/teacher/school">["searchParams"];
 
@@ -107,6 +108,9 @@ async function Organization({ membership }: { membership: MyOrganizations["membe
         </h2>
         <p className="mt-1 text-muted-foreground">{fmt(o.yourRole, { role: (o.roles as Record<string, string>)[membership.role] ?? membership.role })}</p>
       </div>
+      <Suspense fallback={<LoadingPanel label={t.states.loading} />}>
+        <Classes membership={membership} />
+      </Suspense>
       {members ? (
         <div className="space-y-3">
           <h3 className="text-lg font-semibold">{o.staff}</h3>
@@ -121,5 +125,46 @@ async function Organization({ membership }: { membership: MyOrganizations["membe
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** Классы школы (ADR-0084): директор и завуч видят все, учитель — свои; архив — свёрнутым списком. */
+async function Classes({ membership }: { membership: MyOrganizations["memberships"][number] }) {
+  const { locale, t } = await getDictionary();
+  const c = t.classes;
+  const id = membership.organizationId;
+  const manage = canManageClasses(membership);
+  const [active, archived] = await Promise.all([getOrgClasses(id), manage ? getOrgClasses(id, true) : null]);
+  const row = (k: { id: string; name: string; grade: number | string; homeroomName: string | null; students: number | string; pendingRequests: number | string }) => (
+    <li key={k.id}>
+      <Link href={`/${locale}/teacher/school/${id}/classes/${k.id}`} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-muted focus-visible:bg-muted">
+        <span className="text-lg font-semibold">{k.name}</span>
+        <span className="text-sm text-muted-foreground">{fmt(c.gradeLabel, { grade: gradeName(c, Number(k.grade)) })}</span>
+        <span className="text-sm text-muted-foreground">{k.homeroomName ?? c.noHomeroom}</span>
+        <span className="ml-auto text-sm">{fmt(c.studentsCount, { count: String(k.students) })}</span>
+        {Number(k.pendingRequests) > 0 ? <span className="border border-warning px-2 py-0.5 text-xs text-warning">{fmt(c.pending, { count: String(k.pendingRequests) })}</span> : null}
+      </Link>
+    </li>
+  );
+  return (
+    <div className="space-y-3" data-testid="org-classes">
+      <h3 className="text-lg font-semibold">{c.title}</h3>
+      {!active.ok ? (
+        <StatePanel variant="error" title={t.auth.errors.unavailable} />
+      ) : active.data.length === 0 ? (
+        <StatePanel variant="empty" title={membership.role === "teacher" ? c.noneTeacher : c.none} />
+      ) : (
+        <ul className="divide-y divide-border border border-border bg-card" data-testid="class-list">
+          {active.data.map(row)}
+        </ul>
+      )}
+      {manage ? <ClassCreateForm t={c} orgId={id} /> : null}
+      {archived?.ok && archived.data.length > 0 ? (
+        <details className="border border-border bg-card">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium">{fmt(c.showArchive, { count: String(archived.data.length) })}</summary>
+          <ul className="divide-y divide-border border-t border-border">{archived.data.map(row)}</ul>
+        </details>
+      ) : null}
+    </div>
   );
 }
