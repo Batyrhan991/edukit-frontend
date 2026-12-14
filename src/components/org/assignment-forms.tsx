@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { api } from "@/lib/api/browser";
 import type { Question } from "@/lib/assignment-quiz";
-import { ASSIGNMENT_KINDS, MAX_ATTEMPTS, MAX_CRITERIA, MAX_SCORE, dueToInput, dueToIso } from "@/lib/assignments";
+import { ASSIGNMENT_KINDS, MAX_CRITERIA, MAX_SCORE, dueToInput, dueToIso } from "@/lib/assignments";
 import { fmt } from "@/lib/format";
 
 type T = Dictionary["assignments"];
@@ -68,7 +68,6 @@ export function AssignmentForm({ t, quizLabels, locale, orgId, loads, assignment
   const [kind, setKind] = useState(initial?.kind ?? "homework");
   const [due, setDue] = useState(dueToInput(initial?.dueAt));
   const [allowLate, setAllowLate] = useState(initial?.allowLate ?? false);
-  const [attempts, setAttempts] = useState(initial?.maxAttempts ?? 1);
   const [maxScore, setMaxScore] = useState(initial?.maxScore ?? 10);
   const [criteria, setCriteria] = useState<Criterion[]>(initial?.criteria ?? []);
   const [questions, setQuestions] = useState<Question[]>(initial?.questions ?? []);
@@ -83,7 +82,7 @@ export function AssignmentForm({ t, quizLabels, locale, orgId, loads, assignment
     event.preventDefault();
     setBusy(true);
     setMessage(null);
-    const body = { title, instructions, kind, dueAt: dueToIso(due), allowLate, maxAttempts: attempts, maxScore, criteria, questions };
+    const body = { title, instructions, kind, dueAt: dueToIso(due), allowLate, maxAttempts: initial?.maxAttempts ?? 1, maxScore, criteria, questions };
     const target = loads?.[load];
     const response = assignmentId
       ? await api("PUT", `/organizations/${orgId}/assignments/${assignmentId}`, { ...body, studentIds: initial?.studentIds ?? null })
@@ -138,7 +137,7 @@ export function AssignmentForm({ t, quizLabels, locale, orgId, loads, assignment
           onChange={(e) => setInstructions(e.target.value)}
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
           <label htmlFor={`${id}-kind`} className="text-sm font-medium">
             {t.kind}
@@ -156,20 +155,6 @@ export function AssignmentForm({ t, quizLabels, locale, orgId, loads, assignment
             {t.due}
           </label>
           <input id={`${id}-due`} type="datetime-local" className={fieldClass} value={due} onChange={(e) => setDue(e.target.value)} />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor={`${id}-attempts`} className="text-sm font-medium">
-            {t.attempts}
-          </label>
-          <input
-            id={`${id}-attempts`}
-            type="number"
-            min={1}
-            max={MAX_ATTEMPTS}
-            className={fieldClass}
-            value={attempts}
-            onChange={(e) => setAttempts(Math.min(MAX_ATTEMPTS, Math.max(1, Number(e.target.value) || 1)))}
-          />
         </div>
       </div>
       {criteria.length === 0 && (questions.length > 0 || !started) ? (
