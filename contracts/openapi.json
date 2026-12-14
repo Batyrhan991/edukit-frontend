@@ -6617,6 +6617,76 @@
         }
       }
     },
+    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/grade": {
+      "post": {
+        "tags": [
+          "Assignments"
+        ],
+        "summary": "Опубликовать оценку (только автор по своей нагрузке); исправление за ту же сдачу — с причиной, прежняя остаётся в истории.",
+        "operationId": "GradeSubmission",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GradeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/return": {
       "post": {
         "tags": [
@@ -7456,8 +7526,11 @@
           "allowLate",
           "maxAttempts",
           "studentIds",
+          "maxScore",
+          "criteria",
           "recipients",
           "submitted",
+          "graded",
           "createdAt",
           "updatedAt"
         ],
@@ -7525,6 +7598,20 @@
               "format": "uuid"
             }
           },
+          "maxScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Criterion"
+            }
+          },
           "recipients": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -7534,6 +7621,14 @@
             "format": "int32"
           },
           "submitted": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "graded": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",
@@ -8499,6 +8594,24 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "maxScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "criteria": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CriterionRequest"
+            }
           }
         }
       },
@@ -8738,6 +8851,78 @@
             "type": "string"
           },
           "credits": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "Criterion": {
+        "required": [
+          "name",
+          "maxPoints"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "maxPoints": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CriterionRequest": {
+        "required": [
+          "name",
+          "maxPoints"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "maxPoints": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CriterionScore": {
+        "required": [
+          "name",
+          "maxPoints",
+          "points"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "maxPoints": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "points": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",
@@ -10240,6 +10425,61 @@
           }
         }
       },
+      "GradeRequest": {
+        "required": [
+          "version",
+          "points",
+          "score",
+          "comment",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "points": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "GradeStat": {
         "required": [
           "grade",
@@ -10271,6 +10511,67 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "GradeView": {
+        "required": [
+          "score",
+          "maxScore",
+          "criteria",
+          "comment",
+          "reason",
+          "attempt",
+          "teacherName",
+          "publishedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maxScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CriterionScore"
+            }
+          },
+          "comment": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attempt": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "teacherName": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -14180,6 +14481,7 @@
         "required": [
           "assignment",
           "instructions",
+          "criteria",
           "submission"
         ],
         "type": "object",
@@ -14189,6 +14491,12 @@
           },
           "instructions": {
             "type": "string"
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Criterion"
+            }
           },
           "submission": {
             "$ref": "#/components/schemas/SubmissionView"
@@ -14208,7 +14516,9 @@
           "maxAttempts",
           "status",
           "attempts",
-          "overdue"
+          "overdue",
+          "maxScore",
+          "score"
         ],
         "type": "object",
         "properties": {
@@ -14262,6 +14572,23 @@
           },
           "overdue": {
             "type": "boolean"
+          },
+          "maxScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -14431,7 +14758,8 @@
           "attempts",
           "submittedAt",
           "late",
-          "files"
+          "files",
+          "score"
         ],
         "type": "object",
         "properties": {
@@ -14470,6 +14798,15 @@
               "string"
             ],
             "format": "int32"
+          },
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -14485,7 +14822,8 @@
           "late",
           "teacherComment",
           "returnedAt",
-          "files"
+          "files",
+          "grades"
         ],
         "type": "object",
         "properties": {
@@ -14545,6 +14883,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SubmissionFileView"
+            }
+          },
+          "grades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GradeView"
             }
           }
         }
@@ -14934,6 +15278,24 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          "maxScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "criteria": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CriterionRequest"
             }
           }
         }

@@ -2,6 +2,7 @@ import { Download } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { GradeCard } from "@/components/assignments/grade-card";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { SubmissionEditor } from "@/components/student/submission-editor";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -39,7 +40,7 @@ async function StudentAssignment({ params }: { params: Props["params"] }) {
     if (result.status === 404) notFound();
     return <StatePanel variant="error" title={t.auth.errors.unavailable} />;
   }
-  const { assignment: x, instructions, submission } = result.data;
+  const { assignment: x, instructions, criteria, submission } = result.data;
   const kinds = a.kinds as Record<string, string>;
   const statuses = a.statuses as Record<string, string>;
   const editable = submission.status === "new" || submission.status === "in_progress" || submission.status === "returned";
@@ -63,7 +64,33 @@ async function StudentAssignment({ params }: { params: Props["params"] }) {
           <span className="border border-border px-2 py-0.5 text-xs">{statuses[submission.status] ?? submission.status}</span>
         </p>
         {instructions ? <p className="whitespace-pre-wrap pt-2">{instructions}</p> : null}
+        <p className="pt-2 text-sm text-muted-foreground">
+          {a.maxScore}: {x.maxScore}
+        </p>
+        {criteria.length > 0 ? (
+          <div className="space-y-1 text-sm" data-testid="criteria">
+            <h2 className="font-medium">{a.criteria}</h2>
+            <ul className="divide-y divide-border border border-border">
+              {criteria.map((c, i) => (
+                <li key={i} className="flex justify-between gap-4 px-3 py-2">
+                  <span className="min-w-0 break-words">{c.name}</span>
+                  <span className="shrink-0 tabular-nums">{c.maxPoints}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
+
+      {submission.grades.length > 0 ? (
+        <section className="space-y-2 border border-primary bg-card p-5" aria-labelledby="grade-title" data-testid="my-grade">
+          <h2 id="grade-title" className="font-semibold">
+            {a.grade.title}
+          </h2>
+          <GradeCard t={a.grade} locale={locale} grade={submission.grades[0]} />
+          {submission.status === "reviewed" ? null : <p className="text-sm text-muted-foreground">{a.grade.previous}</p>}
+        </section>
+      ) : null}
 
       {submission.teacherComment && submission.status === "returned" ? (
         <div className="border-l-2 border-warning bg-card p-4" data-testid="teacher-comment">
@@ -84,9 +111,11 @@ async function StudentAssignment({ params }: { params: Props["params"] }) {
           />
         ) : (
           <div className="space-y-4" data-testid="submission-locked">
-            <StatePanel variant="success" title={s.submitted}>
-              {s.lockedNote}
-            </StatePanel>
+            {submission.status === "submitted" ? (
+              <StatePanel variant="success" title={s.submitted}>
+                {s.lockedNote}
+              </StatePanel>
+            ) : null}
             <div className="space-y-1">
               <h2 className="font-medium">{s.yourAnswer}</h2>
               <p className="whitespace-pre-wrap">{submission.text || a.noText}</p>

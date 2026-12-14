@@ -2379,7 +2379,8 @@
       "status": "Status",
       "attempts": "Attempts",
       "files": "Files",
-      "submittedAt": "Submitted at"
+      "submittedAt": "Submitted at",
+      "score": "Points"
     },
     "submittedOf": "{n} of {total}",
     "statuses": {
@@ -2445,7 +2446,36 @@
       "files.scanner_unavailable": "File checking is temporarily unavailable. Try again later.",
       "title": "Enter a title (up to 200 characters).",
       "failed": "Something went wrong. Please try again.",
-      "forbidden": "You don't have permission for this."
+      "forbidden": "You don't have permission for this.",
+      "assignments.has_grades": "Grades are published: points and criteria can't change.",
+      "assignments.invalid_score": "The points are outside the allowed range.",
+      "assignments.reason_required": "Give a reason for the correction.",
+      "criteria": "Check the criteria: each needs a name and points, with a total of at most 100."
+    },
+    "maxScore": "Maximum points",
+    "criteria": "Grading criteria",
+    "criteriaHint": "Optional. With criteria, the maximum is the sum of their points. Students see the criteria before submitting.",
+    "criterion": "Criterion {n}",
+    "criterionPoints": "Points for criterion {n}",
+    "addCriterion": "Add criterion",
+    "removeCriterion": "Remove criterion {n}",
+    "total": "Total points: {n}",
+    "frozen": "Grades are published, so points and criteria can't change.",
+    "grade": {
+      "title": "Grade",
+      "publish": "Publish grade",
+      "correct": "Correct the grade",
+      "score": "Points (out of {max})",
+      "of": "{n} of {max}",
+      "total": "Total: {n} of {max}",
+      "comment": "Comment on the grade",
+      "reason": "Reason for the correction",
+      "reasonHint": "The student won't see it. The previous grade stays in the history.",
+      "published": "The grade is published. The student can see it.",
+      "history": "Grade history",
+      "meta": "{date} · {teacher}",
+      "reasonLine": "Reason: {reason}",
+      "previous": "This grade is for your previous submission. Your teacher will give a new one after checking."
     }
   }
 }

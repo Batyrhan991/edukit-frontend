@@ -2,7 +2,8 @@ import { Download } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AssignmentForm, DeleteAssignment, ReturnForm } from "@/components/org/assignment-forms";
+import { GradeCard } from "@/components/assignments/grade-card";
+import { AssignmentForm, DeleteAssignment, GradeForm, ReturnForm } from "@/components/org/assignment-forms";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getMe, getMyOrganizations, getOrgAssignment, getSubmission, getSubmissions } from "@/lib/api/server";
@@ -51,6 +52,12 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
   const owner = x.teacherId === me.data.id;
   const studentId = typeof query.student === "string" && rows.data.some((r) => r.studentId === query.student) ? query.student : null;
   const work = studentId ? await getSubmission(orgId, assignmentId, studentId) : null;
+  const maxScore = Number(x.maxScore);
+  const criteria = x.criteria.map((c) => ({ name: c.name, maxPoints: Number(c.maxPoints) }));
+  const submission = work?.ok ? work.data : null;
+  const last = submission?.grades[0];
+  // Оценка за эту же сдачу — её исправляют; за прошлую — ставят новую.
+  const current = submission?.status === "reviewed" && last ? { points: last.criteria.map((c) => Number(c.points)), score: Number(last.score), comment: last.comment } : null;
   const kinds = a.kinds as Record<string, string>;
   const statuses = a.statuses as Record<string, string>;
   const th = "border-b border-border px-3 py-2 text-left font-medium";
@@ -77,7 +84,7 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
         <h2 id="rows-title" className="text-xl font-semibold">
           {a.columns.submitted}: {fmt(a.submittedOf, { n: String(x.submitted), total: String(x.recipients) })}
         </h2>
-        <div className="overflow-x-auto border border-border bg-card">
+        <div className="relative overflow-x-auto border border-border bg-card">
           <table className="w-full min-w-[640px] text-sm" data-testid="submissions-table">
             <thead>
               <tr>
@@ -86,6 +93,7 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                 <th className={th}>{a.columns.submittedAt}</th>
                 <th className={`${th} text-right`}>{a.columns.attempts}</th>
                 <th className={`${th} text-right`}>{a.columns.files}</th>
+                <th className={`${th} text-right`}>{a.columns.score}</th>
                 <th className={th}>
                   <span className="sr-only">{a.openWork}</span>
                 </th>
@@ -104,11 +112,13 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                   </td>
                   <td className={`${td} text-right tabular-nums`}>{r.attempts}</td>
                   <td className={`${td} text-right tabular-nums`}>{r.files}</td>
+                  <td className={`${td} text-right tabular-nums`}>{r.score === null ? "—" : fmt(a.grade.of, { n: String(r.score), max: String(maxScore) })}</td>
                   <td className={td}>
                     {Number(r.attempts) > 0 ? (
-                      <Link className="text-primary underline-offset-4 hover:underline" href={`${self}?student=${r.studentId}#work`}>
+                      // Обычная ссылка: полная загрузка, чтобы баллы и комментарий одного ученика не остались в форме другого.
+                      <a className="text-primary underline-offset-4 hover:underline" href={`${self}?student=${r.studentId}#work`}>
                         {a.openWork}
-                      </Link>
+                      </a>
                     ) : null}
                   </td>
                 </tr>
@@ -156,7 +166,40 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                       <p className="whitespace-pre-wrap">{work.data.teacherComment}</p>
                     </div>
                   ) : null}
-                  {owner && work.data.status === "submitted" ? (
+                  {work.data.grades.length > 0 ? (
+                    <div className="space-y-3 border-t border-border pt-4">
+                      <h3 className="font-semibold">{a.grade.title}</h3>
+                      <GradeCard t={a.grade} locale={locale} grade={work.data.grades[0]} />
+                      {work.data.grades.length > 1 ? (
+                        <details data-testid="grade-history">
+                          <summary className="min-h-10 cursor-pointer text-sm text-primary">{a.grade.history}</summary>
+                          <ol className="space-y-4 border-l-2 border-border pl-4">
+                            {work.data.grades.slice(1).map((g) => (
+                              <li key={g.publishedAt}>
+                                <GradeCard t={a.grade} locale={locale} grade={g} />
+                              </li>
+                            ))}
+                          </ol>
+                        </details>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {owner && (work.data.status === "submitted" || work.data.status === "reviewed") ? (
+                    <div className="space-y-2 border-t border-border pt-4">
+                      <h3 className="font-semibold">{current ? a.grade.correct : a.grade.publish}</h3>
+                      <GradeForm
+                        t={a}
+                        orgId={orgId}
+                        assignmentId={assignmentId}
+                        studentId={work.data.studentId}
+                        version={Number(work.data.version)}
+                        maxScore={maxScore}
+                        criteria={criteria}
+                        current={current}
+                      />
+                    </div>
+                  ) : null}
+                  {owner && (work.data.status === "submitted" || work.data.status === "reviewed") ? (
                     <div className="space-y-2 border-t border-border pt-4">
                       <h3 className="font-semibold">{a.returnTitle}</h3>
                       <ReturnForm t={a} orgId={orgId} assignmentId={assignmentId} studentId={work.data.studentId} />
@@ -178,7 +221,7 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
             t={a}
             orgId={orgId}
             assignmentId={assignmentId}
-            initial={{ title: x.title, instructions: x.instructions, kind: x.kind, dueAt: x.dueAt ?? null, allowLate: x.allowLate, maxAttempts: Number(x.maxAttempts), studentIds: x.studentIds ?? null }}
+            initial={{ title: x.title, instructions: x.instructions, kind: x.kind, dueAt: x.dueAt ?? null, allowLate: x.allowLate, maxAttempts: Number(x.maxAttempts), studentIds: x.studentIds ?? null, maxScore, criteria, graded: Number(x.graded) > 0 }}
           />
           {Number(x.submitted) === 0 ? <DeleteAssignment t={a} orgId={orgId} assignmentId={assignmentId} listHref={`/${locale}/teacher/school/${orgId}/assignments`} /> : null}
         </section>
