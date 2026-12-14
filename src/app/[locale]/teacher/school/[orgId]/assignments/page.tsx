@@ -56,7 +56,7 @@ async function Assignments({ params }: { params: Props["params"] }) {
         <h2 id="create-title" className="text-xl font-semibold">
           {a.create}
         </h2>
-        {options.length > 0 ? <AssignmentForm t={a} orgId={orgId} loads={options} /> : <StatePanel variant="empty" title={a.noLoad} />}
+        {options.length > 0 ? <AssignmentForm t={a} quizLabels={t.quiz} locale={locale} orgId={orgId} loads={options} /> : <StatePanel variant="empty" title={a.noLoad} />}
       </section>
 
       <section className="space-y-3" aria-labelledby="list-title">

@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { GradeCard } from "@/components/assignments/grade-card";
-import { AssignmentForm, DeleteAssignment, GradeForm, ReturnForm } from "@/components/org/assignment-forms";
+import { QuizReview } from "@/components/assignments/quiz-answers";
+import { AssignmentForm, DeleteAssignment, GradeForm, PublishAuto, ReturnForm } from "@/components/org/assignment-forms";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getMe, getMyOrganizations, getOrgAssignment, getSubmission, getSubmissions } from "@/lib/api/server";
+import { isManual, toAnswers, toQuestion } from "@/lib/assignment-quiz";
 import { fileSize } from "@/lib/assignments";
 import { fmt, formatDateTime } from "@/lib/format";
 
@@ -54,6 +56,11 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
   const work = studentId ? await getSubmission(orgId, assignmentId, studentId) : null;
   const maxScore = Number(x.maxScore);
   const criteria = x.criteria.map((c) => ({ name: c.name, maxPoints: Number(c.maxPoints) }));
+  const questions = x.questions.map(toQuestion);
+  // Тест оценивается по вопросам, остальные работы — по критериям.
+  const parts = questions.length > 0 ? questions.map((q, i) => ({ name: `${i + 1}. ${q.text}`, maxPoints: q.points })) : criteria;
+  const allAuto = questions.length > 0 && !questions.some((q) => isManual(q.type));
+  const waiting = rows.data.filter((r) => r.status === "submitted").length;
   const submission = work?.ok ? work.data : null;
   const last = submission?.grades[0];
   // Оценка за эту же сдачу — её исправляют; за прошлую — ставят новую.
@@ -112,7 +119,10 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                   </td>
                   <td className={`${td} text-right tabular-nums`}>{r.attempts}</td>
                   <td className={`${td} text-right tabular-nums`}>{r.files}</td>
-                  <td className={`${td} text-right tabular-nums`}>{r.score === null ? "—" : fmt(a.grade.of, { n: String(r.score), max: String(maxScore) })}</td>
+                  <td className={`${td} text-right tabular-nums`}>
+                    {r.score === null ? "—" : fmt(a.grade.of, { n: String(r.score), max: String(maxScore) })}
+                    {r.auto !== null && r.status === "submitted" ? <span className="block text-xs text-muted-foreground">{fmt(a.test.auto, { n: String(r.auto), max: String(maxScore) })}</span> : null}
+                  </td>
                   <td className={td}>
                     {Number(r.attempts) > 0 ? (
                       // Обычная ссылка: полная загрузка, чтобы баллы и комментарий одного ученика не остались в форме другого.
@@ -126,6 +136,7 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
             </tbody>
           </table>
         </div>
+        {owner && allAuto ? <PublishAuto t={a} orgId={orgId} assignmentId={assignmentId} count={waiting} /> : null}
       </section>
 
       {work ? (
@@ -143,7 +154,11 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                 <>
                   <div className="space-y-1">
                     <h3 className="text-sm font-medium text-muted-foreground">{a.answer}</h3>
-                    <p className="whitespace-pre-wrap">{work.data.text || a.noText}</p>
+                    {questions.length > 0 ? (
+                      <QuizReview t={a.test} labels={t.quiz} questions={questions} answers={toAnswers(work.data.answers, questions.length)} auto={work.data.auto.map((p) => (p === null ? null : Number(p)))} />
+                    ) : (
+                      <p className="whitespace-pre-wrap">{work.data.text || a.noText}</p>
+                    )}
                   </div>
                   {work.data.files.length > 0 ? (
                     <div className="space-y-1">
@@ -194,7 +209,8 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                         studentId={work.data.studentId}
                         version={Number(work.data.version)}
                         maxScore={maxScore}
-                        criteria={criteria}
+                        criteria={parts}
+                        suggested={work.data.auto.map((p) => (p === null ? null : Number(p)))}
                         current={current}
                       />
                     </div>
@@ -219,9 +235,11 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
           </h2>
           <AssignmentForm
             t={a}
+            quizLabels={t.quiz}
+            locale={locale}
             orgId={orgId}
             assignmentId={assignmentId}
-            initial={{ title: x.title, instructions: x.instructions, kind: x.kind, dueAt: x.dueAt ?? null, allowLate: x.allowLate, maxAttempts: Number(x.maxAttempts), studentIds: x.studentIds ?? null, maxScore, criteria, graded: Number(x.graded) > 0 }}
+            initial={{ title: x.title, instructions: x.instructions, kind: x.kind, dueAt: x.dueAt ?? null, allowLate: x.allowLate, maxAttempts: Number(x.maxAttempts), studentIds: x.studentIds ?? null, maxScore, criteria, graded: Number(x.graded) > 0, questions, started: rows.data.some((r) => r.status !== "new") }}
           />
           {Number(x.submitted) === 0 ? <DeleteAssignment t={a} orgId={orgId} assignmentId={assignmentId} listHref={`/${locale}/teacher/school/${orgId}/assignments`} /> : null}
         </section>

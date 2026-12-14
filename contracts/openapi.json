@@ -6687,6 +6687,47 @@
         }
       }
     },
+    "/api/v1/organizations/{id}/assignments/{assignmentId}/publish-auto": {
+      "post": {
+        "tags": [
+          "Assignments"
+        ],
+        "summary": "Подтвердить автопроверку всех сданных тестов (только автор); с открытыми вопросами — 409 assignments.manual_questions.",
+        "operationId": "PublishAutoGrades",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/return": {
       "post": {
         "tags": [
@@ -7422,6 +7463,38 @@
           }
         }
       },
+      "AnswerRequest": {
+        "required": [
+          "choices",
+          "texts"
+        ],
+        "type": "object",
+        "properties": {
+          "choices": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          "texts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "ApplyLessonRequest": {
         "required": [
           "assignmentId",
@@ -7528,6 +7601,7 @@
           "studentIds",
           "maxScore",
           "criteria",
+          "questions",
           "recipients",
           "submitted",
           "graded",
@@ -7610,6 +7684,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Criterion"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Question"
             }
           },
           "recipients": {
@@ -8611,6 +8691,15 @@
             ],
             "items": {
               "$ref": "#/components/schemas/CriterionRequest"
+            }
+          },
+          "questions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/QuestionRequest"
             }
           }
         }
@@ -13677,6 +13766,22 @@
           }
         }
       },
+      "PublishedResponse": {
+        "required": [
+          "published"
+        ],
+        "type": "object",
+        "properties": {
+          "published": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "PublishRequest": {
         "required": [
           "documentId",
@@ -13716,6 +13821,248 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "Question": {
+        "required": [
+          "type",
+          "text",
+          "points",
+          "options",
+          "correct",
+          "answer",
+          "pairs"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "correct": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          "answer": {
+            "type": "string"
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionPair"
+            }
+          }
+        }
+      },
+      "QuestionAnswer": {
+        "required": [
+          "choices",
+          "texts"
+        ],
+        "type": "object",
+        "properties": {
+          "choices": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "QuestionPair": {
+        "required": [
+          "left",
+          "right"
+        ],
+        "type": "object",
+        "properties": {
+          "left": {
+            "type": "string"
+          },
+          "right": {
+            "type": "string"
+          }
+        }
+      },
+      "QuestionPairRequest": {
+        "required": [
+          "left",
+          "right"
+        ],
+        "type": "object",
+        "properties": {
+          "left": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "right": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "QuestionRequest": {
+        "required": [
+          "type",
+          "text",
+          "points",
+          "options",
+          "correct",
+          "answer",
+          "pairs"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "options": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "correct": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          "answer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pairs": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/QuestionPairRequest"
+            }
+          }
+        }
+      },
+      "QuestionView": {
+        "required": [
+          "type",
+          "text",
+          "points",
+          "options",
+          "left",
+          "right",
+          "gaps"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "left": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "right": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gaps": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -14010,6 +14357,21 @@
               "string"
             ],
             "format": "int32"
+          },
+          "answers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AnswerRequest"
+            }
+          },
+          "questionsKey": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -14482,6 +14844,8 @@
           "assignment",
           "instructions",
           "criteria",
+          "questions",
+          "questionsKey",
           "submission"
         ],
         "type": "object",
@@ -14497,6 +14861,15 @@
             "items": {
               "$ref": "#/components/schemas/Criterion"
             }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionView"
+            }
+          },
+          "questionsKey": {
+            "type": "string"
           },
           "submission": {
             "$ref": "#/components/schemas/SubmissionView"
@@ -14759,7 +15132,8 @@
           "submittedAt",
           "late",
           "files",
-          "score"
+          "score",
+          "auto"
         ],
         "type": "object",
         "properties": {
@@ -14807,6 +15181,15 @@
               "string"
             ],
             "format": "int32"
+          },
+          "auto": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -14823,7 +15206,9 @@
           "teacherComment",
           "returnedAt",
           "files",
-          "grades"
+          "grades",
+          "answers",
+          "auto"
         ],
         "type": "object",
         "properties": {
@@ -14889,6 +15274,24 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GradeView"
+            }
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionAnswer"
+            }
+          },
+          "auto": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer",
+                "string"
+              ],
+              "format": "int32"
             }
           }
         }
@@ -15296,6 +15699,15 @@
             ],
             "items": {
               "$ref": "#/components/schemas/CriterionRequest"
+            }
+          },
+          "questions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/QuestionRequest"
             }
           }
         }
