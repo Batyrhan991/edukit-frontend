@@ -8,9 +8,12 @@ import type { NextRequest } from "next/server";
 const API_URL = process.env.EDUKIT_API_URL ?? "http://localhost:5080";
 const MAX_BODY_BYTES = 1_000_000;
 const TIMEOUT_MS = 15_000;
-// Файлы AI-чата (ADR-0046): до 50 МБ и дольше — проверка антивирусом и извлечение текста. Только этот адрес.
-const UPLOAD_PATH = /^chat\/conversations\/[0-9a-f-]{36}\/attachments$/i;
-const MAX_UPLOAD_BYTES = 50 * 1024 * 1024 + 64 * 1024;
+// Загрузки файлов — только эти адреса, дольше обычного (проверка антивирусом): файлы AI-чата до 50 МБ (ADR-0046),
+// файлы работ ученика до 10 МБ (ADR-0089).
+const UPLOADS: { path: RegExp; maxBytes: number }[] = [
+  { path: /^chat\/conversations\/[0-9a-f-]{36}\/attachments$/i, maxBytes: 50 * 1024 * 1024 + 64 * 1024 },
+  { path: /^student\/assignments\/[0-9a-f-]{36}\/files$/i, maxBytes: 10 * 1024 * 1024 + 64 * 1024 },
+];
 const UPLOAD_TIMEOUT_MS = 120_000;
 
 const forwardedRequestHeaders = ["accept", "accept-language", "content-type", "cookie", "idempotency-key", "user-agent", "x-correlation-id", "x-edukit-csrf", "x-game-token"];
@@ -41,8 +44,8 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/v1/[...path
     if (clientIp) headers.set("x-forwarded-for", clientIp);
   }
 
-  const upload = request.method === "POST" && UPLOAD_PATH.test(path.join("/"));
-  const maxBody = upload ? MAX_UPLOAD_BYTES : MAX_BODY_BYTES;
+  const upload = request.method === "POST" ? UPLOADS.find((u) => u.path.test(path.join("/"))) : undefined;
+  const maxBody = upload?.maxBytes ?? MAX_BODY_BYTES;
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > maxBody) {
     return problem(413, "proxy.body_too_large", "Request body is too large.");

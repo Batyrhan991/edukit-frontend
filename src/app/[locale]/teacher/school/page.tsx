@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChartColumn } from "lucide-react";
+import { CalendarDays, ChartColumn, ClipboardList } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ClassCreateForm } from "@/components/org/class-forms";
@@ -7,7 +7,7 @@ import { RosterImport } from "@/components/org/roster-import";
 import { InviteForm, InviteList, JoinForm, RequestForm, StaffList } from "@/components/org/school-forms";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getMyOrganizations, getOrgClasses, getOrgInvites, getOrgMembers, type MyOrganizations } from "@/lib/api/server";
+import { getMyOrganizations, getOrgClasses, getOrgInvites, getOrgMembers, getSystemInfo, type MyOrganizations } from "@/lib/api/server";
 import { fmt, formatDate } from "@/lib/format";
 import { canInviteTeachers, canManageClasses, canSeeStaff, gradeName } from "@/lib/organizations";
 
@@ -101,7 +101,8 @@ async function Organization({ membership }: { membership: MyOrganizations["membe
   const id = membership.organizationId;
   const staff = canSeeStaff(membership);
   const invite = canInviteTeachers(membership);
-  const [members, invites] = await Promise.all([staff ? getOrgMembers(id) : null, invite ? getOrgInvites(id) : null]);
+  const [members, invites, info] = await Promise.all([staff ? getOrgMembers(id) : null, invite ? getOrgInvites(id) : null, getSystemInfo()]);
+  const assignmentsOn = info.ok && info.data.features.assignments === true;
   const importKinds = [...(invite ? (["teachers"] as const) : []), ...(canManageClasses(membership) ? (["students"] as const) : [])];
   return (
     <section className="space-y-6" aria-labelledby="org-title" data-testid="org-current">
@@ -114,6 +115,12 @@ async function Organization({ membership }: { membership: MyOrganizations["membe
           <CalendarDays className="size-4" aria-hidden />
           {t.schedule.open}
         </Link>
+        {assignmentsOn ? (
+          <Link href={`/${locale}/teacher/school/${id}/assignments`} className="mt-3 ml-2 inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm font-medium hover:bg-muted" data-testid="open-assignments">
+            <ClipboardList className="size-4" aria-hidden />
+            {t.assignments.open}
+          </Link>
+        ) : null}
         {canManageClasses(membership) ? (
           <Link href={`/${locale}/teacher/school/${id}/analytics`} className="mt-3 ml-2 inline-flex min-h-10 items-center gap-2 border border-border px-3 text-sm font-medium hover:bg-muted" data-testid="open-analytics">
             <ChartColumn className="size-4" aria-hidden />

@@ -1,0 +1,188 @@
+import { Download } from "lucide-react";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
+import { AssignmentForm, DeleteAssignment, ReturnForm } from "@/components/org/assignment-forms";
+import { LoadingPanel, StatePanel } from "@/components/state-panel";
+import { getDictionary } from "@/i18n/dictionaries";
+import { getMe, getMyOrganizations, getOrgAssignment, getSubmission, getSubmissions } from "@/lib/api/server";
+import { fileSize } from "@/lib/assignments";
+import { fmt, formatDateTime } from "@/lib/format";
+
+type Props = PageProps<"/[locale]/teacher/school/[orgId]/assignments/[assignmentId]">;
+
+/** Задание (ADR-0089): кто сдал, работа ученика и файлы, возврат на доработку; автор меняет и удаляет задание. */
+export default async function AssignmentPage({ params, searchParams }: Props) {
+  const { t } = await getDictionary();
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+      <Suspense fallback={<LoadingPanel label={t.states.loading} />}>
+        <Assignment params={params} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+const statusClass: Record<string, string> = {
+  submitted: "border-success text-success",
+  returned: "border-warning text-warning",
+  reviewed: "border-primary text-primary",
+};
+
+async function Assignment({ params, searchParams }: { params: Props["params"]; searchParams: Props["searchParams"] }) {
+  const { locale, t } = await getDictionary();
+  const a = t.assignments;
+  const { orgId, assignmentId } = await params;
+  const query = await searchParams;
+  const self = `/${locale}/teacher/school/${orgId}/assignments/${assignmentId}`;
+  const [mine, me] = await Promise.all([getMyOrganizations(), getMe()]);
+  if (!mine.ok || !me.ok) {
+    if ((!mine.ok && mine.reason === "unauthorized") || (!me.ok && me.reason === "unauthorized")) redirect(`/${locale}/login?next=${self}`);
+    return <StatePanel variant="error" title={t.auth.errors.unavailable} />;
+  }
+  if (!mine.data.memberships.some((m) => m.organizationId === orgId)) notFound();
+
+  const [assignment, rows] = await Promise.all([getOrgAssignment(orgId, assignmentId), getSubmissions(orgId, assignmentId)]);
+  if (!assignment.ok || !rows.ok) {
+    if (assignment.ok === false && assignment.status === 404) notFound();
+    return <StatePanel variant="error" title={t.auth.errors.unavailable} />;
+  }
+  const x = assignment.data;
+  const owner = x.teacherId === me.data.id;
+  const studentId = typeof query.student === "string" && rows.data.some((r) => r.studentId === query.student) ? query.student : null;
+  const work = studentId ? await getSubmission(orgId, assignmentId, studentId) : null;
+  const kinds = a.kinds as Record<string, string>;
+  const statuses = a.statuses as Record<string, string>;
+  const th = "border-b border-border px-3 py-2 text-left font-medium";
+  const td = "border-b border-border px-3 py-2";
+
+  return (
+    <div className="space-y-8" data-testid="assignment-page">
+      <Link className="text-sm text-primary underline-offset-4 hover:underline" href={`/${locale}/teacher/school/${orgId}/assignments`}>
+        {a.backToList}
+      </Link>
+      <div className="space-y-2 border border-border bg-card p-5">
+        <p className="text-sm text-muted-foreground">
+          {x.className} · {x.subjectName} · {kinds[x.kind] ?? x.kind}
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight">{x.title}</h1>
+        <p className="text-sm text-muted-foreground">
+          {x.dueAt ? fmt(a.student.due, { date: formatDateTime(x.dueAt, locale) }) : a.noDue}
+          {x.dueAt && x.allowLate ? ` · ${a.allowLate}` : ""} · {fmt(a.recipients, { n: String(x.recipients) })}
+        </p>
+        {x.instructions ? <p className="whitespace-pre-wrap pt-2">{x.instructions}</p> : null}
+      </div>
+
+      <section className="space-y-3" aria-labelledby="rows-title">
+        <h2 id="rows-title" className="text-xl font-semibold">
+          {a.columns.submitted}: {fmt(a.submittedOf, { n: String(x.submitted), total: String(x.recipients) })}
+        </h2>
+        <div className="overflow-x-auto border border-border bg-card">
+          <table className="w-full min-w-[640px] text-sm" data-testid="submissions-table">
+            <thead>
+              <tr>
+                <th className={th}>{a.columns.student}</th>
+                <th className={th}>{a.columns.status}</th>
+                <th className={th}>{a.columns.submittedAt}</th>
+                <th className={`${th} text-right`}>{a.columns.attempts}</th>
+                <th className={`${th} text-right`}>{a.columns.files}</th>
+                <th className={th}>
+                  <span className="sr-only">{a.openWork}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.data.map((r) => (
+                <tr key={r.studentId} aria-current={r.studentId === studentId ? "true" : undefined} className={r.studentId === studentId ? "bg-muted" : undefined}>
+                  <td className={td}>{r.studentName}</td>
+                  <td className={td}>
+                    <span className={`border px-2 py-0.5 text-xs ${statusClass[r.status] ?? "border-border text-muted-foreground"}`}>{statuses[r.status] ?? r.status}</span>
+                  </td>
+                  <td className={td}>
+                    {r.submittedAt ? formatDateTime(r.submittedAt, locale) : "—"}
+                    {r.late ? <span className="ml-1 text-xs text-warning">({a.late})</span> : null}
+                  </td>
+                  <td className={`${td} text-right tabular-nums`}>{r.attempts}</td>
+                  <td className={`${td} text-right tabular-nums`}>{r.files}</td>
+                  <td className={td}>
+                    {Number(r.attempts) > 0 ? (
+                      <Link className="text-primary underline-offset-4 hover:underline" href={`${self}?student=${r.studentId}#work`}>
+                        {a.openWork}
+                      </Link>
+                    ) : null}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {work ? (
+        <section id="work" className="space-y-4 border border-border bg-card p-5" aria-labelledby="work-title" data-testid="submission-view">
+          {!work.ok ? (
+            <StatePanel variant="error" title={t.auth.errors.unavailable} />
+          ) : (
+            <>
+              <h2 id="work-title" className="text-xl font-semibold">
+                {fmt(a.work, { name: work.data.studentName })}
+              </h2>
+              {Number(work.data.attempts) === 0 ? (
+                <p className="text-muted-foreground">{a.notSubmittedYet}</p>
+              ) : (
+                <>
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-medium text-muted-foreground">{a.answer}</h3>
+                    <p className="whitespace-pre-wrap">{work.data.text || a.noText}</p>
+                  </div>
+                  {work.data.files.length > 0 ? (
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-medium text-muted-foreground">{a.filesTitle}</h3>
+                      <ul className="space-y-1">
+                        {work.data.files.map((f) => (
+                          <li key={f.id}>
+                            <a className="inline-flex min-h-10 items-center gap-2 text-primary underline-offset-4 hover:underline" href={`/api/v1/organizations/${orgId}/assignments/${assignmentId}/files/${f.id}`} download={f.fileName}>
+                              <Download className="size-4" aria-hidden />
+                              {f.fileName} <span className="text-xs text-muted-foreground">({fileSize(Number(f.sizeBytes), locale)})</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  {work.data.teacherComment ? (
+                    <div className="border-l-2 border-warning pl-3">
+                      <h3 className="text-sm font-medium text-muted-foreground">{a.teacherComment}</h3>
+                      <p className="whitespace-pre-wrap">{work.data.teacherComment}</p>
+                    </div>
+                  ) : null}
+                  {owner && work.data.status === "submitted" ? (
+                    <div className="space-y-2 border-t border-border pt-4">
+                      <h3 className="font-semibold">{a.returnTitle}</h3>
+                      <ReturnForm t={a} orgId={orgId} assignmentId={assignmentId} studentId={work.data.studentId} />
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </>
+          )}
+        </section>
+      ) : null}
+
+      {owner ? (
+        <section className="space-y-4 border border-border bg-card p-5" aria-labelledby="edit-title">
+          <h2 id="edit-title" className="text-xl font-semibold">
+            {a.edit}
+          </h2>
+          <AssignmentForm
+            t={a}
+            orgId={orgId}
+            assignmentId={assignmentId}
+            initial={{ title: x.title, instructions: x.instructions, kind: x.kind, dueAt: x.dueAt ?? null, allowLate: x.allowLate, maxAttempts: Number(x.maxAttempts), studentIds: x.studentIds ?? null }}
+          />
+          {Number(x.submitted) === 0 ? <DeleteAssignment t={a} orgId={orgId} assignmentId={assignmentId} listHref={`/${locale}/teacher/school/${orgId}/assignments`} /> : null}
+        </section>
+      ) : null}
+    </div>
+  );
+}
