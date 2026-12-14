@@ -5,10 +5,10 @@ import { LogoutButton } from "@/components/auth/account-actions";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getMe, getMyClasses } from "@/lib/api/server";
-import { fmt, formatDate } from "@/lib/format";
+import { getMe, getMyAssignments, getMyClasses } from "@/lib/api/server";
+import { fmt, formatDate, formatDateTime } from "@/lib/format";
 
-/** Кабинет ученика, первая версия (ADR-0084): мои классы и заявки, вступление по коду. Задания и оценки — этапы 8–9. */
+/** Кабинет ученика (ADR-0084, ADR-0089): мои задания, мои классы и заявки, вступление по коду. Оценки — дальше в этапе 8. */
 export default async function StudentPage({ searchParams }: PageProps<"/[locale]/student">) {
   const { t } = await getDictionary();
   return (
@@ -23,6 +23,7 @@ export default async function StudentPage({ searchParams }: PageProps<"/[locale]
 async function StudentHome({ searchParams }: { searchParams: PageProps<"/[locale]/student">["searchParams"] }) {
   const { locale, t } = await getDictionary();
   const s = t.classes.student;
+  const a = t.assignments;
   const me = await getMe();
   if (!me.ok) {
     if (me.reason === "unauthorized") redirect(`/${locale}/login?next=/${locale}/student`);
@@ -30,7 +31,7 @@ async function StudentHome({ searchParams }: { searchParams: PageProps<"/[locale
   }
 
   if (me.data.baseRole !== "Student") redirect(`/${locale}/teacher`);
-  const [classes, params] = await Promise.all([getMyClasses(), searchParams]);
+  const [classes, assignments, params] = await Promise.all([getMyClasses(), getMyAssignments(), searchParams]);
   const status = params.status === "joined" ? t.classes.join.joined : params.status === "requested" ? t.classes.join.requested : null;
   const statuses = s.statuses as Record<string, string>;
   return (
@@ -50,6 +51,32 @@ async function StudentHome({ searchParams }: { searchParams: PageProps<"/[locale
         </div>
       </div>
       {status ? <StatePanel variant="success" title={status} /> : null}
+      {/* Модуль заданий выключен (404) — раздела нет. */}
+      {assignments.ok || assignments.reason !== "disabled" ? (
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">{a.student.title}</h2>
+          {!assignments.ok ? (
+            <StatePanel variant="error" title={t.auth.errors.unavailable} />
+          ) : assignments.data.length === 0 ? (
+            <StatePanel variant="empty" title={a.student.none} />
+          ) : (
+            <ul className="divide-y divide-border border border-border bg-card" data-testid="student-assignments">
+              {assignments.data.map((x) => (
+                <li key={x.id}>
+                  <Link className="flex flex-wrap items-center gap-x-3 gap-y-1 p-4 hover:bg-muted" href={`/${locale}/student/assignments/${x.id}`}>
+                    <span className="font-semibold text-primary">{x.title}</span>
+                    <span className="text-sm text-muted-foreground">{x.subjectName}</span>
+                    <span className={`text-sm ${x.overdue ? "text-destructive" : "text-muted-foreground"}`}>
+                      {x.dueAt ? fmt(a.student.due, { date: formatDateTime(x.dueAt, locale) }) : a.student.noDue}
+                    </span>
+                    <span className="ml-auto border border-border px-2 py-0.5 text-xs">{(a.statuses as Record<string, string>)[x.status] ?? x.status}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
       <div className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-semibold">{s.myClasses}</h2>
@@ -76,7 +103,6 @@ async function StudentHome({ searchParams }: { searchParams: PageProps<"/[locale
             ))}
           </ul>
         )}
-        <p className="text-sm text-muted-foreground">{s.soon}</p>
       </div>
     </section>
   );

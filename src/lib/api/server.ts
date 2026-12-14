@@ -337,3 +337,48 @@ export async function getSchoolAnalytics(id: string): Promise<ApiResult<SchoolAn
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/organizations/{id}/analytics", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
 }
+
+export type AssignmentSummary = components["schemas"]["AssignmentSummary"];
+export type SubmissionRow = components["schemas"]["SubmissionRow"];
+export type SubmissionView = components["schemas"]["SubmissionView"];
+export type StudentAssignment = components["schemas"]["StudentAssignmentView"];
+export type StudentAssignmentDetail = components["schemas"]["StudentAssignmentDetail"];
+
+/** Задания школы (ADR-0089): учитель — свои, директор и завуч с «классами» — все. */
+export async function getOrgAssignments(id: string, classId?: string): Promise<ApiResult<AssignmentSummary[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/assignments", { params: { path: { id }, query: { classId } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getOrgAssignment(id: string, assignmentId: string): Promise<ApiResult<AssignmentSummary>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/assignments/{assignmentId}", { params: { path: { id, assignmentId } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getSubmissions(id: string, assignmentId: string): Promise<ApiResult<SubmissionRow[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/assignments/{assignmentId}/submissions", { params: { path: { id, assignmentId } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getSubmission(id: string, assignmentId: string, studentId: string): Promise<ApiResult<SubmissionView>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() =>
+    apiClient(token).GET("/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}", { params: { path: { id, assignmentId, studentId } }, signal: AbortSignal.timeout(5000) }),
+  );
+}
+
+export async function getMyAssignments(): Promise<ApiResult<StudentAssignment[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/student/assignments", { signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getMyAssignment(assignmentId: string): Promise<ApiResult<StudentAssignmentDetail>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/student/assignments/{assignmentId}", { params: { path: { assignmentId } }, signal: AbortSignal.timeout(5000) }));
+}

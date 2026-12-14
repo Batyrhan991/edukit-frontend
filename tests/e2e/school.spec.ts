@@ -36,6 +36,16 @@ test("school analytics asks to sign in", async ({ page }) => {
   await expect(page).toHaveURL(/\/ru\/login\?next=.*analytics/);
 });
 
+test("school assignments ask to sign in", async ({ page }) => {
+  await page.goto("/ru/teacher/school/00000000-0000-0000-0000-000000000001/assignments");
+  await expect(page).toHaveURL(/\/ru\/login\?next=.*assignments/);
+});
+
+test("student assignment asks to sign in", async ({ page }) => {
+  await page.goto("/ru/student/assignments/00000000-0000-0000-0000-000000000001");
+  await expect(page).toHaveURL(/\/ru\/login\?next=.*student.*assignments/);
+});
+
 test.describe("my school (live)", () => {
   test.skip(!live, "Set E2E_API_URL to a running backend with organizations enabled");
 

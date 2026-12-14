@@ -2265,6 +2265,209 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{id}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Задания: учитель — свои, директор и завуч с «классами» — все; classId — фильтр. */
+        get: operations["Assignments"];
+        put?: never;
+        /** Только по своей нагрузке (класс × предмет), иначе 403 assignments.no_load. */
+        post: operations["CreateAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{id}/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Assignment"];
+        /** Только автор; класс и предмет не меняются. */
+        put: operations["UpdateAssignment"];
+        post?: never;
+        /** Только автор и пока никто не сдал (409 assignments.has_submissions). */
+        delete: operations["DeleteAssignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Все получатели: status new/in_progress/submitted/returned/reviewed, late — сдано после срока. */
+        get: operations["AssignmentSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Работа ученика; несданный черновик учителю не виден. */
+        get: operations["AssignmentSubmission"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Вернуть сданную работу на доработку с комментарием (только автор задания). */
+        post: operations["ReturnSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{id}/assignments/{assignmentId}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AssignmentSubmissionFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Задания ученика: сначала с ближайшим сроком. */
+        get: operations["MyAssignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyAssignment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments/{assignmentId}/submission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Черновик ответа; version — номер, который видел ученик: другой — 409 assignments.stale. */
+        put: operations["SaveSubmission"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments/{assignmentId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PDF, Word, Excel, PowerPoint, JPG, PNG, текст или код до 10 МБ, не больше 5 файлов; проверка антивирусом. */
+        post: operations["AddSubmissionFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments/{assignmentId}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MySubmissionFile"];
+        put?: never;
+        post?: never;
+        delete: operations["DeleteSubmissionFile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments/{assignmentId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Сдать: нужен текст или файл; после срока — если разрешено; попыток не больше заданного. */
+        post: operations["SubmitAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/mfa": {
         parameters: {
             query?: never;
@@ -2466,6 +2669,36 @@ export interface components {
             teacherId: string;
             /** Format: int32 */
             hoursPerWeek: number | string;
+        };
+        AssignmentSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            classId: string;
+            className: string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectName: string;
+            /** Format: uuid */
+            teacherId: string;
+            teacherName: string;
+            title: string;
+            instructions: string;
+            kind: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            allowLate: boolean;
+            /** Format: int32 */
+            maxAttempts: number | string;
+            studentIds: null | string[];
+            /** Format: int32 */
+            recipients: number | string;
+            /** Format: int32 */
+            submitted: number | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         AssignmentView: {
             /** Format: uuid */
@@ -2692,6 +2925,21 @@ export interface components {
         };
         CopyDocumentRequest: {
             title: string;
+        };
+        CreateAssignmentRequest: {
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            subjectId: string;
+            title: null | string;
+            instructions: null | string;
+            kind: null | string;
+            /** Format: date-time */
+            dueAt: null | string;
+            allowLate: boolean;
+            /** Format: int32 */
+            maxAttempts: number | string;
+            studentIds: null | string[];
         };
         CreateConversationRequest: {
             title: null | string;
@@ -3893,6 +4141,9 @@ export interface components {
             password: string;
             locale: null | string;
         };
+        ReturnSubmissionRequest: {
+            comment: null | string;
+        };
         ReviewRequest: {
             note: null | string;
         };
@@ -3900,6 +4151,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        SaveSubmissionRequest: {
+            text: null | string;
+            /** Format: int32 */
+            version: number | string;
         };
         ScheduleSettings: {
             periods: components["schemas"]["PeriodView"][];
@@ -4007,6 +4263,29 @@ export interface components {
             answer: string;
             descriptors: components["schemas"]["SorDescriptor"][];
         };
+        StudentAssignmentDetail: {
+            assignment: components["schemas"]["StudentAssignmentView"];
+            instructions: string;
+            submission: components["schemas"]["SubmissionView"];
+        };
+        StudentAssignmentView: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            kind: string;
+            subjectName: string;
+            className: string;
+            teacherName: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            allowLate: boolean;
+            /** Format: int32 */
+            maxAttempts: number | string;
+            status: string;
+            /** Format: int32 */
+            attempts: number | string;
+            overdue: boolean;
+        };
         StudentClassView: {
             /** Format: uuid */
             classId: string;
@@ -4035,6 +4314,51 @@ export interface components {
             name: string;
             /** Format: uuid */
             roomId: null | string;
+        };
+        SubmissionFileView: {
+            /** Format: uuid */
+            id: string;
+            fileName: string;
+            kind: string;
+            /** Format: int64 */
+            sizeBytes: number | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SubmissionRow: {
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            status: string;
+            /** Format: int32 */
+            attempts: number | string;
+            /** Format: date-time */
+            submittedAt: null | string;
+            late: boolean;
+            /** Format: int32 */
+            files: number | string;
+        };
+        SubmissionView: {
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            status: string;
+            text: string;
+            /** Format: int32 */
+            version: number | string;
+            /** Format: int32 */
+            attempts: number | string;
+            /** Format: date-time */
+            submittedAt: null | string;
+            late: boolean;
+            teacherComment: null | string;
+            /** Format: date-time */
+            returnedAt: null | string;
+            files: components["schemas"]["SubmissionFileView"][];
+        };
+        SubmitRequest: {
+            /** Format: int32 */
+            version: number | string;
         };
         SubscriptionResponse: {
             plan: string;
@@ -4113,6 +4437,17 @@ export interface components {
             /** Format: int32 */
             hours: number | string;
         };
+        UpdateAssignmentRequest: {
+            title: null | string;
+            instructions: null | string;
+            kind: null | string;
+            /** Format: date-time */
+            dueAt: null | string;
+            allowLate: boolean;
+            /** Format: int32 */
+            maxAttempts: number | string;
+            studentIds: null | string[];
+        };
         UpdateConversationRequest: {
             title: null | string;
             subject: null | string;
@@ -4134,6 +4469,10 @@ export interface components {
             /** Format: uuid */
             userId: string;
             token: string;
+        };
+        VersionResponse: {
+            /** Format: int32 */
+            version: number | string;
         };
         WorksheetDocument: {
             title: string;
@@ -8604,6 +8943,427 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Assignments: {
+        parameters: {
+            query?: {
+                classId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSummary"][];
+                };
+            };
+        };
+    };
+    CreateAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    Assignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSummary"];
+                };
+            };
+        };
+    };
+    UpdateAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssignmentSubmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionRow"][];
+                };
+            };
+        };
+    };
+    AssignmentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionView"];
+                };
+            };
+        };
+    };
+    ReturnSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnSubmissionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    AssignmentSubmissionFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyAssignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAssignmentView"][];
+                };
+            };
+        };
+    };
+    MyAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAssignmentDetail"];
+                };
+            };
+        };
+    };
+    SaveSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSubmissionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    AddSubmissionFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["IFormFile"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionFileView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    MySubmissionFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeleteSubmissionFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SubmitAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionResponse"];
+                };
             };
         };
     };
