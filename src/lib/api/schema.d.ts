@@ -2352,6 +2352,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{id}/assignments/{assignmentId}/publish-auto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Подтвердить автопроверку всех сданных тестов (только автор); с открытыми вопросами — 409 assignments.manual_questions. */
+        post: operations["PublishAutoGrades"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/return": {
         parameters: {
             query?: never;
@@ -2662,6 +2679,10 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        AnswerRequest: {
+            choices: null | (number | string)[];
+            texts: null | string[];
+        };
         ApplyLessonRequest: {
             /** Format: uuid */
             assignmentId: string;
@@ -2711,6 +2732,7 @@ export interface components {
             /** Format: int32 */
             maxScore: number | string;
             criteria: components["schemas"]["Criterion"][];
+            questions: components["schemas"]["Question"][];
             /** Format: int32 */
             recipients: number | string;
             /** Format: int32 */
@@ -2965,6 +2987,7 @@ export interface components {
             /** Format: int32 */
             maxScore?: null | number | string;
             criteria?: null | components["schemas"]["CriterionRequest"][];
+            questions?: null | components["schemas"]["QuestionRequest"][];
         };
         CreateConversationRequest: {
             title: null | string;
@@ -4147,6 +4170,10 @@ export interface components {
             roomId: null | string;
             roomName: null | string;
         };
+        PublishedResponse: {
+            /** Format: int32 */
+            published: number | string;
+        };
         PublishRequest: {
             /** Format: uuid */
             documentId: string;
@@ -4157,6 +4184,49 @@ export interface components {
             id: string;
             status: string;
             reviewReason: null | string;
+        };
+        Question: {
+            type: string;
+            text: string;
+            /** Format: int32 */
+            points: number | string;
+            options: string[];
+            correct: (number | string)[];
+            answer: string;
+            pairs: components["schemas"]["QuestionPair"][];
+        };
+        QuestionAnswer: {
+            choices: (number | string)[];
+            texts: string[];
+        };
+        QuestionPair: {
+            left: string;
+            right: string;
+        };
+        QuestionPairRequest: {
+            left: null | string;
+            right: null | string;
+        };
+        QuestionRequest: {
+            type: null | string;
+            text: null | string;
+            /** Format: int32 */
+            points: number | string;
+            options: null | string[];
+            correct: null | (number | string)[];
+            answer: null | string;
+            pairs: null | components["schemas"]["QuestionPairRequest"][];
+        };
+        QuestionView: {
+            type: string;
+            text: string;
+            /** Format: int32 */
+            points: number | string;
+            options: string[];
+            left: string[];
+            right: string[];
+            /** Format: int32 */
+            gaps: number | string;
         };
         QuizDocument: {
             title: string;
@@ -4221,6 +4291,8 @@ export interface components {
             text: null | string;
             /** Format: int32 */
             version: number | string;
+            answers?: null | components["schemas"]["AnswerRequest"][];
+            questionsKey?: null | string;
         };
         ScheduleSettings: {
             periods: components["schemas"]["PeriodView"][];
@@ -4332,6 +4404,8 @@ export interface components {
             assignment: components["schemas"]["StudentAssignmentView"];
             instructions: string;
             criteria: components["schemas"]["Criterion"][];
+            questions: components["schemas"]["QuestionView"][];
+            questionsKey: string;
             submission: components["schemas"]["SubmissionView"];
         };
         StudentAssignmentView: {
@@ -4409,6 +4483,8 @@ export interface components {
             files: number | string;
             /** Format: int32 */
             score: null | number | string;
+            /** Format: int32 */
+            auto: null | number | string;
         };
         SubmissionView: {
             /** Format: uuid */
@@ -4428,6 +4504,8 @@ export interface components {
             returnedAt: null | string;
             files: components["schemas"]["SubmissionFileView"][];
             grades: components["schemas"]["GradeView"][];
+            answers: components["schemas"]["QuestionAnswer"][];
+            auto: (null | number | string)[];
         };
         SubmitRequest: {
             /** Format: int32 */
@@ -4523,6 +4601,7 @@ export interface components {
             /** Format: int32 */
             maxScore?: null | number | string;
             criteria?: null | components["schemas"]["CriterionRequest"][];
+            questions?: null | components["schemas"]["QuestionRequest"][];
         };
         UpdateConversationRequest: {
             title: null | string;
@@ -9239,6 +9318,29 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    PublishAutoGrades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedResponse"];
                 };
             };
         };

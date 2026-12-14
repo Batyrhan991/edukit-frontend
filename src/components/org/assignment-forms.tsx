@@ -3,11 +3,13 @@
 import { BadgeCheck, Plus, RotateCcw, Save, Send, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
+import { QuizEditor } from "@/components/assignments/quiz-editor";
 import { StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { api } from "@/lib/api/browser";
+import type { Question } from "@/lib/assignment-quiz";
 import { ASSIGNMENT_KINDS, MAX_ATTEMPTS, MAX_CRITERIA, MAX_SCORE, dueToInput, dueToIso } from "@/lib/assignments";
 import { fmt } from "@/lib/format";
 
@@ -18,8 +20,8 @@ type Message = { ok: boolean; text: string } | null;
 /** Нагрузка учителя: класс × предмет, по которой можно дать задание. */
 export type LoadOption = { classId: string; subjectId: string; label: string };
 
-/** graded — есть оценки: баллы и критерии не меняются. studentIds — кому выдано (null — всему классу); при изменении отправляется как было, чтобы не расширить круг получателей. */
-export type AssignmentDraft = { title: string; instructions: string; kind: string; dueAt: string | null; allowLate: boolean; maxAttempts: number; studentIds: string[] | null; maxScore: number; criteria: Criterion[]; graded: boolean };
+/** graded — есть оценки: баллы и критерии не меняются. started — кто-то начал работу: у теста меняется только ключ. studentIds — кому выдано (null — всему классу); при изменении отправляется как было, чтобы не расширить круг получателей. */
+export type AssignmentDraft = { title: string; instructions: string; kind: string; dueAt: string | null; allowLate: boolean; maxAttempts: number; studentIds: string[] | null; maxScore: number; criteria: Criterion[]; graded: boolean; questions: Question[]; started: boolean };
 
 const fieldClass =
   "h-10 w-full rounded-sm border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
@@ -34,7 +36,9 @@ export async function assignmentError(response: Response, t: T): Promise<string>
     // тело не JSON — общий текст
   }
   if (body.code && errors[body.code]) return errors[body.code];
-  if (body.errors && ("criteria" in body.errors || "maxScore" in body.errors)) return errors.criteria;
+  if (body.errors && "questions" in body.errors) return errors.questions;
+  if (body.errors && "maxScore" in body.errors) return errors.maxScore;
+  if (body.errors && "criteria" in body.errors) return errors.criteria;
   if (response.status === 400) return errors.title;
   if (response.status === 403) return errors.forbidden;
   return errors.failed;
@@ -55,7 +59,7 @@ function Feedback({ message }: { message: Message }) {
  * Новое задание (loads — нагрузка учителя) или изменение своего (assignmentId + initial). Класс и предмет у готового
  * задания не меняются. Задание выдаётся всему классу.
  */
-export function AssignmentForm({ t, orgId, loads, assignmentId, initial }: { t: T; orgId: string; loads?: LoadOption[]; assignmentId?: string; initial?: AssignmentDraft }) {
+export function AssignmentForm({ t, quizLabels, locale, orgId, loads, assignmentId, initial }: { t: T; quizLabels: Dictionary["quiz"]; locale: string; orgId: string; loads?: LoadOption[]; assignmentId?: string; initial?: AssignmentDraft }) {
   const router = useRouter();
   const id = useId();
   const [load, setLoad] = useState(0);
@@ -67,6 +71,8 @@ export function AssignmentForm({ t, orgId, loads, assignmentId, initial }: { t: 
   const [attempts, setAttempts] = useState(initial?.maxAttempts ?? 1);
   const [maxScore, setMaxScore] = useState(initial?.maxScore ?? 10);
   const [criteria, setCriteria] = useState<Criterion[]>(initial?.criteria ?? []);
+  const [questions, setQuestions] = useState<Question[]>(initial?.questions ?? []);
+  const started = initial?.started ?? false;
   const frozen = initial?.graded ?? false;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message>(null);
@@ -77,7 +83,7 @@ export function AssignmentForm({ t, orgId, loads, assignmentId, initial }: { t: 
     event.preventDefault();
     setBusy(true);
     setMessage(null);
-    const body = { title, instructions, kind, dueAt: dueToIso(due), allowLate, maxAttempts: attempts, maxScore, criteria };
+    const body = { title, instructions, kind, dueAt: dueToIso(due), allowLate, maxAttempts: attempts, maxScore, criteria, questions };
     const target = loads?.[load];
     const response = assignmentId
       ? await api("PUT", `/organizations/${orgId}/assignments/${assignmentId}`, { ...body, studentIds: initial?.studentIds ?? null })
@@ -93,6 +99,7 @@ export function AssignmentForm({ t, orgId, loads, assignmentId, initial }: { t: 
       setInstructions("");
       setDue("");
       setCriteria([]);
+      setQuestions([]);
     }
     router.refresh();
   }
@@ -165,54 +172,62 @@ export function AssignmentForm({ t, orgId, loads, assignmentId, initial }: { t: 
           />
         </div>
       </div>
-      <fieldset className="space-y-3 border border-border p-4" disabled={frozen}>
-        <legend className="px-1 text-sm font-medium">{t.criteria}</legend>
-        <p className="text-sm text-muted-foreground">{frozen ? t.frozen : t.criteriaHint}</p>
-        {criteria.map((c, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <input
-              className={fieldClass}
-              aria-label={fmt(t.criterion, { n: String(i + 1) })}
-              placeholder={fmt(t.criterion, { n: String(i + 1) })}
-              value={c.name}
-              maxLength={200}
-              required
-              onChange={(e) => setCriterion(i, { name: e.target.value })}
-            />
-            <input
-              type="number"
-              min={1}
-              max={MAX_SCORE}
-              className={`${fieldClass} max-w-20`}
-              aria-label={fmt(t.criterionPoints, { n: String(i + 1) })}
-              value={c.maxPoints || ""}
-              required
-              onChange={(e) => setCriterion(i, { maxPoints: Number(e.target.value) })}
-            />
-            {frozen ? null : (
-              <Button type="button" variant="ghost" size="icon" aria-label={fmt(t.removeCriterion, { n: String(i + 1) })} onClick={() => setCriteria(criteria.filter((_, j) => j !== i))}>
-                <X className="size-4" aria-hidden />
-              </Button>
-            )}
-          </div>
-        ))}
-        {criteria.length > 0 ? (
-          <p className="text-sm font-medium tabular-nums">{fmt(t.total, { n: String(criteria.reduce((sum, c) => sum + c.maxPoints, 0)) })}</p>
-        ) : (
-          <div className="max-w-40 space-y-1">
-            <label htmlFor={`${id}-max`} className="text-sm font-medium">
-              {t.maxScore}
-            </label>
-            <input id={`${id}-max`} type="number" min={1} max={MAX_SCORE} required className={fieldClass} value={maxScore || ""} onChange={(e) => setMaxScore(Number(e.target.value))} />
-          </div>
-        )}
-        {criteria.length < MAX_CRITERIA && !frozen ? (
-          <Button type="button" variant="outline" onClick={() => setCriteria([...criteria, { name: "", maxPoints: 1 }])}>
-            <Plus className="size-4" aria-hidden />
-            {t.addCriterion}
-          </Button>
-        ) : null}
-      </fieldset>
+      {criteria.length === 0 && (questions.length > 0 || !started) ? (
+        <fieldset className="min-w-0 space-y-3 border border-border p-4">
+          <legend className="px-1 text-sm font-medium">{t.test.title}</legend>
+          <QuizEditor t={t.test} labels={quizLabels} locale={locale} questions={questions} started={started} onChange={setQuestions} />
+        </fieldset>
+      ) : null}
+      {questions.length > 0 ? null : (
+        <fieldset className="space-y-3 border border-border p-4" disabled={frozen}>
+          <legend className="px-1 text-sm font-medium">{t.criteria}</legend>
+          <p className="text-sm text-muted-foreground">{frozen ? t.frozen : t.criteriaHint}</p>
+          {criteria.map((c, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <input
+                className={fieldClass}
+                aria-label={fmt(t.criterion, { n: String(i + 1) })}
+                placeholder={fmt(t.criterion, { n: String(i + 1) })}
+                value={c.name}
+                maxLength={200}
+                required
+                onChange={(e) => setCriterion(i, { name: e.target.value })}
+              />
+              <input
+                type="number"
+                min={1}
+                max={MAX_SCORE}
+                className={`${fieldClass} max-w-20`}
+                aria-label={fmt(t.criterionPoints, { n: String(i + 1) })}
+                value={c.maxPoints || ""}
+                required
+                onChange={(e) => setCriterion(i, { maxPoints: Number(e.target.value) })}
+              />
+              {frozen ? null : (
+                <Button type="button" variant="ghost" size="icon" aria-label={fmt(t.removeCriterion, { n: String(i + 1) })} onClick={() => setCriteria(criteria.filter((_, j) => j !== i))}>
+                  <X className="size-4" aria-hidden />
+                </Button>
+              )}
+            </div>
+          ))}
+          {criteria.length > 0 ? (
+            <p className="text-sm font-medium tabular-nums">{fmt(t.total, { n: String(criteria.reduce((sum, c) => sum + c.maxPoints, 0)) })}</p>
+          ) : (
+            <div className="max-w-40 space-y-1">
+              <label htmlFor={`${id}-max`} className="text-sm font-medium">
+                {t.maxScore}
+              </label>
+              <input id={`${id}-max`} type="number" min={1} max={MAX_SCORE} required className={fieldClass} value={maxScore || ""} onChange={(e) => setMaxScore(Number(e.target.value))} />
+            </div>
+          )}
+          {criteria.length < MAX_CRITERIA && !frozen ? (
+            <Button type="button" variant="outline" onClick={() => setCriteria([...criteria, { name: "", maxPoints: 1 }])}>
+              <Plus className="size-4" aria-hidden />
+              {t.addCriterion}
+            </Button>
+          ) : null}
+        </fieldset>
+      )}
       <label className="flex min-h-10 items-center gap-2 text-sm">
         <Checkbox checked={allowLate} onCheckedChange={(v) => setAllowLate(v === true)} />
         {t.allowLate}
@@ -255,8 +270,46 @@ export function DeleteAssignment({ t, orgId, assignmentId, listHref }: { t: T; o
   );
 }
 
+/** Подтвердить автопроверку всех сданных тестов (ADR-0091): ученики увидят оценки. */
+export function PublishAuto({ t, orgId, assignmentId, count }: { t: T; orgId: string; assignmentId: string; count: number }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<Message>(null);
+
+  async function publish() {
+    setBusy(true);
+    setMessage(null);
+    const response = await api("POST", `/organizations/${orgId}/assignments/${assignmentId}/publish-auto`);
+    setBusy(false);
+    if (!response.ok) {
+      setMessage({ ok: false, text: await assignmentError(response, t) });
+      return;
+    }
+    const { published } = (await response.json()) as { published: number };
+    setMessage({ ok: true, text: fmt(t.test.publishedAll, { n: String(published) }) });
+    router.refresh();
+  }
+
+  if (count === 0 && !message) return null;
+  return (
+    <div className="space-y-2" data-testid="publish-auto">
+      {count > 0 ? (
+        <>
+          <p className="text-sm text-muted-foreground">{t.test.publishAllHint}</p>
+          <Button type="button" onClick={publish} disabled={busy}>
+            <BadgeCheck className="size-4" aria-hidden />
+            {fmt(t.test.publishAll, { n: String(count) })}
+          </Button>
+        </>
+      ) : null}
+      <Feedback message={message} />
+    </div>
+  );
+}
+
 /**
- * Оценка сданной работы (ADR-0090): баллы по критериям или одной суммой. current — уже опубликованная оценка за эту сдачу:
+ * Оценка сданной работы (ADR-0090): баллы по критериям или одной суммой. suggested — баллы автопроверки теста, учитель может
+ * их поправить. current — уже опубликованная оценка за эту сдачу:
  * тогда это исправление и нужна причина. version защищает от оценки работы, которая успела измениться.
  */
 export function GradeForm({
@@ -267,6 +320,7 @@ export function GradeForm({
   version,
   maxScore,
   criteria,
+  suggested,
   current,
 }: {
   t: T;
@@ -276,13 +330,14 @@ export function GradeForm({
   version: number;
   maxScore: number;
   criteria: Criterion[];
+  suggested?: (number | null)[];
   current: { points: number[]; score: number; comment: string } | null;
 }) {
   const g = t.grade;
   const router = useRouter();
   const id = useId();
   // Пустое поле — балл ещё не поставлен: ноль учитель ставит сам.
-  const [points, setPoints] = useState<string[]>(criteria.length > 0 ? criteria.map((_, i) => String(current?.points[i] ?? "")) : [String(current?.score ?? "")]);
+  const [points, setPoints] = useState<string[]>(criteria.length > 0 ? criteria.map((_, i) => String(current?.points[i] ?? suggested?.[i] ?? "")) : [String(current?.score ?? "")]);
   const [comment, setComment] = useState(current?.comment ?? "");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);

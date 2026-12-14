@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { GradeCard } from "@/components/assignments/grade-card";
+import { QuizAnswers } from "@/components/assignments/quiz-answers";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { SubmissionEditor } from "@/components/student/submission-editor";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getMe, getMyAssignment } from "@/lib/api/server";
+import { toAnswers } from "@/lib/assignment-quiz";
 import { fileSize } from "@/lib/assignments";
 import { fmt, formatDateTime } from "@/lib/format";
 
@@ -40,7 +42,8 @@ async function StudentAssignment({ params }: { params: Props["params"] }) {
     if (result.status === 404) notFound();
     return <StatePanel variant="error" title={t.auth.errors.unavailable} />;
   }
-  const { assignment: x, instructions, criteria, submission } = result.data;
+  const { assignment: x, instructions, criteria, questions, questionsKey, submission } = result.data;
+  const answers = toAnswers(submission.answers, questions.length);
   const kinds = a.kinds as Record<string, string>;
   const statuses = a.statuses as Record<string, string>;
   const editable = submission.status === "new" || submission.status === "in_progress" || submission.status === "returned";
@@ -108,6 +111,7 @@ async function StudentAssignment({ params }: { params: Props["params"] }) {
             initialText={submission.text}
             initialVersion={Number(submission.version)}
             files={submission.files.map((f) => ({ id: f.id, fileName: f.fileName, sizeBytes: f.sizeBytes }))}
+            quiz={questions.length > 0 ? { labels: t.quiz, questions, questionsKey, answers } : null}
           />
         ) : (
           <div className="space-y-4" data-testid="submission-locked">
@@ -116,10 +120,14 @@ async function StudentAssignment({ params }: { params: Props["params"] }) {
                 {s.lockedNote}
               </StatePanel>
             ) : null}
-            <div className="space-y-1">
-              <h2 className="font-medium">{s.yourAnswer}</h2>
-              <p className="whitespace-pre-wrap">{submission.text || a.noText}</p>
-            </div>
+            {questions.length > 0 ? (
+              <QuizAnswers t={a.test} labels={t.quiz} questions={questions} answers={answers} disabled />
+            ) : (
+              <div className="space-y-1">
+                <h2 className="font-medium">{s.yourAnswer}</h2>
+                <p className="whitespace-pre-wrap">{submission.text || a.noText}</p>
+              </div>
+            )}
             {submission.files.length > 0 ? (
               <ul className="space-y-1">
                 {submission.files.map((f) => (
