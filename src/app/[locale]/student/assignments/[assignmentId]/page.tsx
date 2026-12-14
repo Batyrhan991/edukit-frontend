@@ -61,7 +61,7 @@ async function StudentAssignment({ params }: { params: Props["params"] }) {
         <p className={`text-sm ${x.overdue ? "text-destructive" : "text-muted-foreground"}`}>
           {x.dueAt ? fmt(s.due, { date: formatDateTime(x.dueAt, locale) }) : s.noDue}
           {x.overdue ? ` · ${a.overdue}` : ""}
-          {x.dueAt && x.allowLate ? ` · ${s.lateAllowed}` : ""} · {fmt(s.attemptsLeft, { used: String(x.attempts), max: String(x.maxAttempts) })}
+          {x.dueAt && x.allowLate ? ` · ${s.lateAllowed}` : ""}
         </p>
         <p className="text-sm">
           <span className="border border-border px-2 py-0.5 text-xs">{statuses[submission.status] ?? submission.status}</span>

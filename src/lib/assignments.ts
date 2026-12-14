@@ -1,7 +1,6 @@
 /** Задания (ADR-0089): виды работ и перевод срока между полем формы и API. Время на сайте — Астана (UTC+5, см. format.ts). */
 
 export const ASSIGNMENT_KINDS = ["homework", "classwork", "practical", "lab", "quiz", "sor", "soch"] as const;
-export const MAX_ATTEMPTS = 10;
 export const MAX_SCORE = 100;
 export const MAX_CRITERIA = 20;
 export const MAX_FILES = 5;
