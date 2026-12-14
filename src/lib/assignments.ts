@@ -2,6 +2,8 @@
 
 export const ASSIGNMENT_KINDS = ["homework", "classwork", "practical", "lab", "quiz", "sor", "soch"] as const;
 export const MAX_ATTEMPTS = 10;
+export const MAX_SCORE = 100;
+export const MAX_CRITERIA = 20;
 export const MAX_FILES = 5;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 

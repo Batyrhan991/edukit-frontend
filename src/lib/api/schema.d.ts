@@ -2335,6 +2335,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/grade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Опубликовать оценку (только автор по своей нагрузке); исправление за ту же сдачу — с причиной, прежняя остаётся в истории. */
+        post: operations["GradeSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/return": {
         parameters: {
             query?: never;
@@ -2692,9 +2709,14 @@ export interface components {
             maxAttempts: number | string;
             studentIds: null | string[];
             /** Format: int32 */
+            maxScore: number | string;
+            criteria: components["schemas"]["Criterion"][];
+            /** Format: int32 */
             recipients: number | string;
             /** Format: int32 */
             submitted: number | string;
+            /** Format: int32 */
+            graded: number | string;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2940,6 +2962,9 @@ export interface components {
             /** Format: int32 */
             maxAttempts: number | string;
             studentIds: null | string[];
+            /** Format: int32 */
+            maxScore?: null | number | string;
+            criteria?: null | components["schemas"]["CriterionRequest"][];
         };
         CreateConversationRequest: {
             title: null | string;
@@ -2994,6 +3019,23 @@ export interface components {
             tool: string;
             /** Format: int32 */
             credits: number | string;
+        };
+        Criterion: {
+            name: string;
+            /** Format: int32 */
+            maxPoints: number | string;
+        };
+        CriterionRequest: {
+            name: null | string;
+            /** Format: int32 */
+            maxPoints: number | string;
+        };
+        CriterionScore: {
+            name: string;
+            /** Format: int32 */
+            maxPoints: number | string;
+            /** Format: int32 */
+            points: number | string;
         };
         DirectorKeyRequest: {
             email: null | string;
@@ -3332,6 +3374,15 @@ export interface components {
             game?: null | components["schemas"]["GameAiResult"];
             gameAnalysis?: null | components["schemas"]["GameAnalysisResult"];
         };
+        GradeRequest: {
+            /** Format: int32 */
+            version: number | string;
+            points: null | (number | string)[];
+            /** Format: int32 */
+            score: null | number | string;
+            comment: null | string;
+            reason: null | string;
+        };
         GradeStat: {
             /** Format: int32 */
             grade: number | string;
@@ -3339,6 +3390,20 @@ export interface components {
             classes: number | string;
             /** Format: int32 */
             students: number | string;
+        };
+        GradeView: {
+            /** Format: int32 */
+            score: number | string;
+            /** Format: int32 */
+            maxScore: number | string;
+            criteria: components["schemas"]["CriterionScore"][];
+            comment: string;
+            reason: null | string;
+            /** Format: int32 */
+            attempt: number | string;
+            teacherName: string;
+            /** Format: date-time */
+            publishedAt: string;
         };
         HomeroomRequest: {
             /** Format: uuid */
@@ -4266,6 +4331,7 @@ export interface components {
         StudentAssignmentDetail: {
             assignment: components["schemas"]["StudentAssignmentView"];
             instructions: string;
+            criteria: components["schemas"]["Criterion"][];
             submission: components["schemas"]["SubmissionView"];
         };
         StudentAssignmentView: {
@@ -4285,6 +4351,10 @@ export interface components {
             /** Format: int32 */
             attempts: number | string;
             overdue: boolean;
+            /** Format: int32 */
+            maxScore: number | string;
+            /** Format: int32 */
+            score: null | number | string;
         };
         StudentClassView: {
             /** Format: uuid */
@@ -4337,6 +4407,8 @@ export interface components {
             late: boolean;
             /** Format: int32 */
             files: number | string;
+            /** Format: int32 */
+            score: null | number | string;
         };
         SubmissionView: {
             /** Format: uuid */
@@ -4355,6 +4427,7 @@ export interface components {
             /** Format: date-time */
             returnedAt: null | string;
             files: components["schemas"]["SubmissionFileView"][];
+            grades: components["schemas"]["GradeView"][];
         };
         SubmitRequest: {
             /** Format: int32 */
@@ -4447,6 +4520,9 @@ export interface components {
             /** Format: int32 */
             maxAttempts: number | string;
             studentIds: null | string[];
+            /** Format: int32 */
+            maxScore?: null | number | string;
+            criteria?: null | components["schemas"]["CriterionRequest"][];
         };
         UpdateConversationRequest: {
             title: null | string;
@@ -9126,6 +9202,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubmissionView"];
+                };
+            };
+        };
+    };
+    GradeSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };

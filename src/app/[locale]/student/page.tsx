@@ -69,7 +69,8 @@ async function StudentHome({ searchParams }: { searchParams: PageProps<"/[locale
                     <span className={`text-sm ${x.overdue ? "text-destructive" : "text-muted-foreground"}`}>
                       {x.dueAt ? fmt(a.student.due, { date: formatDateTime(x.dueAt, locale) }) : a.student.noDue}
                     </span>
-                    <span className="ml-auto border border-border px-2 py-0.5 text-xs">{(a.statuses as Record<string, string>)[x.status] ?? x.status}</span>
+                    {x.score === null ? null : <span className="ml-auto text-sm font-semibold tabular-nums">{fmt(a.grade.of, { n: String(x.score), max: String(x.maxScore) })}</span>}
+                    <span className={`${x.score === null ? "ml-auto " : ""}border border-border px-2 py-0.5 text-xs`}>{(a.statuses as Record<string, string>)[x.status] ?? x.status}</span>
                   </Link>
                 </li>
               ))}
