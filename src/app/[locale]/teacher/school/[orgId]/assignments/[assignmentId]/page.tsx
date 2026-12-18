@@ -2,14 +2,15 @@ import { Download } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AiCheck } from "@/components/assignments/ai-check";
 import { GradeCard } from "@/components/assignments/grade-card";
 import { QuizReview } from "@/components/assignments/quiz-answers";
 import { AssignmentForm, DeleteAssignment, GradeForm, PublishAuto, ReturnForm } from "@/components/org/assignment-forms";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getMe, getMyOrganizations, getOrgAssignment, getSubmission, getSubmissions } from "@/lib/api/server";
+import { getGeneration, getMe, getMyOrganizations, getOrgAssignment, getSubmission, getSubmissions } from "@/lib/api/server";
 import { isManual, toAnswers, toQuestion } from "@/lib/assignment-quiz";
-import { fileSize } from "@/lib/assignments";
+import { aiSuggestion, fileSize } from "@/lib/assignments";
 import { fmt, formatDateTime } from "@/lib/format";
 
 type Props = PageProps<"/[locale]/teacher/school/[orgId]/assignments/[assignmentId]">;
@@ -65,6 +66,10 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
   const last = submission?.grades[0];
   // Оценка за эту же сдачу — её исправляют; за прошлую — ставят новую.
   const current = submission?.status === "reviewed" && last ? { points: last.criteria.map((c) => Number(c.points)), score: Number(last.score), comment: last.comment } : null;
+  const gradable = owner && (submission?.status === "submitted" || submission?.status === "reviewed");
+  const check = gradable && submission?.aiCheck ? await getGeneration(submission.aiCheck) : null;
+  const generation = check?.ok ? check.data : null;
+  const ai = aiSuggestion(generation?.assessmentCheck);
   const kinds = a.kinds as Record<string, string>;
   const statuses = a.statuses as Record<string, string>;
   const th = "border-b border-border px-3 py-2 text-left font-medium";
@@ -199,10 +204,25 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                       ) : null}
                     </div>
                   ) : null}
-                  {owner && (work.data.status === "submitted" || work.data.status === "reviewed") ? (
+                  {gradable && questions.length === 0 ? (
+                    <AiCheck
+                      t={a}
+                      errors={t.quiz.errors}
+                      locale={locale}
+                      orgId={orgId}
+                      assignmentId={assignmentId}
+                      studentId={work.data.studentId}
+                      version={Number(work.data.version)}
+                      hasPhoto={work.data.files.some((f) => f.kind === "jpg" || f.kind === "png")}
+                      initial={generation}
+                    />
+                  ) : null}
+                  {gradable ? (
                     <div className="space-y-2 border-t border-border pt-4">
                       <h3 className="font-semibold">{current ? a.grade.correct : a.grade.publish}</h3>
                       <GradeForm
+                        // Новый черновик AI — форма заново, с его баллами.
+                        key={ai && !current ? generation?.id : "manual"}
                         t={a}
                         orgId={orgId}
                         assignmentId={assignmentId}
@@ -210,12 +230,13 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                         version={Number(work.data.version)}
                         maxScore={maxScore}
                         criteria={parts}
-                        suggested={work.data.auto.map((p) => (p === null ? null : Number(p)))}
+                        suggested={ai?.points ?? work.data.auto.map((p) => (p === null ? null : Number(p)))}
+                        suggestedComment={ai?.comment}
                         current={current}
                       />
                     </div>
                   ) : null}
-                  {owner && (work.data.status === "submitted" || work.data.status === "reviewed") ? (
+                  {gradable ? (
                     <div className="space-y-2 border-t border-border pt-4">
                       <h3 className="font-semibold">{a.returnTitle}</h3>
                       <ReturnForm t={a} orgId={orgId} assignmentId={assignmentId} studentId={work.data.studentId} />

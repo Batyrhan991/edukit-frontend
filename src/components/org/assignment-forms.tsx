@@ -306,6 +306,7 @@ export function GradeForm({
   maxScore,
   criteria,
   suggested,
+  suggestedComment,
   current,
 }: {
   t: T;
@@ -316,14 +317,15 @@ export function GradeForm({
   maxScore: number;
   criteria: Criterion[];
   suggested?: (number | null)[];
+  suggestedComment?: string;
   current: { points: number[]; score: number; comment: string } | null;
 }) {
   const g = t.grade;
   const router = useRouter();
   const id = useId();
   // Пустое поле — балл ещё не поставлен: ноль учитель ставит сам.
-  const [points, setPoints] = useState<string[]>(criteria.length > 0 ? criteria.map((_, i) => String(current?.points[i] ?? suggested?.[i] ?? "")) : [String(current?.score ?? "")]);
-  const [comment, setComment] = useState(current?.comment ?? "");
+  const [points, setPoints] = useState<string[]>(criteria.length > 0 ? criteria.map((_, i) => String(current?.points[i] ?? suggested?.[i] ?? "")) : [String(current?.score ?? suggested?.[0] ?? "")]);
+  const [comment, setComment] = useState(current?.comment ?? suggestedComment ?? "");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message>(null);

@@ -2369,6 +2369,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/ai-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** AI-проверка сданной работы (только автор по своей нагрузке): 1 кредит, с фото — 2; черновик оценки видит только учитель, публикует он же. Заголовок Idempotency-Key. */
+        post: operations["AiCheckSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/return": {
         parameters: {
             query?: never;
@@ -2672,6 +2689,11 @@ export interface components {
             /** Format: int32 */
             monthlyLimitKzt: number | string;
         };
+        AiCheckRequest: {
+            /** Format: int32 */
+            version: number | string;
+            language: null | string;
+        };
         AiMemoryResponse: {
             /** Format: uuid */
             id: string;
@@ -2697,6 +2719,15 @@ export interface components {
         };
         ArchiveRequest: {
             archived: boolean;
+        };
+        AssessmentCheckResult: {
+            parts: components["schemas"]["CheckPart"][];
+            /** Format: int32 */
+            total: number | string;
+            comment: string;
+            confidence: string;
+            recognizedText: string;
+            warnings: string[];
         };
         AssignmentRequest: {
             /** Format: uuid */
@@ -2879,6 +2910,14 @@ export interface components {
             plan: string;
             period: string;
             promoCode: null | string;
+        };
+        CheckPart: {
+            name: string;
+            /** Format: int32 */
+            maxPoints: number | string;
+            /** Format: int32 */
+            points: number | string;
+            reasoning: string;
         };
         ClassCodeRequest: {
             code: null | string;
@@ -3396,6 +3435,7 @@ export interface components {
             presentation?: null | components["schemas"]["PresentationDocument"];
             game?: null | components["schemas"]["GameAiResult"];
             gameAnalysis?: null | components["schemas"]["GameAnalysisResult"];
+            assessmentCheck?: null | components["schemas"]["AssessmentCheckResult"];
         };
         GradeRequest: {
             /** Format: int32 */
@@ -4506,6 +4546,8 @@ export interface components {
             grades: components["schemas"]["GradeView"][];
             answers: components["schemas"]["QuestionAnswer"][];
             auto: (null | number | string)[];
+            /** Format: uuid */
+            aiCheck: null | string;
         };
         SubmitRequest: {
             /** Format: int32 */
@@ -9341,6 +9383,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublishedResponse"];
+                };
+            };
+        };
+    };
+    AiCheckSubmission: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+                assignmentId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };
