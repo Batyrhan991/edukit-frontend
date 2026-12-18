@@ -1,6 +1,12 @@
 /** Задания (ADR-0089): виды работ и перевод срока между полем формы и API. Время на сайте — Астана (UTC+5, см. format.ts). */
 
 export const ASSIGNMENT_KINDS = ["homework", "classwork", "practical", "lab", "quiz", "sor", "soch"] as const;
+/** Черновик AI (ADR-0093) для формы оценки. При низкой уверенности или без результата — null: баллы учитель ставит сам. */
+export function aiSuggestion(check: { parts: { points: number | string }[]; comment: string; confidence: string } | null | undefined): { points: number[]; comment: string } | null {
+  if (!check || check.confidence === "low") return null;
+  return { points: check.parts.map((p) => Number(p.points)), comment: check.comment };
+}
+
 export const MAX_SCORE = 100;
 export const MAX_CRITERIA = 20;
 export const MAX_FILES = 5;

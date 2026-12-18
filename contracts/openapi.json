@@ -6728,6 +6728,93 @@
         }
       }
     },
+    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/ai-check": {
+      "post": {
+        "tags": [
+          "Assignments"
+        ],
+        "summary": "AI-проверка сданной работы (только автор по своей нагрузке): 1 кредит, с фото — 2; черновик оценки видит только учитель, публикует он же. Заголовок Idempotency-Key.",
+        "operationId": "AiCheckSubmission",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/return": {
       "post": {
         "tags": [
@@ -7442,6 +7529,29 @@
           }
         }
       },
+      "AiCheckRequest": {
+        "required": [
+          "version",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "AiMemoryResponse": {
         "required": [
           "id",
@@ -7549,6 +7659,48 @@
         "properties": {
           "archived": {
             "type": "boolean"
+          }
+        }
+      },
+      "AssessmentCheckResult": {
+        "required": [
+          "parts",
+          "total",
+          "comment",
+          "confidence",
+          "recognizedText",
+          "warnings"
+        ],
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckPart"
+            }
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string"
+          },
+          "recognizedText": {
+            "type": "string"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -8252,6 +8404,39 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "CheckPart": {
+        "required": [
+          "name",
+          "maxPoints",
+          "points",
+          "reasoning"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "maxPoints": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "reasoning": {
+            "type": "string"
           }
         }
       },
@@ -10509,6 +10694,16 @@
               },
               {
                 "$ref": "#/components/schemas/GameAnalysisResult"
+              }
+            ]
+          },
+          "assessmentCheck": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssessmentCheckResult"
               }
             ]
           }
@@ -15208,7 +15403,8 @@
           "files",
           "grades",
           "answers",
-          "auto"
+          "auto",
+          "aiCheck"
         ],
         "type": "object",
         "properties": {
@@ -15293,6 +15489,13 @@
               ],
               "format": "int32"
             }
+          },
+          "aiCheck": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },

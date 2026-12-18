@@ -2453,7 +2453,9 @@
       "assignments.invalid_answers": "The answers don't match the questions. Reload the page.",
       "assignments.manual_questions": "The test has questions the teacher must grade. Open each work.",
       "questions": "Check the questions: each needs text, options without repeats and a correct answer. The number of answers must match the number of gaps.",
-      "maxScore": "Total points must be between 1 and 100."
+      "maxScore": "Total points must be between 1 and 100.",
+      "assignments.ai_too_large": "The photos together are larger than 12 MB. Check this work yourself.",
+      "assignments.ai_unsupported": "Tests are checked automatically, without AI."
     },
     "maxScore": "Maximum points",
     "criteria": "Grading criteria",
@@ -2514,6 +2516,27 @@
       "publishAll": "Publish auto-checked grades ({n})",
       "publishAllHint": "Students see their points after you publish. You can correct a single grade later.",
       "publishedAll": "Grades published: {n}."
+    },
+    "ai": {
+      "title": "AI check",
+      "intro": "AI suggests points and a comment. The student does not see them: you publish the grade. If there is no grade yet, the points appear in the form below and replace what you entered. We do not send the student's name to AI, but it sees everything written in the work itself.",
+      "run": "Check with AI · {price} cr.",
+      "again": "Check again · {price} cr.",
+      "running": "Checking…",
+      "balance": "Balance: {balance} cr.",
+      "mock": "Practice check without AI: the points and texts are not about this work.",
+      "low": "AI is not sure about this check. Review the work yourself: the points were not added to the form.",
+      "confidence": "AI confidence",
+      "levels": {
+        "high": "high",
+        "medium": "medium",
+        "low": "low"
+      },
+      "whole": "Whole work",
+      "comment": "Comment for the student",
+      "warnings": "Points to note",
+      "recognized": "What AI read in the photo",
+      "nothing": "The work has no text or photo that AI can read."
     }
   }
 }

@@ -371,6 +371,13 @@ export async function getSubmission(id: string, assignmentId: string, studentId:
   );
 }
 
+/** AI-запрос текущего пользователя; чужой — 404. */
+export async function getGeneration(id: string): Promise<ApiResult<components["schemas"]["GenerationResponse"]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/generations/{id}", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
+}
+
 export async function getMyAssignments(): Promise<ApiResult<StudentAssignment[]>> {
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
