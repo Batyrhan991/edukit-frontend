@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "EduKit — a platform for teachers in Kazakhstan",
-    "description": "An education platform: AI tools for lesson preparation, classroom games, assignments and a gradebook. In development."
+    "description": "An education platform: AI tools for lesson preparation, classroom games and assignments. In development."
   },
   "nav": {
     "skipToContent": "Skip to content",
@@ -158,10 +158,8 @@
       "games": "Games",
       "organizations": "Schools and classes",
       "assignments": "Assignments",
-      "gradebook": "Gradebook",
       "student": "Student workspace",
-      "admin": "Administration",
-      "integrations.kundelik": "Kundelik integration"
+      "admin": "Administration"
     }
   },
   "design": {
@@ -270,7 +268,7 @@
   "cabinet": {
     "title": "Teacher workspace",
     "greeting": "Hello, {name}!",
-    "intro": "AI tools, documents, games, assignments and the gradebook will appear here as they become ready.",
+    "intro": "AI tools, documents, games and assignments will appear here as they become ready.",
     "sessionsLink": "My sign-ins",
     "logout": "Sign out",
     "securityLink": "Security",
@@ -356,7 +354,7 @@
     "admins": "Administrators",
     "withMfa": "With two-step sign-in",
     "modules": "Modules",
-    "modulesHint": "Turn a module on only after its phase is accepted. Sign-in, administration, real payments and Kundelik change only through a server command.",
+    "modulesHint": "Turn a module on only after its phase is accepted. Sign-in, administration and real payments change only through a server command.",
     "locked": "Server only",
     "turnOn": "Turn on",
     "turnOff": "Turn off",
@@ -2308,7 +2306,7 @@
   "analytics": {
     "open": "Analytics",
     "title": "School in numbers",
-    "intro": "Only your school's data. Grades and attendance will appear here together with the gradebook.",
+    "intro": "Only your school's data.",
     "back": "← Back to school",
     "download": "Download Excel",
     "generated": "Data as of {date}",
