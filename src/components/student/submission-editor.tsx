@@ -4,7 +4,7 @@ import { Paperclip, Send, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { QuizAnswers } from "@/components/assignments/quiz-answers";
-import { assignmentError } from "@/components/org/assignment-forms";
+import { assignmentError } from "@/components/assignments/assignment-forms";
 import { StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/dictionaries";

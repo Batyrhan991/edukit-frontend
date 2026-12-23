@@ -31,13 +31,13 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Регистрация учителя по email. Ответ одинаковый для нового и существующего email.",
-        "operationId": "RegisterTeacher",
+        "summary": "Регистрация учителя или ученика (role) по email. Ответ одинаковый для нового и существующего email.",
+        "operationId": "Register",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RegisterTeacherRequest"
+                "$ref": "#/components/schemas/RegisterRequest"
               }
             }
           },
@@ -353,6 +353,13 @@
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -2806,73 +2813,6 @@
         }
       }
     },
-    "/api/v1/organizations/{id}/import/{kind}": {
-      "post": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "kind = teachers (Фамилия, Имя, Почта) или students (Фамилия, Имя, Класс); поле file — XLSX или CSV до 1 МБ, до 1 000 строк. Аккаунты не создаются — личные коды.",
-        "operationId": "ImportRoster",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "kind",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "apply",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/IFormFile"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ImportReport"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/auth/mfa/verify": {
       "post": {
         "tags": [
@@ -3876,148 +3816,13 @@
         }
       }
     },
-    "/api/v1/organizations/mine": {
+    "/api/v1/assignments": {
       "get": {
         "tags": [
-          "Organizations"
+          "Assignments"
         ],
-        "summary": "Мои учреждения (с ролью) и мои заявки на рассмотрении или отклонённые.",
-        "operationId": "MyOrganizations",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MyOrganizationsResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/requests": {
-      "post": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Заявка директора: название, БИН (12 цифр с контрольной), юридический адрес. Одна заявка на рассмотрении.",
-        "operationId": "RequestOrganization",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OrganizationRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrganizationRequestResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/join/preview": {
-      "post": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Куда и кем приглашает код — до вступления.",
-        "operationId": "PreviewOrganizationInvite",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JoinRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JoinPreviewResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/join": {
-      "post": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Вступить по одноразовому коду. Роль и учреждение задаёт приглашение, не клиент.",
-        "operationId": "JoinOrganization",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JoinRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JoinResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/members": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Сотрудники: директор и завуч.",
-        "operationId": "OrganizationMembers",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
+        "summary": "Свои задания учителя, сначала новые.",
+        "operationId": "Assignments",
         "responses": {
           "200": {
             "description": "OK",
@@ -4026,130 +3831,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/OrgMemberView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/members/{memberId}/permissions": {
-      "put": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Галочки завуча — только директор.",
-        "operationId": "SetDeputyPermissions",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "memberId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PermissionsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/members/{memberId}": {
-      "delete": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Убрать сотрудника из учреждения: директор — любого кроме себя, завуч с правом приглашать — учителя.",
-        "operationId": "RemoveOrganizationMember",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "memberId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/invites": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Действующие приглашения (без кодов).",
-        "operationId": "OrganizationInvites",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/OrgInviteView"
+                    "$ref": "#/components/schemas/AssignmentSummary"
                   }
                 }
               }
@@ -4159,1628 +3841,10 @@
       },
       "post": {
         "tags": [
-          "Organizations"
+          "Assignments"
         ],
-        "summary": "Приглашение учителя (директор или завуч с правом) или завуча с галочками (директор). Код — один раз в ответе, срок 7 дней.",
-        "operationId": "CreateOrganizationInvite",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateInviteRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InviteCreatedResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/invites/{inviteId}": {
-      "delete": {
-        "tags": [
-          "Organizations"
-        ],
-        "operationId": "RevokeOrganizationInvite",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "inviteId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/admin/organizations": {
-      "get": {
-        "tags": [
-          "Admin"
-        ],
-        "summary": "status=pending (по умолчанию), active или rejected.",
-        "operationId": "AdminOrganizations",
-        "parameters": [
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/OrgAdminView"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/organizations/{id}/approve": {
-      "post": {
-        "tags": [
-          "Admin"
-        ],
-        "summary": "Одобрить: заявитель становится директором.",
-        "operationId": "ApproveOrganization",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReviewRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/organizations/{id}/reject": {
-      "post": {
-        "tags": [
-          "Admin"
-        ],
-        "summary": "Отклонить с причиной (видна заявителю).",
-        "operationId": "RejectOrganization",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReviewRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/organizations/{id}/director-key": {
-      "post": {
-        "tags": [
-          "Admin"
-        ],
-        "summary": "Одноразовый ключ директора (смена директора). Прежний директор становится учителем; старые ключи гаснут.",
-        "operationId": "IssueDirectorKey",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DirectorKeyRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InviteCreatedResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes": {
-      "get": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Классы: директор и завуч видят все, учитель — где он классный руководитель. archived=true — архив.",
-        "operationId": "OrganizationClasses",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "archived",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ClassView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Новый класс — директор или завуч с галочкой «классы».",
-        "operationId": "CreateClass",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClassRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClassCreatedResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}": {
-      "put": {
-        "tags": [
-          "Classes"
-        ],
-        "operationId": "UpdateClass",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClassRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/homeroom": {
-      "put": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Классный руководитель (сотрудник учреждения) или null — директор или завуч с галочкой «руководители».",
-        "operationId": "SetClassHomeroom",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/HomeroomRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/archive": {
-      "post": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "В архив (ученики выходят, коды и заявки гаснут, история остаётся) или обратно.",
-        "operationId": "ArchiveClass",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ArchiveRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/students": {
-      "get": {
-        "tags": [
-          "Classes"
-        ],
-        "operationId": "ClassStudents",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ClassStudentView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/students/{userId}": {
-      "delete": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Убрать из класса: аккаунт и работы ученика остаются.",
-        "operationId": "RemoveClassStudent",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/students/{userId}/move": {
-      "post": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Перевод в другой класс этого учреждения — директор или завуч с галочкой «классы».",
-        "operationId": "MoveClassStudent",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MoveStudentRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/students/{userId}/password": {
-      "post": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Временный пароль ученику (один раз в ответе); все его входы завершаются.",
-        "operationId": "ResetStudentPassword",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TemporaryPasswordResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/invites": {
-      "get": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Действующие коды (без самих кодов).",
-        "operationId": "ClassInvites",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ClassInviteView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "personal — одноразовый код на 7 дней, сразу в класс; shared — общий QR на 30 дней, заявка (прежний общий гаснет).",
-        "operationId": "CreateClassInvite",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClassInviteRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClassInviteCreatedResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/invites/{inviteId}": {
-      "delete": {
-        "tags": [
-          "Classes"
-        ],
-        "operationId": "RevokeClassInvite",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "inviteId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/requests": {
-      "get": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Заявки по общему QR.",
-        "operationId": "ClassJoinRequests",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/JoinRequestView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/requests/{requestId}/approve": {
-      "post": {
-        "tags": [
-          "Classes"
-        ],
-        "operationId": "ApproveClassJoinRequest",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "requestId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/classes/{classId}/requests/{requestId}/reject": {
-      "post": {
-        "tags": [
-          "Classes"
-        ],
-        "operationId": "RejectClassJoinRequest",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "requestId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/classes/join/preview": {
-      "post": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Школа и класс по коду — до вступления, без входа.",
-        "operationId": "PreviewClassCode",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClassCodeRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClassPreviewResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/classes/join/register": {
-      "post": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Новый ученик по коду класса: имя, фамилия, свой логин и пароль, без почты. Ставит cookie сессии.",
-        "operationId": "RegisterStudent",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StudentRegisterRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClassJoinResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/classes/join": {
-      "post": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Ученик со своим аккаунтом вступает по коду.",
-        "operationId": "JoinClass",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClassCodeRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClassJoinResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/classes/mine": {
-      "get": {
-        "tags": [
-          "Classes"
-        ],
-        "summary": "Классы ученика и его заявки.",
-        "operationId": "MyClasses",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/StudentClassView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/settings": {
-      "get": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Периоды, звонки обеих смен, кабинеты и предметы.",
-        "operationId": "ScheduleSettings",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScheduleSettings"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/periods": {
-      "put": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Весь список периодов (до 12, без пересечений).",
-        "operationId": "ReplacePeriods",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/PeriodRequest"
-                }
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/bells": {
-      "put": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Все звонки обеих смен; убрать занятый урок нельзя (409 schedule.in_use).",
-        "operationId": "ReplaceBells",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/BellRequest"
-                }
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/rooms": {
-      "post": {
-        "tags": [
-          "Schedule"
-        ],
-        "operationId": "CreateRoom",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NameRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IdResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/rooms/{roomId}": {
-      "put": {
-        "tags": [
-          "Schedule"
-        ],
-        "operationId": "RenameRoom",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "roomId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NameRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IdResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Schedule"
-        ],
-        "operationId": "DeleteRoom",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "roomId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/subjects": {
-      "post": {
-        "tags": [
-          "Schedule"
-        ],
-        "operationId": "CreateSubject",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubjectRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IdResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/subjects/{subjectId}": {
-      "put": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "roomId — спецкабинет: уроки предмета только в нём.",
-        "operationId": "UpdateSubject",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "subjectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubjectRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IdResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Schedule"
-        ],
-        "operationId": "DeleteSubject",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "subjectId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/classes/{classId}/shift": {
-      "put": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Смена класса (1 или 2), пока у класса нет уроков.",
-        "operationId": "SetClassShift",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ShiftRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/assignments": {
-      "get": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Нагрузка: classId или teacherId — фильтр; placed — сколько уроков уже стоит.",
-        "operationId": "TeachingAssignments",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "teacherId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AssignmentView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Schedule"
-        ],
-        "operationId": "CreateTeachingAssignment",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
+        "summary": "Новое задание; код для учеников — в ответе GET.",
+        "operationId": "CreateAssignment",
         "requestBody": {
           "content": {
             "application/json": {
@@ -5815,606 +3879,13 @@
         }
       }
     },
-    "/api/v1/organizations/{id}/schedule/assignments/{assignmentId}": {
-      "put": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Часы в неделю, не меньше уже поставленных уроков.",
-        "operationId": "SetAssignmentHours",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "assignmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/HoursRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Вместе с её уроками.",
-        "operationId": "DeleteTeachingAssignment",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "assignmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/lessons": {
-      "get": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Уроки недели: фильтр classId, teacherId или roomId.",
-        "operationId": "ScheduleLessons",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "teacherId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "roomId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LessonView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Поставить урок нагрузки: накладка класса/учителя/кабинета — 409 schedule.conflict со списком conflicts.",
-        "operationId": "PlaceLesson",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LessonRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IdResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/lessons/{lessonId}": {
-      "delete": {
-        "tags": [
-          "Schedule"
-        ],
-        "operationId": "RemoveLesson",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "lessonId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/unavailability": {
-      "get": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Когда учителя не могут вести уроки (все учителя учреждения).",
-        "operationId": "TeacherUnavailability",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UnavailabilityView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/teachers/{teacherId}/unavailability": {
-      "put": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Весь список «не может» учителя: день целиком или промежуток времени.",
-        "operationId": "ReplaceTeacherUnavailability",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "teacherId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/UnavailabilityRequest"
-                }
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/auto": {
-      "post": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Автоподбор: недостающие часы без накладок и «не может»; ничего не записывает — предложение и «не поместилось».",
-        "operationId": "ProposeSchedule",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AutoRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AutoProposal"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/schedule/auto/apply": {
-      "post": {
-        "tags": [
-          "Schedule"
-        ],
-        "summary": "Утвердить предложение целиком; если расписание успело измениться — 409 schedule.stale и ничего не записано.",
-        "operationId": "ApplySchedule",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/ApplyLessonRequest"
-                }
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApplyResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/analytics": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Школа в цифрах: сотрудники, классы, ученики, ожидающие заявки и коды.",
-        "operationId": "SchoolAnalytics",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SchoolAnalytics"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/analytics.xlsx": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "То же в Excel (locale — kk, ru, en).",
-        "operationId": "ExportSchoolAnalytics",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "locale",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/assignments": {
-      "get": {
-        "tags": [
-          "Assignments"
-        ],
-        "summary": "Задания: учитель — свои, директор и завуч с «классами» — все; classId — фильтр.",
-        "operationId": "Assignments",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "classId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AssignmentSummary"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Assignments"
-        ],
-        "summary": "Только по своей нагрузке (класс × предмет), иначе 403 assignments.no_load.",
-        "operationId": "CreateAssignment",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateAssignmentRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IdResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}/assignments/{assignmentId}": {
+    "/api/v1/assignments/{assignmentId}": {
       "get": {
         "tags": [
           "Assignments"
         ],
         "operationId": "Assignment",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "assignmentId",
             "in": "path",
@@ -6442,18 +3913,9 @@
         "tags": [
           "Assignments"
         ],
-        "summary": "Только автор; класс и предмет не меняются.",
+        "summary": "Только автор; код не меняется.",
         "operationId": "UpdateAssignment",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "assignmentId",
             "in": "path",
@@ -6468,7 +3930,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateAssignmentRequest"
+                "$ref": "#/components/schemas/AssignmentRequest"
               }
             }
           },
@@ -6498,15 +3960,6 @@
         "operationId": "DeleteAssignment",
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
             "name": "assignmentId",
             "in": "path",
             "required": true,
@@ -6523,23 +3976,14 @@
         }
       }
     },
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions": {
+    "/api/v1/assignments/{assignmentId}/submissions": {
       "get": {
         "tags": [
           "Assignments"
         ],
-        "summary": "Все получатели: status new/in_progress/submitted/returned/reviewed, late — сдано после срока.",
+        "summary": "Все, кто открыл задание по коду: status new/in_progress/submitted/returned/reviewed, late — сдано после срока.",
         "operationId": "AssignmentSubmissions",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "assignmentId",
             "in": "path",
@@ -6567,7 +4011,7 @@
         }
       }
     },
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}": {
+    "/api/v1/assignments/{assignmentId}/submissions/{studentId}": {
       "get": {
         "tags": [
           "Assignments"
@@ -6575,15 +4019,6 @@
         "summary": "Работа ученика; несданный черновик учителю не виден.",
         "operationId": "AssignmentSubmission",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "assignmentId",
             "in": "path",
@@ -6617,23 +4052,14 @@
         }
       }
     },
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/grade": {
+    "/api/v1/assignments/{assignmentId}/submissions/{studentId}/grade": {
       "post": {
         "tags": [
           "Assignments"
         ],
-        "summary": "Опубликовать оценку (только автор по своей нагрузке); исправление за ту же сдачу — с причиной, прежняя остаётся в истории.",
+        "summary": "Опубликовать оценку (только автор); исправление за ту же сдачу — с причиной, прежняя остаётся в истории.",
         "operationId": "GradeSubmission",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "assignmentId",
             "in": "path",
@@ -6687,7 +4113,7 @@
         }
       }
     },
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/publish-auto": {
+    "/api/v1/assignments/{assignmentId}/publish-auto": {
       "post": {
         "tags": [
           "Assignments"
@@ -6695,15 +4121,6 @@
         "summary": "Подтвердить автопроверку всех сданных тестов (только автор); с открытыми вопросами — 409 assignments.manual_questions.",
         "operationId": "PublishAutoGrades",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "assignmentId",
             "in": "path",
@@ -6728,23 +4145,14 @@
         }
       }
     },
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/ai-check": {
+    "/api/v1/assignments/{assignmentId}/submissions/{studentId}/ai-check": {
       "post": {
         "tags": [
           "Assignments"
         ],
-        "summary": "AI-проверка сданной работы (только автор по своей нагрузке): 1 кредит, с фото — 2; черновик оценки видит только учитель, публикует он же. Заголовок Idempotency-Key.",
+        "summary": "AI-проверка сданной работы (только автор): 1 кредит, с фото — 2; черновик оценки видит только учитель, публикует он же. Заголовок Idempotency-Key.",
         "operationId": "AiCheckSubmission",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "assignmentId",
             "in": "path",
@@ -6815,7 +4223,7 @@
         }
       }
     },
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/return": {
+    "/api/v1/assignments/{assignmentId}/submissions/{studentId}/return": {
       "post": {
         "tags": [
           "Assignments"
@@ -6823,15 +4231,6 @@
         "summary": "Вернуть сданную работу на доработку с комментарием (только автор задания).",
         "operationId": "ReturnSubmission",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "assignmentId",
             "in": "path",
@@ -6878,22 +4277,13 @@
         }
       }
     },
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/files/{fileId}": {
+    "/api/v1/assignments/{assignmentId}/files/{fileId}": {
       "get": {
         "tags": [
           "Assignments"
         ],
         "operationId": "AssignmentSubmissionFile",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "assignmentId",
             "in": "path",
@@ -6937,6 +4327,37 @@
                   "items": {
                     "$ref": "#/components/schemas/StudentAssignmentView"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/assignments/join": {
+      "post": {
+        "tags": [
+          "Assignments"
+        ],
+        "summary": "Открыть задание по коду учителя; повторно — то же задание. Неизвестный код — 404 assignments.code_not_found.",
+        "operationId": "JoinAssignment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinAssignmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdResponse"
                 }
               }
             }
@@ -7302,6 +4723,111 @@
         }
       }
     },
+    "/api/v1/student/games": {
+      "get": {
+        "tags": [
+          "Student"
+        ],
+        "summary": "История игр за 30 дней: только сыгранные под своим аккаунтом.",
+        "operationId": "MyGames",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StudentGameView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/character": {
+      "get": {
+        "tags": [
+          "Student"
+        ],
+        "summary": "Монеты, вид персонажа и каталог вещей; начисляет монеты за новые игры и сданные задания.",
+        "operationId": "MyCharacter",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Student"
+        ],
+        "summary": "Сохранить вид; неоткрытая вещь — 409 character.not_owned.",
+        "operationId": "SaveCharacter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CharacterLook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/character/items/{itemId}/buy": {
+      "post": {
+        "tags": [
+          "Student"
+        ],
+        "summary": "Открыть вещь за монеты; не хватает — 409 character.not_enough_coins.",
+        "operationId": "BuyCharacterItem",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/overview": {
       "get": {
         "tags": [
@@ -7393,6 +4919,77 @@
           }
         }
       }
+    },
+    "/api/v1/admin/admins": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Только главный администратор, иначе 403 admin.chief_only.",
+        "operationId": "GetAdmins",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminMemberResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Сделать администратором учителя с подтверждённой почтой; он входит заново и настраивает двухэтапный вход.",
+        "operationId": "AppointAdmin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/admins/{id}": {
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Снять администратора: снова учитель, все его входы завершаются.",
+        "operationId": "RemoveAdmin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7408,12 +5005,44 @@
           }
         }
       },
+      "AdminMemberResponse": {
+        "required": [
+          "id",
+          "name",
+          "email",
+          "chief",
+          "mfa"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "chief": {
+            "type": "boolean"
+          },
+          "mfa": {
+            "type": "boolean"
+          }
+        }
+      },
       "AdminOverviewResponse": {
         "required": [
           "usersTotal",
           "staff",
           "platformAdmins",
           "usersWithMfa",
+          "chief",
           "features"
         ],
         "type": "object",
@@ -7449,6 +5078,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "chief": {
+            "type": "boolean"
           },
           "features": {
             "type": "object",
@@ -7605,60 +5237,17 @@
           }
         }
       },
-      "ApplyLessonRequest": {
+      "AppointAdminRequest": {
         "required": [
-          "assignmentId",
-          "day",
-          "number"
+          "email"
         ],
         "type": "object",
         "properties": {
-          "assignmentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "day": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
+          "email": {
             "type": [
-              "integer",
+              "null",
               "string"
-            ],
-            "format": "int32"
-          },
-          "number": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          }
-        }
-      },
-      "ApplyResponse": {
-        "required": [
-          "placed"
-        ],
-        "type": "object",
-        "properties": {
-          "placed": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          }
-        }
-      },
-      "ArchiveRequest": {
-        "required": [
-          "archived"
-        ],
-        "type": "object",
-        "properties": {
-          "archived": {
-            "type": "boolean"
+            ]
           }
         }
       },
@@ -7706,51 +5295,98 @@
       },
       "AssignmentRequest": {
         "required": [
-          "classId",
-          "subjectId",
-          "teacherId",
-          "hoursPerWeek"
+          "subject",
+          "title",
+          "instructions",
+          "kind",
+          "dueAt",
+          "allowLate",
+          "maxAttempts"
         ],
         "type": "object",
         "properties": {
-          "classId": {
-            "type": "string",
-            "format": "uuid"
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
-          "subjectId": {
-            "type": "string",
-            "format": "uuid"
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
-          "teacherId": {
-            "type": "string",
-            "format": "uuid"
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
-          "hoursPerWeek": {
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "allowLate": {
+            "type": "boolean"
+          },
+          "maxAttempts": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",
               "string"
             ],
             "format": "int32"
+          },
+          "maxScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "criteria": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CriterionRequest"
+            }
+          },
+          "questions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/QuestionRequest"
+            }
           }
         }
       },
       "AssignmentSummary": {
         "required": [
           "id",
-          "classId",
-          "className",
-          "subjectId",
-          "subjectName",
-          "teacherId",
-          "teacherName",
+          "code",
+          "subject",
           "title",
           "instructions",
           "kind",
           "dueAt",
           "allowLate",
           "maxAttempts",
-          "studentIds",
           "maxScore",
           "criteria",
           "questions",
@@ -7766,25 +5402,10 @@
             "type": "string",
             "format": "uuid"
           },
-          "classId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "className": {
+          "code": {
             "type": "string"
           },
-          "subjectId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "subjectName": {
-            "type": "string"
-          },
-          "teacherId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "teacherName": {
+          "subject": {
             "type": "string"
           },
           "title": {
@@ -7813,16 +5434,6 @@
               "string"
             ],
             "format": "int32"
-          },
-          "studentIds": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
           },
           "maxScore": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -7875,63 +5486,6 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
-          }
-        }
-      },
-      "AssignmentView": {
-        "required": [
-          "id",
-          "classId",
-          "className",
-          "subjectId",
-          "subjectName",
-          "teacherId",
-          "teacherName",
-          "hoursPerWeek",
-          "placed"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "classId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "className": {
-            "type": "string"
-          },
-          "subjectId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "subjectName": {
-            "type": "string"
-          },
-          "teacherId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "teacherName": {
-            "type": "string"
-          },
-          "hoursPerWeek": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "placed": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
           }
         }
       },
@@ -8000,110 +5554,89 @@
           }
         }
       },
-      "AutoProposal": {
+      "CharacterItemView": {
         "required": [
-          "lessons",
-          "unplaced"
+          "id",
+          "slot",
+          "price",
+          "owned"
         ],
         "type": "object",
         "properties": {
-          "lessons": {
+          "id": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "price": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "owned": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CharacterLook": {
+        "required": [
+          "skin",
+          "hair",
+          "hairColor",
+          "outfit",
+          "accessory",
+          "background"
+        ],
+        "type": "object",
+        "properties": {
+          "skin": {
+            "type": "string"
+          },
+          "hair": {
+            "type": "string"
+          },
+          "hairColor": {
+            "type": "string"
+          },
+          "outfit": {
+            "type": "string"
+          },
+          "accessory": {
+            "type": "string"
+          },
+          "background": {
+            "type": "string"
+          }
+        }
+      },
+      "CharacterView": {
+        "required": [
+          "coins",
+          "look",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "coins": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "look": {
+            "$ref": "#/components/schemas/CharacterLook"
+          },
+          "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ProposedLesson"
+              "$ref": "#/components/schemas/CharacterItemView"
             }
-          },
-          "unplaced": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UnplacedHours"
-            }
-          }
-        }
-      },
-      "AutoRequest": {
-        "required": [
-          "days"
-        ],
-        "type": "object",
-        "properties": {
-          "days": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          }
-        }
-      },
-      "BellRequest": {
-        "required": [
-          "shift",
-          "number",
-          "startsAt",
-          "endsAt"
-        ],
-        "type": "object",
-        "properties": {
-          "shift": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "number": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "startsAt": {
-            "type": "string",
-            "format": "time"
-          },
-          "endsAt": {
-            "type": "string",
-            "format": "time"
-          }
-        }
-      },
-      "BellView": {
-        "required": [
-          "shift",
-          "number",
-          "startsAt",
-          "endsAt"
-        ],
-        "type": "object",
-        "properties": {
-          "shift": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "number": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "startsAt": {
-            "type": "string",
-            "format": "time"
-          },
-          "endsAt": {
-            "type": "string",
-            "format": "time"
           }
         }
       },
@@ -8440,347 +5973,6 @@
           }
         }
       },
-      "ClassCodeRequest": {
-        "required": [
-          "code"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "ClassCreatedResponse": {
-        "required": [
-          "id"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "ClassInviteCreatedResponse": {
-        "required": [
-          "id",
-          "code",
-          "kind",
-          "expiresAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "ClassInviteRequest": {
-        "required": [
-          "kind"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "ClassInviteView": {
-        "required": [
-          "id",
-          "kind",
-          "firstName",
-          "lastName",
-          "createdAt",
-          "expiresAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "firstName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "lastName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "ClassJoinResponse": {
-        "required": [
-          "status",
-          "classId"
-        ],
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string"
-          },
-          "classId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "ClassPreviewResponse": {
-        "required": [
-          "schoolName",
-          "className",
-          "kind",
-          "firstName",
-          "lastName"
-        ],
-        "type": "object",
-        "properties": {
-          "schoolName": {
-            "type": "string"
-          },
-          "className": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "firstName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "lastName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "ClassRequest": {
-        "required": [
-          "name",
-          "grade"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "grade": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          }
-        }
-      },
-      "ClassStat": {
-        "required": [
-          "name",
-          "grade",
-          "homeroomName",
-          "students",
-          "pendingRequests",
-          "openCodes"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "grade": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "homeroomName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "students": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "pendingRequests": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "openCodes": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          }
-        }
-      },
-      "ClassStudentView": {
-        "required": [
-          "userId",
-          "firstName",
-          "lastName",
-          "login",
-          "joinedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "login": {
-            "type": "string"
-          },
-          "joinedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "ClassView": {
-        "required": [
-          "id",
-          "name",
-          "grade",
-          "homeroomUserId",
-          "homeroomName",
-          "students",
-          "pendingRequests",
-          "createdAt",
-          "archivedAt",
-          "shift"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "grade": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "homeroomUserId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "homeroomName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "students": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "pendingRequests": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "archivedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "shift": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          }
-        }
-      },
       "CopyDocumentRequest": {
         "required": [
           "title"
@@ -8789,103 +5981,6 @@
         "properties": {
           "title": {
             "type": "string"
-          }
-        }
-      },
-      "CreateAssignmentRequest": {
-        "required": [
-          "classId",
-          "subjectId",
-          "title",
-          "instructions",
-          "kind",
-          "dueAt",
-          "allowLate",
-          "maxAttempts",
-          "studentIds"
-        ],
-        "type": "object",
-        "properties": {
-          "classId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "subjectId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "instructions": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "kind": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "dueAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "allowLate": {
-            "type": "boolean"
-          },
-          "maxAttempts": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "studentIds": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "maxScore": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "criteria": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/CriterionRequest"
-            }
-          },
-          "questions": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/QuestionRequest"
-            }
           }
         }
       },
@@ -9026,37 +6121,6 @@
               "string"
             ],
             "format": "date-time"
-          }
-        }
-      },
-      "CreateInviteRequest": {
-        "required": [
-          "role",
-          "email",
-          "permissions"
-        ],
-        "type": "object",
-        "properties": {
-          "role": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "email": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "permissions": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string"
-            }
           }
         }
       },
@@ -9203,20 +6267,6 @@
               "string"
             ],
             "format": "int32"
-          }
-        }
-      },
-      "DirectorKeyRequest": {
-        "required": [
-          "email"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },
@@ -10764,40 +7814,6 @@
           }
         }
       },
-      "GradeStat": {
-        "required": [
-          "grade",
-          "classes",
-          "students"
-        ],
-        "type": "object",
-        "properties": {
-          "grade": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "classes": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "students": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          }
-        }
-      },
       "GradeView": {
         "required": [
           "score",
@@ -10856,21 +7872,6 @@
           "publishedAt": {
             "type": "string",
             "format": "date-time"
-          }
-        }
-      },
-      "HomeroomRequest": {
-        "required": [
-          "userId"
-        ],
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
           }
         }
       },
@@ -10987,22 +7988,6 @@
           },
           "language": {
             "type": "string"
-          }
-        }
-      },
-      "HoursRequest": {
-        "required": [
-          "hoursPerWeek"
-        ],
-        "type": "object",
-        "properties": {
-          "hoursPerWeek": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
           }
         }
       },
@@ -11206,152 +8191,17 @@
           }
         }
       },
-      "ImportReport": {
+      "JoinAssignmentRequest": {
         "required": [
-          "kind",
-          "applied",
-          "ready",
-          "skipped",
-          "errors",
-          "newClasses",
-          "expiresAt",
-          "rows"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string"
-          },
-          "applied": {
-            "type": "boolean"
-          },
-          "ready": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "skipped": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "errors": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "newClasses": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "expiresAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "rows": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ImportRowView"
-            }
-          }
-        }
-      },
-      "ImportRowView": {
-        "required": [
-          "line",
-          "lastName",
-          "firstName",
-          "email",
-          "className",
-          "status",
-          "reason",
-          "newClass",
           "code"
         ],
         "type": "object",
         "properties": {
-          "line": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "email": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "className": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "status": {
-            "type": "string"
-          },
-          "reason": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "newClass": {
-            "type": "boolean"
-          },
           "code": {
             "type": [
               "null",
               "string"
             ]
-          }
-        }
-      },
-      "InviteCreatedResponse": {
-        "required": [
-          "id",
-          "code",
-          "role",
-          "expiresAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
@@ -11396,85 +8246,6 @@
             "format": "uuid"
           },
           "token": {
-            "type": "string"
-          }
-        }
-      },
-      "JoinPreviewResponse": {
-        "required": [
-          "organizationName",
-          "role"
-        ],
-        "type": "object",
-        "properties": {
-          "organizationName": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          }
-        }
-      },
-      "JoinRequest": {
-        "required": [
-          "code"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "JoinRequestView": {
-        "required": [
-          "id",
-          "userId",
-          "firstName",
-          "lastName",
-          "login",
-          "createdAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "login": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "JoinResponse": {
-        "required": [
-          "organizationId",
-          "role"
-        ],
-        "type": "object",
-        "properties": {
-          "organizationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "role": {
             "type": "string"
           }
         }
@@ -12328,125 +9099,6 @@
           }
         }
       },
-      "LessonRequest": {
-        "required": [
-          "assignmentId",
-          "day",
-          "number",
-          "roomId"
-        ],
-        "type": "object",
-        "properties": {
-          "assignmentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "day": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "number": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "roomId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          }
-        }
-      },
-      "LessonView": {
-        "required": [
-          "id",
-          "assignmentId",
-          "classId",
-          "className",
-          "subjectName",
-          "teacherId",
-          "teacherName",
-          "day",
-          "number",
-          "shift",
-          "roomId",
-          "roomName"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignmentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "classId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "className": {
-            "type": "string"
-          },
-          "subjectName": {
-            "type": "string"
-          },
-          "teacherId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "teacherName": {
-            "type": "string"
-          },
-          "day": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "number": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "shift": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "roomId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "roomName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
       "LibraryItemResponse": {
         "required": [
           "id",
@@ -12977,18 +9629,6 @@
           }
         }
       },
-      "MoveStudentRequest": {
-        "required": [
-          "toClassId"
-        ],
-        "type": "object",
-        "properties": {
-          "toClassId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
       "MyLibraryItem": {
         "required": [
           "id",
@@ -13035,304 +9675,6 @@
             ]
           },
           "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "MyOrganizationsResponse": {
-        "required": [
-          "memberships",
-          "requests"
-        ],
-        "type": "object",
-        "properties": {
-          "memberships": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrgMembershipView"
-            }
-          },
-          "requests": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrgRequestView"
-            }
-          }
-        }
-      },
-      "NameRequest": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "OrgAdminView": {
-        "required": [
-          "id",
-          "name",
-          "bin",
-          "legalAddress",
-          "status",
-          "reviewNote",
-          "requesterName",
-          "requesterEmail",
-          "createdAt",
-          "reviewedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "bin": {
-            "type": "string"
-          },
-          "legalAddress": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "reviewNote": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "requesterName": {
-            "type": "string"
-          },
-          "requesterEmail": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "reviewedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          }
-        }
-      },
-      "OrganizationRequest": {
-        "required": [
-          "name",
-          "bin",
-          "legalAddress"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "bin": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "legalAddress": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "OrganizationRequestResponse": {
-        "required": [
-          "id",
-          "status"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "type": "string"
-          }
-        }
-      },
-      "OrgInviteView": {
-        "required": [
-          "id",
-          "role",
-          "permissions",
-          "email",
-          "createdAt",
-          "expiresAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "role": {
-            "type": "string"
-          },
-          "permissions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "email": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "OrgMembershipView": {
-        "required": [
-          "organizationId",
-          "name",
-          "role",
-          "permissions",
-          "joinedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "organizationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          },
-          "permissions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "joinedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "OrgMemberView": {
-        "required": [
-          "id",
-          "userId",
-          "firstName",
-          "lastName",
-          "email",
-          "role",
-          "permissions",
-          "joinedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "email": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "role": {
-            "type": "string"
-          },
-          "permissions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "joinedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "OrgRequestView": {
-        "required": [
-          "id",
-          "name",
-          "bin",
-          "legalAddress",
-          "status",
-          "reviewNote",
-          "createdAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "bin": {
-            "type": "string"
-          },
-          "legalAddress": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "reviewNote": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
             "type": "string",
             "format": "date-time"
           }
@@ -13471,73 +9813,6 @@
               "string"
             ],
             "format": "date-time"
-          }
-        }
-      },
-      "PeriodRequest": {
-        "required": [
-          "name",
-          "startsOn",
-          "endsOn"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "startsOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "endsOn": {
-            "type": "string",
-            "format": "date"
-          }
-        }
-      },
-      "PeriodView": {
-        "required": [
-          "id",
-          "name",
-          "startsOn",
-          "endsOn"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "startsOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "endsOn": {
-            "type": "string",
-            "format": "date"
-          }
-        }
-      },
-      "PermissionsRequest": {
-        "required": [
-          "permissions"
-        ],
-        "type": "object",
-        "properties": {
-          "permissions": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string"
-            }
           }
         }
       },
@@ -13882,82 +10157,6 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
-          }
-        }
-      },
-      "ProposedLesson": {
-        "required": [
-          "assignmentId",
-          "classId",
-          "className",
-          "subjectName",
-          "teacherId",
-          "teacherName",
-          "day",
-          "number",
-          "shift",
-          "roomId",
-          "roomName"
-        ],
-        "type": "object",
-        "properties": {
-          "assignmentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "classId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "className": {
-            "type": "string"
-          },
-          "subjectName": {
-            "type": "string"
-          },
-          "teacherId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "teacherName": {
-            "type": "string"
-          },
-          "day": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "number": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "shift": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "roomId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "roomName": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },
@@ -14458,7 +10657,7 @@
           }
         }
       },
-      "RegisterTeacherRequest": {
+      "RegisterRequest": {
         "required": [
           "firstName",
           "lastName",
@@ -14485,6 +10684,12 @@
               "null",
               "string"
             ]
+          },
+          "role": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -14499,36 +10704,6 @@
               "null",
               "string"
             ]
-          }
-        }
-      },
-      "ReviewRequest": {
-        "required": [
-          "note"
-        ],
-        "type": "object",
-        "properties": {
-          "note": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "RoomView": {
-        "required": [
-          "id",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
           }
         }
       },
@@ -14567,152 +10742,6 @@
               "null",
               "string"
             ]
-          }
-        }
-      },
-      "ScheduleSettings": {
-        "required": [
-          "periods",
-          "bells",
-          "rooms",
-          "subjects"
-        ],
-        "type": "object",
-        "properties": {
-          "periods": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PeriodView"
-            }
-          },
-          "bells": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BellView"
-            }
-          },
-          "rooms": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RoomView"
-            }
-          },
-          "subjects": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SubjectView"
-            }
-          }
-        }
-      },
-      "SchoolAnalytics": {
-        "required": [
-          "name",
-          "generatedAt",
-          "directors",
-          "deputies",
-          "teachers",
-          "pendingStaffInvites",
-          "activeClasses",
-          "archivedClasses",
-          "students",
-          "pendingRequests",
-          "openStudentCodes",
-          "grades",
-          "classes"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "generatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "directors": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "deputies": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "teachers": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "pendingStaffInvites": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "activeClasses": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "archivedClasses": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "students": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "pendingRequests": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "openStudentCodes": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "grades": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GradeStat"
-            }
-          },
-          "classes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ClassStat"
-            }
           }
         }
       },
@@ -14761,22 +10790,6 @@
           },
           "current": {
             "type": "boolean"
-          }
-        }
-      },
-      "ShiftRequest": {
-        "required": [
-          "shift"
-        ],
-        "type": "object",
-        "properties": {
-          "shift": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
           }
         }
       },
@@ -15076,8 +11089,7 @@
           "id",
           "title",
           "kind",
-          "subjectName",
-          "className",
+          "subject",
           "teacherName",
           "dueAt",
           "allowLate",
@@ -15100,10 +11112,7 @@
           "kind": {
             "type": "string"
           },
-          "subjectName": {
-            "type": "string"
-          },
-          "className": {
+          "subject": {
             "type": "string"
           },
           "teacherName": {
@@ -15160,111 +11169,19 @@
           }
         }
       },
-      "StudentClassView": {
-        "required": [
-          "classId",
-          "className",
-          "schoolName",
-          "status",
-          "since"
-        ],
-        "type": "object",
-        "properties": {
-          "classId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "className": {
-            "type": "string"
-          },
-          "schoolName": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "since": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "StudentRegisterRequest": {
-        "required": [
-          "code",
-          "firstName",
-          "lastName",
-          "login",
-          "password",
-          "locale"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "firstName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "lastName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "login": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "password": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "locale": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "SubjectRequest": {
-        "required": [
-          "name",
-          "roomId"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "roomId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          }
-        }
-      },
-      "SubjectView": {
+      "StudentGameView": {
         "required": [
           "id",
-          "name",
-          "roomId"
+          "title",
+          "type",
+          "state",
+          "nickname",
+          "playedAt",
+          "score",
+          "correct",
+          "questions",
+          "rank",
+          "players"
         ],
         "type": "object",
         "properties": {
@@ -15272,15 +11189,61 @@
             "type": "string",
             "format": "uuid"
           },
-          "name": {
+          "title": {
             "type": "string"
           },
-          "roomId": {
+          "type": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "playedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
-              "null",
+              "integer",
               "string"
             ],
-            "format": "uuid"
+            "format": "int32"
+          },
+          "correct": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "questions": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rank": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "players": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -15576,17 +11539,6 @@
           }
         }
       },
-      "TemporaryPasswordResponse": {
-        "required": [
-          "password"
-        ],
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string"
-          }
-        }
-      },
       "TicketQuestion": {
         "required": [
           "number",
@@ -15723,195 +11675,6 @@
           },
           "language": {
             "type": "string"
-          }
-        }
-      },
-      "UnavailabilityRequest": {
-        "required": [
-          "day",
-          "startsAt",
-          "endsAt"
-        ],
-        "type": "object",
-        "properties": {
-          "day": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "startsAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          },
-          "endsAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          }
-        }
-      },
-      "UnavailabilityView": {
-        "required": [
-          "teacherId",
-          "day",
-          "startsAt",
-          "endsAt"
-        ],
-        "type": "object",
-        "properties": {
-          "teacherId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "day": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "startsAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          },
-          "endsAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          }
-        }
-      },
-      "UnplacedHours": {
-        "required": [
-          "assignmentId",
-          "className",
-          "subjectName",
-          "teacherName",
-          "hours"
-        ],
-        "type": "object",
-        "properties": {
-          "assignmentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "className": {
-            "type": "string"
-          },
-          "subjectName": {
-            "type": "string"
-          },
-          "teacherName": {
-            "type": "string"
-          },
-          "hours": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          }
-        }
-      },
-      "UpdateAssignmentRequest": {
-        "required": [
-          "title",
-          "instructions",
-          "kind",
-          "dueAt",
-          "allowLate",
-          "maxAttempts",
-          "studentIds"
-        ],
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "instructions": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "kind": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "dueAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "allowLate": {
-            "type": "boolean"
-          },
-          "maxAttempts": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "studentIds": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "maxScore": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "criteria": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/CriterionRequest"
-            }
-          },
-          "questions": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/QuestionRequest"
-            }
           }
         }
       },
@@ -16163,19 +11926,13 @@
       "name": "Billing"
     },
     {
-      "name": "Organizations"
-    },
-    {
       "name": "Games"
     },
     {
-      "name": "Classes"
-    },
-    {
-      "name": "Schedule"
-    },
-    {
       "name": "Assignments"
+    },
+    {
+      "name": "Student"
     }
   ]
 }

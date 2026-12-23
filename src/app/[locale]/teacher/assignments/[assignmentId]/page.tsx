@@ -2,20 +2,21 @@ import { Download } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AssignmentShare } from "@/components/assignments/assignment-share";
 import { AiCheck } from "@/components/assignments/ai-check";
 import { GradeCard } from "@/components/assignments/grade-card";
 import { QuizReview } from "@/components/assignments/quiz-answers";
-import { AssignmentForm, DeleteAssignment, GradeForm, PublishAuto, ReturnForm } from "@/components/org/assignment-forms";
+import { AssignmentForm, DeleteAssignment, GradeForm, PublishAuto, ReturnForm } from "@/components/assignments/assignment-forms";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getGeneration, getMe, getMyOrganizations, getOrgAssignment, getSubmission, getSubmissions } from "@/lib/api/server";
+import { getAssignment, getGeneration, getMe, getSubmission, getSubmissions } from "@/lib/api/server";
 import { isManual, toAnswers, toQuestion } from "@/lib/assignment-quiz";
 import { aiSuggestion, fileSize } from "@/lib/assignments";
 import { fmt, formatDateTime } from "@/lib/format";
 
-type Props = PageProps<"/[locale]/teacher/school/[orgId]/assignments/[assignmentId]">;
+type Props = PageProps<"/[locale]/teacher/assignments/[assignmentId]">;
 
-/** Задание (ADR-0089): кто сдал, работа ученика и файлы, возврат на доработку; автор меняет и удаляет задание. */
+/** Задание (ADR-0089, ADR-0095): ссылка и код, кто сдал, работа ученика и файлы, возврат на доработку; автор меняет и удаляет задание. */
 export default async function AssignmentPage({ params, searchParams }: Props) {
   const { t } = await getDictionary();
   return (
@@ -36,25 +37,23 @@ const statusClass: Record<string, string> = {
 async function Assignment({ params, searchParams }: { params: Props["params"]; searchParams: Props["searchParams"] }) {
   const { locale, t } = await getDictionary();
   const a = t.assignments;
-  const { orgId, assignmentId } = await params;
+  const { assignmentId } = await params;
   const query = await searchParams;
-  const self = `/${locale}/teacher/school/${orgId}/assignments/${assignmentId}`;
-  const [mine, me] = await Promise.all([getMyOrganizations(), getMe()]);
-  if (!mine.ok || !me.ok) {
-    if ((!mine.ok && mine.reason === "unauthorized") || (!me.ok && me.reason === "unauthorized")) redirect(`/${locale}/login?next=${self}`);
+  const self = `/${locale}/teacher/assignments/${assignmentId}`;
+  const me = await getMe();
+  if (!me.ok) {
+    if (me.reason === "unauthorized") redirect(`/${locale}/login?next=${self}`);
     return <StatePanel variant="error" title={t.auth.errors.unavailable} />;
   }
-  if (!mine.data.memberships.some((m) => m.organizationId === orgId)) notFound();
 
-  const [assignment, rows] = await Promise.all([getOrgAssignment(orgId, assignmentId), getSubmissions(orgId, assignmentId)]);
+  const [assignment, rows] = await Promise.all([getAssignment(assignmentId), getSubmissions(assignmentId)]);
   if (!assignment.ok || !rows.ok) {
     if (assignment.ok === false && assignment.status === 404) notFound();
     return <StatePanel variant="error" title={t.auth.errors.unavailable} />;
   }
   const x = assignment.data;
-  const owner = x.teacherId === me.data.id;
   const studentId = typeof query.student === "string" && rows.data.some((r) => r.studentId === query.student) ? query.student : null;
-  const work = studentId ? await getSubmission(orgId, assignmentId, studentId) : null;
+  const work = studentId ? await getSubmission(assignmentId, studentId) : null;
   const maxScore = Number(x.maxScore);
   const criteria = x.criteria.map((c) => ({ name: c.name, maxPoints: Number(c.maxPoints) }));
   const questions = x.questions.map(toQuestion);
@@ -66,7 +65,7 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
   const last = submission?.grades[0];
   // Оценка за эту же сдачу — её исправляют; за прошлую — ставят новую.
   const current = submission?.status === "reviewed" && last ? { points: last.criteria.map((c) => Number(c.points)), score: Number(last.score), comment: last.comment } : null;
-  const gradable = owner && (submission?.status === "submitted" || submission?.status === "reviewed");
+  const gradable = submission?.status === "submitted" || submission?.status === "reviewed";
   const check = gradable && submission?.aiCheck ? await getGeneration(submission.aiCheck) : null;
   const generation = check?.ok ? check.data : null;
   const ai = aiSuggestion(generation?.assessmentCheck);
@@ -77,12 +76,12 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
 
   return (
     <div className="space-y-8" data-testid="assignment-page">
-      <Link className="text-sm text-primary underline-offset-4 hover:underline" href={`/${locale}/teacher/school/${orgId}/assignments`}>
+      <Link className="text-sm text-primary underline-offset-4 hover:underline" href={`/${locale}/teacher/assignments`}>
         {a.backToList}
       </Link>
       <div className="space-y-2 border border-border bg-card p-5">
         <p className="text-sm text-muted-foreground">
-          {x.className} · {x.subjectName} · {kinds[x.kind] ?? x.kind}
+          {x.subject} · {kinds[x.kind] ?? x.kind}
         </p>
         <h1 className="text-3xl font-bold tracking-tight">{x.title}</h1>
         <p className="text-sm text-muted-foreground">
@@ -92,11 +91,14 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
         {x.instructions ? <p className="whitespace-pre-wrap pt-2">{x.instructions}</p> : null}
       </div>
 
+      <AssignmentShare t={a.share} locale={locale} code={x.code} />
+
       <section className="space-y-3" aria-labelledby="rows-title">
         <h2 id="rows-title" className="text-xl font-semibold">
           {a.columns.submitted}: {fmt(a.submittedOf, { n: String(x.submitted), total: String(x.recipients) })}
         </h2>
-        <div className="relative overflow-x-auto border border-border bg-card">
+        {rows.data.length === 0 ? <StatePanel variant="empty" title={a.nobody} /> : null}
+        <div className="relative overflow-x-auto border border-border bg-card" hidden={rows.data.length === 0}>
           <table className="w-full min-w-[640px] text-sm" data-testid="submissions-table">
             <thead>
               <tr>
@@ -141,7 +143,7 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
             </tbody>
           </table>
         </div>
-        {owner && allAuto ? <PublishAuto t={a} orgId={orgId} assignmentId={assignmentId} count={waiting} /> : null}
+        {allAuto ? <PublishAuto t={a} assignmentId={assignmentId} count={waiting} /> : null}
       </section>
 
       {work ? (
@@ -171,7 +173,7 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                       <ul className="space-y-1">
                         {work.data.files.map((f) => (
                           <li key={f.id}>
-                            <a className="inline-flex min-h-10 items-center gap-2 text-primary underline-offset-4 hover:underline" href={`/api/v1/organizations/${orgId}/assignments/${assignmentId}/files/${f.id}`} download={f.fileName}>
+                            <a className="inline-flex min-h-10 items-center gap-2 text-primary underline-offset-4 hover:underline" href={`/api/v1/assignments/${assignmentId}/files/${f.id}`} download={f.fileName}>
                               <Download className="size-4" aria-hidden />
                               {f.fileName} <span className="text-xs text-muted-foreground">({fileSize(Number(f.sizeBytes), locale)})</span>
                             </a>
@@ -209,7 +211,7 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                       t={a}
                       errors={t.quiz.errors}
                       locale={locale}
-                      orgId={orgId}
+                     
                       assignmentId={assignmentId}
                       studentId={work.data.studentId}
                       version={Number(work.data.version)}
@@ -224,7 +226,7 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                         // Новый черновик AI — форма заново, с его баллами.
                         key={ai && !current ? generation?.id : "manual"}
                         t={a}
-                        orgId={orgId}
+                       
                         assignmentId={assignmentId}
                         studentId={work.data.studentId}
                         version={Number(work.data.version)}
@@ -239,7 +241,7 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
                   {gradable ? (
                     <div className="space-y-2 border-t border-border pt-4">
                       <h3 className="font-semibold">{a.returnTitle}</h3>
-                      <ReturnForm t={a} orgId={orgId} assignmentId={assignmentId} studentId={work.data.studentId} />
+                      <ReturnForm t={a} assignmentId={assignmentId} studentId={work.data.studentId} />
                     </div>
                   ) : null}
                 </>
@@ -249,22 +251,20 @@ async function Assignment({ params, searchParams }: { params: Props["params"]; s
         </section>
       ) : null}
 
-      {owner ? (
-        <section className="space-y-4 border border-border bg-card p-5" aria-labelledby="edit-title">
-          <h2 id="edit-title" className="text-xl font-semibold">
-            {a.edit}
-          </h2>
-          <AssignmentForm
-            t={a}
-            quizLabels={t.quiz}
-            locale={locale}
-            orgId={orgId}
-            assignmentId={assignmentId}
-            initial={{ title: x.title, instructions: x.instructions, kind: x.kind, dueAt: x.dueAt ?? null, allowLate: x.allowLate, maxAttempts: Number(x.maxAttempts), studentIds: x.studentIds ?? null, maxScore, criteria, graded: Number(x.graded) > 0, questions, started: rows.data.some((r) => r.status !== "new") }}
-          />
-          {Number(x.submitted) === 0 ? <DeleteAssignment t={a} orgId={orgId} assignmentId={assignmentId} listHref={`/${locale}/teacher/school/${orgId}/assignments`} /> : null}
-        </section>
-      ) : null}
+      <section className="space-y-4 border border-border bg-card p-5" aria-labelledby="edit-title">
+        <h2 id="edit-title" className="text-xl font-semibold">
+          {a.edit}
+        </h2>
+        <AssignmentForm
+          t={a}
+          quizLabels={t.quiz}
+          locale={locale}
+         
+          assignmentId={assignmentId}
+          initial={{ subject: x.subject, title: x.title, instructions: x.instructions, kind: x.kind, dueAt: x.dueAt ?? null, allowLate: x.allowLate, maxAttempts: Number(x.maxAttempts), maxScore, criteria, graded: Number(x.graded) > 0, questions, started: rows.data.some((r) => r.status !== "new") }}
+        />
+        {Number(x.submitted) === 0 ? <DeleteAssignment t={a} assignmentId={assignmentId} listHref={`/${locale}/teacher/assignments`} /> : null}
+      </section>
     </div>
   );
 }

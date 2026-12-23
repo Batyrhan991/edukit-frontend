@@ -23,6 +23,7 @@ export async function verifyLink(email: string): Promise<string> {
 export async function signedInTeacher(page: Page, tag: string) {
   const email = `e2e-${tag}-${Date.now()}-${test.info().project.name}@school.test`;
   await page.goto("/ru/register");
+  await page.getByLabel("Я учитель").check();
   await page.getByLabel("Имя", { exact: true }).fill("Тест");
   await page.getByLabel("Фамилия").fill("Учитель");
   await page.getByLabel("Электронная почта").fill(email);

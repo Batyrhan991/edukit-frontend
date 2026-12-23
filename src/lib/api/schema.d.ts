@@ -30,8 +30,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Регистрация учителя по email. Ответ одинаковый для нового и существующего email. */
-        post: operations["RegisterTeacher"];
+        /** Регистрация учителя или ученика (role) по email. Ответ одинаковый для нового и существующего email. */
+        post: operations["Register"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1062,23 +1062,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{id}/import/{kind}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** kind = teachers (Фамилия, Имя, Почта) или students (Фамилия, Имя, Класс); поле file — XLSX или CSV до 1 МБ, до 1 000 строк. Аккаунты не создаются — личные коды. */
-        post: operations["ImportRoster"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth/mfa/verify": {
         parameters: {
             query?: never;
@@ -1454,828 +1437,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/mine": {
+    "/api/v1/assignments": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Мои учреждения (с ролью) и мои заявки на рассмотрении или отклонённые. */
-        get: operations["MyOrganizations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Заявка директора: название, БИН (12 цифр с контрольной), юридический адрес. Одна заявка на рассмотрении. */
-        post: operations["RequestOrganization"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/join/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Куда и кем приглашает код — до вступления. */
-        post: operations["PreviewOrganizationInvite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/join": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Вступить по одноразовому коду. Роль и учреждение задаёт приглашение, не клиент. */
-        post: operations["JoinOrganization"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/members": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Сотрудники: директор и завуч. */
-        get: operations["OrganizationMembers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/members/{memberId}/permissions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Галочки завуча — только директор. */
-        put: operations["SetDeputyPermissions"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/members/{memberId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Убрать сотрудника из учреждения: директор — любого кроме себя, завуч с правом приглашать — учителя. */
-        delete: operations["RemoveOrganizationMember"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/invites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Действующие приглашения (без кодов). */
-        get: operations["OrganizationInvites"];
-        put?: never;
-        /** Приглашение учителя (директор или завуч с правом) или завуча с галочками (директор). Код — один раз в ответе, срок 7 дней. */
-        post: operations["CreateOrganizationInvite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/invites/{inviteId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["RevokeOrganizationInvite"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/organizations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** status=pending (по умолчанию), active или rejected. */
-        get: operations["AdminOrganizations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/organizations/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Одобрить: заявитель становится директором. */
-        post: operations["ApproveOrganization"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/organizations/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Отклонить с причиной (видна заявителю). */
-        post: operations["RejectOrganization"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/organizations/{id}/director-key": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Одноразовый ключ директора (смена директора). Прежний директор становится учителем; старые ключи гаснут. */
-        post: operations["IssueDirectorKey"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Классы: директор и завуч видят все, учитель — где он классный руководитель. archived=true — архив. */
-        get: operations["OrganizationClasses"];
-        put?: never;
-        /** Новый класс — директор или завуч с галочкой «классы». */
-        post: operations["CreateClass"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["UpdateClass"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/homeroom": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Классный руководитель (сотрудник учреждения) или null — директор или завуч с галочкой «руководители». */
-        put: operations["SetClassHomeroom"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/archive": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** В архив (ученики выходят, коды и заявки гаснут, история остаётся) или обратно. */
-        post: operations["ArchiveClass"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/students": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ClassStudents"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/students/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Убрать из класса: аккаунт и работы ученика остаются. */
-        delete: operations["RemoveClassStudent"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/students/{userId}/move": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Перевод в другой класс этого учреждения — директор или завуч с галочкой «классы». */
-        post: operations["MoveClassStudent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/students/{userId}/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Временный пароль ученику (один раз в ответе); все его входы завершаются. */
-        post: operations["ResetStudentPassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/invites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Действующие коды (без самих кодов). */
-        get: operations["ClassInvites"];
-        put?: never;
-        /** personal — одноразовый код на 7 дней, сразу в класс; shared — общий QR на 30 дней, заявка (прежний общий гаснет). */
-        post: operations["CreateClassInvite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/invites/{inviteId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["RevokeClassInvite"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Заявки по общему QR. */
-        get: operations["ClassJoinRequests"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/requests/{requestId}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ApproveClassJoinRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/classes/{classId}/requests/{requestId}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["RejectClassJoinRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/classes/join/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Школа и класс по коду — до вступления, без входа. */
-        post: operations["PreviewClassCode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/classes/join/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Новый ученик по коду класса: имя, фамилия, свой логин и пароль, без почты. Ставит cookie сессии. */
-        post: operations["RegisterStudent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/classes/join": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Ученик со своим аккаунтом вступает по коду. */
-        post: operations["JoinClass"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/classes/mine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Классы ученика и его заявки. */
-        get: operations["MyClasses"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Периоды, звонки обеих смен, кабинеты и предметы. */
-        get: operations["ScheduleSettings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/periods": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Весь список периодов (до 12, без пересечений). */
-        put: operations["ReplacePeriods"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/bells": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Все звонки обеих смен; убрать занятый урок нельзя (409 schedule.in_use). */
-        put: operations["ReplaceBells"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/rooms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CreateRoom"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/rooms/{roomId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["RenameRoom"];
-        post?: never;
-        delete: operations["DeleteRoom"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/subjects": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CreateSubject"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/subjects/{subjectId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** roomId — спецкабинет: уроки предмета только в нём. */
-        put: operations["UpdateSubject"];
-        post?: never;
-        delete: operations["DeleteSubject"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/classes/{classId}/shift": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Смена класса (1 или 2), пока у класса нет уроков. */
-        put: operations["SetClassShift"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/assignments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Нагрузка: classId или teacherId — фильтр; placed — сколько уроков уже стоит. */
-        get: operations["TeachingAssignments"];
-        put?: never;
-        post: operations["CreateTeachingAssignment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/assignments/{assignmentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Часы в неделю, не меньше уже поставленных уроков. */
-        put: operations["SetAssignmentHours"];
-        post?: never;
-        /** Вместе с её уроками. */
-        delete: operations["DeleteTeachingAssignment"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/lessons": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Уроки недели: фильтр classId, teacherId или roomId. */
-        get: operations["ScheduleLessons"];
-        put?: never;
-        /** Поставить урок нагрузки: накладка класса/учителя/кабинета — 409 schedule.conflict со списком conflicts. */
-        post: operations["PlaceLesson"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/lessons/{lessonId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["RemoveLesson"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/unavailability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Когда учителя не могут вести уроки (все учителя учреждения). */
-        get: operations["TeacherUnavailability"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/teachers/{teacherId}/unavailability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Весь список «не может» учителя: день целиком или промежуток времени. */
-        put: operations["ReplaceTeacherUnavailability"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/auto": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Автоподбор: недостающие часы без накладок и «не может»; ничего не записывает — предложение и «не поместилось». */
-        post: operations["ProposeSchedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/schedule/auto/apply": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Утвердить предложение целиком; если расписание успело измениться — 409 schedule.stale и ничего не записано. */
-        post: operations["ApplySchedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/analytics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Школа в цифрах: сотрудники, классы, ученики, ожидающие заявки и коды. */
-        get: operations["SchoolAnalytics"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/analytics.xlsx": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** То же в Excel (locale — kk, ru, en). */
-        get: operations["ExportSchoolAnalytics"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/organizations/{id}/assignments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Задания: учитель — свои, директор и завуч с «классами» — все; classId — фильтр. */
+        /** Свои задания учителя, сначала новые. */
         get: operations["Assignments"];
         put?: never;
-        /** Только по своей нагрузке (класс × предмет), иначе 403 assignments.no_load. */
+        /** Новое задание; код для учеников — в ответе GET. */
         post: operations["CreateAssignment"];
         delete?: never;
         options?: never;
@@ -2283,7 +1455,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{id}/assignments/{assignmentId}": {
+    "/api/v1/assignments/{assignmentId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2291,7 +1463,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["Assignment"];
-        /** Только автор; класс и предмет не меняются. */
+        /** Только автор; код не меняется. */
         put: operations["UpdateAssignment"];
         post?: never;
         /** Только автор и пока никто не сдал (409 assignments.has_submissions). */
@@ -2301,14 +1473,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions": {
+    "/api/v1/assignments/{assignmentId}/submissions": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Все получатели: status new/in_progress/submitted/returned/reviewed, late — сдано после срока. */
+        /** Все, кто открыл задание по коду: status new/in_progress/submitted/returned/reviewed, late — сдано после срока. */
         get: operations["AssignmentSubmissions"];
         put?: never;
         post?: never;
@@ -2318,7 +1490,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}": {
+    "/api/v1/assignments/{assignmentId}/submissions/{studentId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2335,7 +1507,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/grade": {
+    "/api/v1/assignments/{assignmentId}/submissions/{studentId}/grade": {
         parameters: {
             query?: never;
             header?: never;
@@ -2344,7 +1516,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Опубликовать оценку (только автор по своей нагрузке); исправление за ту же сдачу — с причиной, прежняя остаётся в истории. */
+        /** Опубликовать оценку (только автор); исправление за ту же сдачу — с причиной, прежняя остаётся в истории. */
         post: operations["GradeSubmission"];
         delete?: never;
         options?: never;
@@ -2352,7 +1524,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/publish-auto": {
+    "/api/v1/assignments/{assignmentId}/publish-auto": {
         parameters: {
             query?: never;
             header?: never;
@@ -2369,7 +1541,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/ai-check": {
+    "/api/v1/assignments/{assignmentId}/submissions/{studentId}/ai-check": {
         parameters: {
             query?: never;
             header?: never;
@@ -2378,7 +1550,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** AI-проверка сданной работы (только автор по своей нагрузке): 1 кредит, с фото — 2; черновик оценки видит только учитель, публикует он же. Заголовок Idempotency-Key. */
+        /** AI-проверка сданной работы (только автор): 1 кредит, с фото — 2; черновик оценки видит только учитель, публикует он же. Заголовок Idempotency-Key. */
         post: operations["AiCheckSubmission"];
         delete?: never;
         options?: never;
@@ -2386,7 +1558,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}/return": {
+    "/api/v1/assignments/{assignmentId}/submissions/{studentId}/return": {
         parameters: {
             query?: never;
             header?: never;
@@ -2403,7 +1575,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{id}/assignments/{assignmentId}/files/{fileId}": {
+    "/api/v1/assignments/{assignmentId}/files/{fileId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2430,6 +1602,23 @@ export interface paths {
         get: operations["MyAssignments"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Открыть задание по коду учителя; повторно — то же задание. Неизвестный код — 404 assignments.code_not_found. */
+        post: operations["JoinAssignment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2603,6 +1792,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/student/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** История игр за 30 дней: только сыгранные под своим аккаунтом. */
+        get: operations["MyGames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/character": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Монеты, вид персонажа и каталог вещей; начисляет монеты за новые игры и сданные задания. */
+        get: operations["MyCharacter"];
+        /** Сохранить вид; неоткрытая вещь — 409 character.not_owned. */
+        put: operations["SaveCharacter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/character/items/{itemId}/buy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Открыть вещь за монеты; не хватает — 409 character.not_enough_coins. */
+        post: operations["BuyCharacterItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -2652,12 +1893,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Только главный администратор, иначе 403 admin.chief_only. */
+        get: operations["GetAdmins"];
+        put?: never;
+        /** Сделать администратором учителя с подтверждённой почтой; он входит заново и настраивает двухэтапный вход. */
+        post: operations["AppointAdmin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/admins/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Снять администратора: снова учитель, все его входы завершаются. */
+        delete: operations["RemoveAdmin"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         AddMemoryRequest: {
             text: string;
+        };
+        AdminMemberResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: null | string;
+            chief: boolean;
+            mfa: boolean;
         };
         AdminOverviewResponse: {
             /** Format: int32 */
@@ -2668,6 +1952,7 @@ export interface components {
             platformAdmins: number | string;
             /** Format: int32 */
             usersWithMfa: number | string;
+            chief: boolean;
             features: {
                 [key: string]: boolean;
             };
@@ -2705,20 +1990,8 @@ export interface components {
             choices: null | (number | string)[];
             texts: null | string[];
         };
-        ApplyLessonRequest: {
-            /** Format: uuid */
-            assignmentId: string;
-            /** Format: int32 */
-            day: number | string;
-            /** Format: int32 */
-            number: number | string;
-        };
-        ApplyResponse: {
-            /** Format: int32 */
-            placed: number | string;
-        };
-        ArchiveRequest: {
-            archived: boolean;
+        AppointAdminRequest: {
+            email: null | string;
         };
         AssessmentCheckResult: {
             parts: components["schemas"]["CheckPart"][];
@@ -2730,27 +2003,25 @@ export interface components {
             warnings: string[];
         };
         AssignmentRequest: {
-            /** Format: uuid */
-            classId: string;
-            /** Format: uuid */
-            subjectId: string;
-            /** Format: uuid */
-            teacherId: string;
+            subject: null | string;
+            title: null | string;
+            instructions: null | string;
+            kind: null | string;
+            /** Format: date-time */
+            dueAt: null | string;
+            allowLate: boolean;
             /** Format: int32 */
-            hoursPerWeek: number | string;
+            maxAttempts: number | string;
+            /** Format: int32 */
+            maxScore?: null | number | string;
+            criteria?: null | components["schemas"]["CriterionRequest"][];
+            questions?: null | components["schemas"]["QuestionRequest"][];
         };
         AssignmentSummary: {
             /** Format: uuid */
             id: string;
-            /** Format: uuid */
-            classId: string;
-            className: string;
-            /** Format: uuid */
-            subjectId: string;
-            subjectName: string;
-            /** Format: uuid */
-            teacherId: string;
-            teacherName: string;
+            code: string;
+            subject: string;
             title: string;
             instructions: string;
             kind: string;
@@ -2759,7 +2030,6 @@ export interface components {
             allowLate: boolean;
             /** Format: int32 */
             maxAttempts: number | string;
-            studentIds: null | string[];
             /** Format: int32 */
             maxScore: number | string;
             criteria: components["schemas"]["Criterion"][];
@@ -2774,23 +2044,6 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
-        };
-        AssignmentView: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            classId: string;
-            className: string;
-            /** Format: uuid */
-            subjectId: string;
-            subjectName: string;
-            /** Format: uuid */
-            teacherId: string;
-            teacherName: string;
-            /** Format: int32 */
-            hoursPerWeek: number | string;
-            /** Format: int32 */
-            placed: number | string;
         };
         AuditEntryResponse: {
             /** Format: uuid */
@@ -2810,33 +2063,26 @@ export interface components {
         AuthProvidersResponse: {
             google: boolean;
         };
-        AutoProposal: {
-            lessons: components["schemas"]["ProposedLesson"][];
-            unplaced: components["schemas"]["UnplacedHours"][];
+        CharacterItemView: {
+            id: string;
+            slot: string;
+            /** Format: int32 */
+            price: number | string;
+            owned: boolean;
         };
-        AutoRequest: {
-            /** Format: int32 */
-            days: number | string;
+        CharacterLook: {
+            skin: string;
+            hair: string;
+            hairColor: string;
+            outfit: string;
+            accessory: string;
+            background: string;
         };
-        BellRequest: {
+        CharacterView: {
             /** Format: int32 */
-            shift: number | string;
-            /** Format: int32 */
-            number: number | string;
-            /** Format: time */
-            startsAt: string;
-            /** Format: time */
-            endsAt: string;
-        };
-        BellView: {
-            /** Format: int32 */
-            shift: number | string;
-            /** Format: int32 */
-            number: number | string;
-            /** Format: time */
-            startsAt: string;
-            /** Format: time */
-            endsAt: string;
+            coins: number | string;
+            look: components["schemas"]["CharacterLook"];
+            items: components["schemas"]["CharacterItemView"][];
         };
         ChatAnswer: {
             text: string;
@@ -2919,114 +2165,8 @@ export interface components {
             points: number | string;
             reasoning: string;
         };
-        ClassCodeRequest: {
-            code: null | string;
-        };
-        ClassCreatedResponse: {
-            /** Format: uuid */
-            id: string;
-        };
-        ClassInviteCreatedResponse: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            kind: string;
-            /** Format: date-time */
-            expiresAt: string;
-        };
-        ClassInviteRequest: {
-            kind: null | string;
-        };
-        ClassInviteView: {
-            /** Format: uuid */
-            id: string;
-            kind: string;
-            firstName: null | string;
-            lastName: null | string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            expiresAt: string;
-        };
-        ClassJoinResponse: {
-            status: string;
-            /** Format: uuid */
-            classId: string;
-        };
-        ClassPreviewResponse: {
-            schoolName: string;
-            className: string;
-            kind: string;
-            firstName: null | string;
-            lastName: null | string;
-        };
-        ClassRequest: {
-            name: null | string;
-            /** Format: int32 */
-            grade: null | number | string;
-        };
-        ClassStat: {
-            name: string;
-            /** Format: int32 */
-            grade: number | string;
-            homeroomName: null | string;
-            /** Format: int32 */
-            students: number | string;
-            /** Format: int32 */
-            pendingRequests: number | string;
-            /** Format: int32 */
-            openCodes: number | string;
-        };
-        ClassStudentView: {
-            /** Format: uuid */
-            userId: string;
-            firstName: string;
-            lastName: string;
-            login: string;
-            /** Format: date-time */
-            joinedAt: string;
-        };
-        ClassView: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** Format: int32 */
-            grade: number | string;
-            /** Format: uuid */
-            homeroomUserId: null | string;
-            homeroomName: null | string;
-            /** Format: int32 */
-            students: number | string;
-            /** Format: int32 */
-            pendingRequests: number | string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            archivedAt: null | string;
-            /** Format: int32 */
-            shift: number | string;
-        };
         CopyDocumentRequest: {
             title: string;
-        };
-        CreateAssignmentRequest: {
-            /** Format: uuid */
-            classId: string;
-            /** Format: uuid */
-            subjectId: string;
-            title: null | string;
-            instructions: null | string;
-            kind: null | string;
-            /** Format: date-time */
-            dueAt: null | string;
-            allowLate: boolean;
-            /** Format: int32 */
-            maxAttempts: number | string;
-            studentIds: null | string[];
-            /** Format: int32 */
-            maxScore?: null | number | string;
-            criteria?: null | components["schemas"]["CriterionRequest"][];
-            questions?: null | components["schemas"]["QuestionRequest"][];
         };
         CreateConversationRequest: {
             title: null | string;
@@ -3058,11 +2198,6 @@ export interface components {
             teamChoice?: null | boolean;
             /** Format: date-time */
             homeworkUntil?: null | string;
-        };
-        CreateInviteRequest: {
-            role: null | string;
-            email: null | string;
-            permissions: null | string[];
         };
         CreditBalanceResponse: {
             /** Format: int32 */
@@ -3098,9 +2233,6 @@ export interface components {
             maxPoints: number | string;
             /** Format: int32 */
             points: number | string;
-        };
-        DirectorKeyRequest: {
-            email: null | string;
         };
         DocumentListItem: {
             /** Format: uuid */
@@ -3446,14 +2578,6 @@ export interface components {
             comment: null | string;
             reason: null | string;
         };
-        GradeStat: {
-            /** Format: int32 */
-            grade: number | string;
-            /** Format: int32 */
-            classes: number | string;
-            /** Format: int32 */
-            students: number | string;
-        };
         GradeView: {
             /** Format: int32 */
             score: number | string;
@@ -3467,10 +2591,6 @@ export interface components {
             teacherName: string;
             /** Format: date-time */
             publishedAt: string;
-        };
-        HomeroomRequest: {
-            /** Format: uuid */
-            userId: null | string;
         };
         HomeworkDocument: {
             title: string;
@@ -3496,10 +2616,6 @@ export interface components {
             tasksPerLevel: number | string;
             notes: null | string;
             language: string;
-        };
-        HoursRequest: {
-            /** Format: int32 */
-            hoursPerWeek: number | string;
         };
         HttpValidationProblemDetails: {
             type?: null | string;
@@ -3552,39 +2668,8 @@ export interface components {
         ImportImageRequest: {
             externalId: string;
         };
-        ImportReport: {
-            kind: string;
-            applied: boolean;
-            /** Format: int32 */
-            ready: number | string;
-            /** Format: int32 */
-            skipped: number | string;
-            /** Format: int32 */
-            errors: number | string;
-            newClasses: string[];
-            /** Format: date-time */
-            expiresAt: null | string;
-            rows: components["schemas"]["ImportRowView"][];
-        };
-        ImportRowView: {
-            /** Format: int32 */
-            line: number | string;
-            lastName: string;
-            firstName: string;
-            email: null | string;
-            className: null | string;
-            status: string;
-            reason: null | string;
-            newClass: boolean;
+        JoinAssignmentRequest: {
             code: null | string;
-        };
-        InviteCreatedResponse: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            role: string;
-            /** Format: date-time */
-            expiresAt: string;
         };
         JoinGameRequest: {
             pin: string;
@@ -3598,29 +2683,6 @@ export interface components {
             /** Format: uuid */
             participantId: string;
             token: string;
-        };
-        JoinPreviewResponse: {
-            organizationName: string;
-            role: string;
-        };
-        JoinRequest: {
-            code: null | string;
-        };
-        JoinRequestView: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            userId: string;
-            firstName: string;
-            lastName: string;
-            login: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        JoinResponse: {
-            /** Format: uuid */
-            organizationId: string;
-            role: string;
         };
         JsonArray: unknown[];
         JsonElement: unknown;
@@ -3806,38 +2868,6 @@ export interface components {
             term: string;
             definition: string;
         };
-        LessonRequest: {
-            /** Format: uuid */
-            assignmentId: string;
-            /** Format: int32 */
-            day: number | string;
-            /** Format: int32 */
-            number: number | string;
-            /** Format: uuid */
-            roomId: null | string;
-        };
-        LessonView: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            assignmentId: string;
-            /** Format: uuid */
-            classId: string;
-            className: string;
-            subjectName: string;
-            /** Format: uuid */
-            teacherId: string;
-            teacherName: string;
-            /** Format: int32 */
-            day: number | string;
-            /** Format: int32 */
-            number: number | string;
-            /** Format: int32 */
-            shift: number | string;
-            /** Format: uuid */
-            roomId: null | string;
-            roomName: null | string;
-        };
         LibraryItemResponse: {
             /** Format: uuid */
             id: string;
@@ -3964,10 +2994,6 @@ export interface components {
         ModerationRequest: {
             note: null | string;
         };
-        MoveStudentRequest: {
-            /** Format: uuid */
-            toClassId: string;
-        };
         MyLibraryItem: {
             /** Format: uuid */
             id: string;
@@ -3980,82 +3006,6 @@ export interface components {
             moderatorNote: null | string;
             /** Format: date-time */
             updatedAt: string;
-        };
-        MyOrganizationsResponse: {
-            memberships: components["schemas"]["OrgMembershipView"][];
-            requests: components["schemas"]["OrgRequestView"][];
-        };
-        NameRequest: {
-            name: null | string;
-        };
-        OrgAdminView: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            bin: string;
-            legalAddress: string;
-            status: string;
-            reviewNote: null | string;
-            requesterName: string;
-            requesterEmail: null | string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            reviewedAt: null | string;
-        };
-        OrganizationRequest: {
-            name: null | string;
-            bin: null | string;
-            legalAddress: null | string;
-        };
-        OrganizationRequestResponse: {
-            /** Format: uuid */
-            id: string;
-            status: string;
-        };
-        OrgInviteView: {
-            /** Format: uuid */
-            id: string;
-            role: string;
-            permissions: string[];
-            email: null | string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            expiresAt: string;
-        };
-        OrgMembershipView: {
-            /** Format: uuid */
-            organizationId: string;
-            name: string;
-            role: string;
-            permissions: string[];
-            /** Format: date-time */
-            joinedAt: string;
-        };
-        OrgMemberView: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            userId: string;
-            firstName: string;
-            lastName: string;
-            email: null | string;
-            role: string;
-            permissions: string[];
-            /** Format: date-time */
-            joinedAt: string;
-        };
-        OrgRequestView: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            bin: string;
-            legalAddress: string;
-            status: string;
-            reviewNote: null | string;
-            /** Format: date-time */
-            createdAt: string;
         };
         PasswordResetConfirmRequest: {
             /** Format: uuid */
@@ -4091,25 +3041,6 @@ export interface components {
             expiresAt: string;
             /** Format: date-time */
             paidAt: null | string;
-        };
-        PeriodRequest: {
-            name: null | string;
-            /** Format: date */
-            startsOn: string;
-            /** Format: date */
-            endsOn: string;
-        };
-        PeriodView: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** Format: date */
-            startsOn: string;
-            /** Format: date */
-            endsOn: string;
-        };
-        PermissionsRequest: {
-            permissions: null | string[];
         };
         PlanResponse: {
             code: string;
@@ -4189,26 +3120,6 @@ export interface components {
             active: boolean;
             /** Format: date-time */
             createdAt: string;
-        };
-        ProposedLesson: {
-            /** Format: uuid */
-            assignmentId: string;
-            /** Format: uuid */
-            classId: string;
-            className: string;
-            subjectName: string;
-            /** Format: uuid */
-            teacherId: string;
-            teacherName: string;
-            /** Format: int32 */
-            day: number | string;
-            /** Format: int32 */
-            number: number | string;
-            /** Format: int32 */
-            shift: number | string;
-            /** Format: uuid */
-            roomId: null | string;
-            roomName: null | string;
         };
         PublishedResponse: {
             /** Format: int32 */
@@ -4309,23 +3220,16 @@ export interface components {
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
-        RegisterTeacherRequest: {
+        RegisterRequest: {
             firstName: string;
             lastName: string;
             email: string;
             password: string;
             locale: null | string;
+            role?: null | string;
         };
         ReturnSubmissionRequest: {
             comment: null | string;
-        };
-        ReviewRequest: {
-            note: null | string;
-        };
-        RoomView: {
-            /** Format: uuid */
-            id: string;
-            name: string;
         };
         SaveSubmissionRequest: {
             text: null | string;
@@ -4333,37 +3237,6 @@ export interface components {
             version: number | string;
             answers?: null | components["schemas"]["AnswerRequest"][];
             questionsKey?: null | string;
-        };
-        ScheduleSettings: {
-            periods: components["schemas"]["PeriodView"][];
-            bells: components["schemas"]["BellView"][];
-            rooms: components["schemas"]["RoomView"][];
-            subjects: components["schemas"]["SubjectView"][];
-        };
-        SchoolAnalytics: {
-            name: string;
-            /** Format: date-time */
-            generatedAt: string;
-            /** Format: int32 */
-            directors: number | string;
-            /** Format: int32 */
-            deputies: number | string;
-            /** Format: int32 */
-            teachers: number | string;
-            /** Format: int32 */
-            pendingStaffInvites: number | string;
-            /** Format: int32 */
-            activeClasses: number | string;
-            /** Format: int32 */
-            archivedClasses: number | string;
-            /** Format: int32 */
-            students: number | string;
-            /** Format: int32 */
-            pendingRequests: number | string;
-            /** Format: int32 */
-            openStudentCodes: number | string;
-            grades: components["schemas"]["GradeStat"][];
-            classes: components["schemas"]["ClassStat"][];
         };
         SendChatMessageRequest: {
             text: string;
@@ -4379,10 +3252,6 @@ export interface components {
             lastSeenAt: string;
             userAgent: null | string;
             current: boolean;
-        };
-        ShiftRequest: {
-            /** Format: int32 */
-            shift: number | string;
         };
         SignInMethodsResponse: {
             password: boolean;
@@ -4453,8 +3322,7 @@ export interface components {
             id: string;
             title: string;
             kind: string;
-            subjectName: string;
-            className: string;
+            subject: string;
             teacherName: string;
             /** Format: date-time */
             dueAt: null | string;
@@ -4470,34 +3338,25 @@ export interface components {
             /** Format: int32 */
             score: null | number | string;
         };
-        StudentClassView: {
-            /** Format: uuid */
-            classId: string;
-            className: string;
-            schoolName: string;
-            status: string;
-            /** Format: date-time */
-            since: string;
-        };
-        StudentRegisterRequest: {
-            code: null | string;
-            firstName: null | string;
-            lastName: null | string;
-            login: null | string;
-            password: null | string;
-            locale: null | string;
-        };
-        SubjectRequest: {
-            name: null | string;
-            /** Format: uuid */
-            roomId: null | string;
-        };
-        SubjectView: {
+        StudentGameView: {
             /** Format: uuid */
             id: string;
-            name: string;
-            /** Format: uuid */
-            roomId: null | string;
+            title: string;
+            type: string;
+            state: string;
+            nickname: string;
+            /** Format: date-time */
+            playedAt: string;
+            /** Format: int32 */
+            score: number | string;
+            /** Format: int32 */
+            correct: number | string;
+            /** Format: int32 */
+            questions: number | string;
+            /** Format: int32 */
+            rank: number | string;
+            /** Format: int32 */
+            players: number | string;
         };
         SubmissionFileView: {
             /** Format: uuid */
@@ -4569,9 +3428,6 @@ export interface components {
                 [key: string]: boolean;
             };
         };
-        TemporaryPasswordResponse: {
-            password: string;
-        };
         TicketQuestion: {
             /** Format: int32 */
             number: number | string;
@@ -4602,48 +3458,6 @@ export interface components {
             practical: boolean;
             notes: null | string;
             language: string;
-        };
-        UnavailabilityRequest: {
-            /** Format: int32 */
-            day: number | string;
-            /** Format: time */
-            startsAt: null | string;
-            /** Format: time */
-            endsAt: null | string;
-        };
-        UnavailabilityView: {
-            /** Format: uuid */
-            teacherId: string;
-            /** Format: int32 */
-            day: number | string;
-            /** Format: time */
-            startsAt: null | string;
-            /** Format: time */
-            endsAt: null | string;
-        };
-        UnplacedHours: {
-            /** Format: uuid */
-            assignmentId: string;
-            className: string;
-            subjectName: string;
-            teacherName: string;
-            /** Format: int32 */
-            hours: number | string;
-        };
-        UpdateAssignmentRequest: {
-            title: null | string;
-            instructions: null | string;
-            kind: null | string;
-            /** Format: date-time */
-            dueAt: null | string;
-            allowLate: boolean;
-            /** Format: int32 */
-            maxAttempts: number | string;
-            studentIds: null | string[];
-            /** Format: int32 */
-            maxScore?: null | number | string;
-            criteria?: null | components["schemas"]["CriterionRequest"][];
-            questions?: null | components["schemas"]["QuestionRequest"][];
         };
         UpdateConversationRequest: {
             title: null | string;
@@ -4723,7 +3537,7 @@ export interface operations {
             };
         };
     };
-    RegisterTeacher: {
+    Register: {
         parameters: {
             query?: never;
             header?: never;
@@ -4732,7 +3546,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RegisterTeacherRequest"];
+                "application/json": components["schemas"]["RegisterRequest"];
             };
         };
         responses: {
@@ -5006,6 +3820,7 @@ export interface operations {
                 locale?: string;
                 next?: string;
                 remember?: boolean;
+                role?: string;
             };
             header?: never;
             path?: never;
@@ -6820,44 +5635,6 @@ export interface operations {
             };
         };
     };
-    ImportRoster: {
-        parameters: {
-            query?: {
-                apply?: boolean;
-            };
-            header?: never;
-            path: {
-                id: string;
-                kind: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["IFormFile"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportReport"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
     VerifyMfa: {
         parameters: {
             query?: never;
@@ -7595,7 +6372,7 @@ export interface operations {
             };
         };
     };
-    MyOrganizations: {
+    Assignments: {
         parameters: {
             query?: never;
             header?: never;
@@ -7610,1204 +6387,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MyOrganizationsResponse"];
+                    "application/json": components["schemas"]["AssignmentSummary"][];
                 };
             };
         };
     };
-    RequestOrganization: {
+    CreateAssignment: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OrganizationRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrganizationRequestResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    PreviewOrganizationInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JoinRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JoinPreviewResponse"];
-                };
-            };
-        };
-    };
-    JoinOrganization: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JoinRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JoinResponse"];
-                };
-            };
-        };
-    };
-    OrganizationMembers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrgMemberView"][];
-                };
-            };
-        };
-    };
-    SetDeputyPermissions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PermissionsRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    RemoveOrganizationMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    OrganizationInvites: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrgInviteView"][];
-                };
-            };
-        };
-    };
-    CreateOrganizationInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateInviteRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InviteCreatedResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    RevokeOrganizationInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                inviteId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminOrganizations: {
-        parameters: {
-            query?: {
-                status?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrgAdminView"][];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    ApproveOrganization: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    RejectOrganization: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    IssueDirectorKey: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DirectorKeyRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InviteCreatedResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    OrganizationClasses: {
-        parameters: {
-            query?: {
-                archived?: boolean;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClassView"][];
-                };
-            };
-        };
-    };
-    CreateClass: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ClassRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClassCreatedResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    UpdateClass: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ClassRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    SetClassHomeroom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HomeroomRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ArchiveClass: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ArchiveRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ClassStudents: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClassStudentView"][];
-                };
-            };
-        };
-    };
-    RemoveClassStudent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MoveClassStudent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MoveStudentRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ResetStudentPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TemporaryPasswordResponse"];
-                };
-            };
-        };
-    };
-    ClassInvites: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClassInviteView"][];
-                };
-            };
-        };
-    };
-    CreateClassInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ClassInviteRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClassInviteCreatedResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    RevokeClassInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-                inviteId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ClassJoinRequests: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JoinRequestView"][];
-                };
-            };
-        };
-    };
-    ApproveClassJoinRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-                requestId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RejectClassJoinRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-                requestId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PreviewClassCode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ClassCodeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClassPreviewResponse"];
-                };
-            };
-        };
-    };
-    RegisterStudent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StudentRegisterRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClassJoinResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    JoinClass: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ClassCodeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClassJoinResponse"];
-                };
-            };
-        };
-    };
-    MyClasses: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudentClassView"][];
-                };
-            };
-        };
-    };
-    ScheduleSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleSettings"];
-                };
-            };
-        };
-    };
-    ReplacePeriods: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PeriodRequest"][];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    ReplaceBells: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BellRequest"][];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    CreateRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NameRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    RenameRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                roomId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NameRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    DeleteRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                roomId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CreateSubject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubjectRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    UpdateSubject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                subjectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubjectRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    DeleteSubject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                subjectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    SetClassShift: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                classId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ShiftRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    TeachingAssignments: {
-        parameters: {
-            query?: {
-                classId?: string;
-                teacherId?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssignmentView"][];
-                };
-            };
-        };
-    };
-    CreateTeachingAssignment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
             cookie?: never;
         };
         requestBody: {
@@ -8836,378 +6425,11 @@ export interface operations {
             };
         };
     };
-    SetAssignmentHours: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                assignmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HoursRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    DeleteTeachingAssignment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                assignmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ScheduleLessons: {
-        parameters: {
-            query?: {
-                classId?: string;
-                teacherId?: string;
-                roomId?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LessonView"][];
-                };
-            };
-        };
-    };
-    PlaceLesson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LessonRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    RemoveLesson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                lessonId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TeacherUnavailability: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UnavailabilityView"][];
-                };
-            };
-        };
-    };
-    ReplaceTeacherUnavailability: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                teacherId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UnavailabilityRequest"][];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    ProposeSchedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AutoRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AutoProposal"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    ApplySchedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApplyLessonRequest"][];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApplyResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
-    SchoolAnalytics: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SchoolAnalytics"];
-                };
-            };
-        };
-    };
-    ExportSchoolAnalytics: {
-        parameters: {
-            query?: {
-                locale?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    Assignments: {
-        parameters: {
-            query?: {
-                classId?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssignmentSummary"][];
-                };
-            };
-        };
-    };
-    CreateAssignment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateAssignmentRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-        };
-    };
     Assignment: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
                 assignmentId: string;
             };
             cookie?: never;
@@ -9230,14 +6452,13 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
                 assignmentId: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateAssignmentRequest"];
+                "application/json": components["schemas"]["AssignmentRequest"];
             };
         };
         responses: {
@@ -9264,7 +6485,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
                 assignmentId: string;
             };
             cookie?: never;
@@ -9285,7 +6505,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
                 assignmentId: string;
             };
             cookie?: never;
@@ -9308,7 +6527,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
                 assignmentId: string;
                 studentId: string;
             };
@@ -9332,7 +6550,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
                 assignmentId: string;
                 studentId: string;
             };
@@ -9369,7 +6586,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
                 assignmentId: string;
             };
             cookie?: never;
@@ -9394,7 +6610,6 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                id: string;
                 assignmentId: string;
                 studentId: string;
             };
@@ -9440,7 +6655,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
                 assignmentId: string;
                 studentId: string;
             };
@@ -9475,7 +6689,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
                 assignmentId: string;
                 fileId: string;
             };
@@ -9508,6 +6721,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StudentAssignmentView"][];
+                };
+            };
+        };
+    };
+    JoinAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
                 };
             };
         };
@@ -9778,6 +7015,92 @@ export interface operations {
             };
         };
     };
+    MyGames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentGameView"][];
+                };
+            };
+        };
+    };
+    MyCharacter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharacterView"];
+                };
+            };
+        };
+    };
+    SaveCharacter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CharacterLook"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharacterView"];
+                };
+            };
+        };
+    };
+    BuyCharacterItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharacterView"];
+                };
+            };
+        };
+    };
     GetAdminOverview: {
         parameters: {
             query?: never;
@@ -9841,6 +7164,68 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AuditEntryResponse"][];
                 };
+            };
+        };
+    };
+    GetAdmins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMemberResponse"][];
+                };
+            };
+        };
+    };
+    AppointAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointAdminRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RemoveAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
