@@ -17,11 +17,8 @@ type T = Dictionary["assignments"];
 type Criterion = { name: string; maxPoints: number };
 type Message = { ok: boolean; text: string } | null;
 
-/** Нагрузка учителя: класс × предмет, по которой можно дать задание. */
-export type LoadOption = { classId: string; subjectId: string; label: string };
-
-/** graded — есть оценки: баллы и критерии не меняются. started — кто-то начал работу: у теста меняется только ключ. studentIds — кому выдано (null — всему классу); при изменении отправляется как было, чтобы не расширить круг получателей. */
-export type AssignmentDraft = { title: string; instructions: string; kind: string; dueAt: string | null; allowLate: boolean; maxAttempts: number; studentIds: string[] | null; maxScore: number; criteria: Criterion[]; graded: boolean; questions: Question[]; started: boolean };
+/** graded — есть оценки: баллы и критерии не меняются. started — кто-то начал работу: у теста меняется только ключ. */
+export type AssignmentDraft = { subject: string; title: string; instructions: string; kind: string; dueAt: string | null; allowLate: boolean; maxAttempts: number; maxScore: number; criteria: Criterion[]; graded: boolean; questions: Question[]; started: boolean };
 
 const fieldClass =
   "h-10 w-full rounded-sm border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
@@ -41,6 +38,7 @@ export async function assignmentError(response: Response, t: T): Promise<string>
   if (body.errors && "criteria" in body.errors) return errors.criteria;
   if (response.status === 400) return errors.title;
   if (response.status === 403) return errors.forbidden;
+  if (response.status === 429) return errors.rateLimited;
   return errors.failed;
 }
 
@@ -56,13 +54,12 @@ function Feedback({ message }: { message: Message }) {
 }
 
 /**
- * Новое задание (loads — нагрузка учителя) или изменение своего (assignmentId + initial). Класс и предмет у готового
- * задания не меняются. Задание выдаётся всему классу.
+ * Новое задание или изменение своего (assignmentId + initial). Ученики открывают его по ссылке или коду (ADR-0095).
  */
-export function AssignmentForm({ t, quizLabels, locale, orgId, loads, assignmentId, initial }: { t: T; quizLabels: Dictionary["quiz"]; locale: string; orgId: string; loads?: LoadOption[]; assignmentId?: string; initial?: AssignmentDraft }) {
+export function AssignmentForm({ t, quizLabels, locale, assignmentId, initial }: { t: T; quizLabels: Dictionary["quiz"]; locale: string; assignmentId?: string; initial?: AssignmentDraft }) {
   const router = useRouter();
   const id = useId();
-  const [load, setLoad] = useState(0);
+  const [subject, setSubject] = useState(initial?.subject ?? "");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [instructions, setInstructions] = useState(initial?.instructions ?? "");
   const [kind, setKind] = useState(initial?.kind ?? "homework");
@@ -82,43 +79,33 @@ export function AssignmentForm({ t, quizLabels, locale, orgId, loads, assignment
     event.preventDefault();
     setBusy(true);
     setMessage(null);
-    const body = { title, instructions, kind, dueAt: dueToIso(due), allowLate, maxAttempts: initial?.maxAttempts ?? 1, maxScore, criteria, questions };
-    const target = loads?.[load];
+    const body = { subject, title, instructions, kind, dueAt: dueToIso(due), allowLate, maxAttempts: initial?.maxAttempts ?? 1, maxScore, criteria, questions };
     const response = assignmentId
-      ? await api("PUT", `/organizations/${orgId}/assignments/${assignmentId}`, { ...body, studentIds: initial?.studentIds ?? null })
-      : await api("POST", `/organizations/${orgId}/assignments`, { ...body, classId: target?.classId, subjectId: target?.subjectId });
+      ? await api("PUT", `/assignments/${assignmentId}`, body)
+      : await api("POST", "/assignments", body);
     setBusy(false);
     if (!response.ok) {
       setMessage({ ok: false, text: await assignmentError(response, t) });
       return;
     }
-    setMessage({ ok: true, text: assignmentId ? t.saved : t.created });
     if (!assignmentId) {
-      setTitle("");
-      setInstructions("");
-      setDue("");
-      setCriteria([]);
-      setQuestions([]);
+      // Ссылка, код и QR — на странице задания.
+      const { id: createdId } = (await response.json()) as { id: string };
+      router.push(`/${locale}/teacher/assignments/${createdId}`);
+      return;
     }
+    setMessage({ ok: true, text: t.saved });
     router.refresh();
   }
 
   return (
     <form onSubmit={submit} className="space-y-4" data-testid={assignmentId ? "assignment-edit" : "assignment-create"}>
-      {loads ? (
-        <div className="space-y-1">
-          <label htmlFor={`${id}-load`} className="text-sm font-medium">
-            {t.load}
-          </label>
-          <select id={`${id}-load`} className={fieldClass} value={load} onChange={(e) => setLoad(Number(e.target.value))}>
-            {loads.map((l, i) => (
-              <option key={`${l.classId}-${l.subjectId}`} value={i}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      ) : null}
+      <div className="space-y-1">
+        <label htmlFor={`${id}-subject`} className="text-sm font-medium">
+          {t.subject}
+        </label>
+        <input id={`${id}-subject`} className={fieldClass} value={subject} maxLength={100} required onChange={(e) => setSubject(e.target.value)} />
+      </div>
       <div className="space-y-1">
         <label htmlFor={`${id}-title`} className="text-sm font-medium">
           {t.name}
@@ -227,7 +214,7 @@ export function AssignmentForm({ t, quizLabels, locale, orgId, loads, assignment
 }
 
 /** Удалить своё задание, пока никто не сдал (иначе сервер ответит 409). */
-export function DeleteAssignment({ t, orgId, assignmentId, listHref }: { t: T; orgId: string; assignmentId: string; listHref: string }) {
+export function DeleteAssignment({ t, assignmentId, listHref }: { t: T; assignmentId: string; listHref: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -235,7 +222,7 @@ export function DeleteAssignment({ t, orgId, assignmentId, listHref }: { t: T; o
   async function remove() {
     if (!window.confirm(t.deleteConfirm)) return;
     setBusy(true);
-    const response = await api("DELETE", `/organizations/${orgId}/assignments/${assignmentId}`);
+    const response = await api("DELETE", `/assignments/${assignmentId}`);
     setBusy(false);
     if (!response.ok) {
       setError(await assignmentError(response, t));
@@ -256,7 +243,7 @@ export function DeleteAssignment({ t, orgId, assignmentId, listHref }: { t: T; o
 }
 
 /** Подтвердить автопроверку всех сданных тестов (ADR-0091): ученики увидят оценки. */
-export function PublishAuto({ t, orgId, assignmentId, count }: { t: T; orgId: string; assignmentId: string; count: number }) {
+export function PublishAuto({ t, assignmentId, count }: { t: T; assignmentId: string; count: number }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message>(null);
@@ -264,7 +251,7 @@ export function PublishAuto({ t, orgId, assignmentId, count }: { t: T; orgId: st
   async function publish() {
     setBusy(true);
     setMessage(null);
-    const response = await api("POST", `/organizations/${orgId}/assignments/${assignmentId}/publish-auto`);
+    const response = await api("POST", `/assignments/${assignmentId}/publish-auto`);
     setBusy(false);
     if (!response.ok) {
       setMessage({ ok: false, text: await assignmentError(response, t) });
@@ -299,7 +286,6 @@ export function PublishAuto({ t, orgId, assignmentId, count }: { t: T; orgId: st
  */
 export function GradeForm({
   t,
-  orgId,
   assignmentId,
   studentId,
   version,
@@ -310,7 +296,6 @@ export function GradeForm({
   current,
 }: {
   t: T;
-  orgId: string;
   assignmentId: string;
   studentId: string;
   version: number;
@@ -336,7 +321,7 @@ export function GradeForm({
     setBusy(true);
     setMessage(null);
     const numbers = points.map(Number);
-    const response = await api("POST", `/organizations/${orgId}/assignments/${assignmentId}/submissions/${studentId}/grade`, {
+    const response = await api("POST", `/assignments/${assignmentId}/submissions/${studentId}/grade`, {
       version,
       points: criteria.length > 0 ? numbers : null,
       score: criteria.length > 0 ? null : numbers[0],
@@ -411,7 +396,7 @@ export function GradeForm({
 }
 
 /** Вернуть сданную или проверенную работу на доработку с комментарием. */
-export function ReturnForm({ t, orgId, assignmentId, studentId }: { t: T; orgId: string; assignmentId: string; studentId: string }) {
+export function ReturnForm({ t, assignmentId, studentId }: { t: T; assignmentId: string; studentId: string }) {
   const router = useRouter();
   const id = useId();
   const [comment, setComment] = useState("");
@@ -421,7 +406,7 @@ export function ReturnForm({ t, orgId, assignmentId, studentId }: { t: T; orgId:
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
-    const response = await api("POST", `/organizations/${orgId}/assignments/${assignmentId}/submissions/${studentId}/return`, { comment });
+    const response = await api("POST", `/assignments/${assignmentId}/submissions/${studentId}/return`, { comment });
     setBusy(false);
     if (!response.ok) {
       setMessage({ ok: false, text: await assignmentError(response, t) });

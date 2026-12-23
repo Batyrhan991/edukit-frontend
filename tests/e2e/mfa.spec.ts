@@ -47,6 +47,7 @@ async function linkFromMail(email: string, path: string): Promise<string> {
 
 async function registerConfirmed(page: Page, email: string) {
   await page.goto("/ru/register");
+  await page.getByLabel("Я учитель").check();
   await page.getByLabel("Имя", { exact: true }).fill("Тест");
   await page.getByLabel("Фамилия").fill("Защита");
   await page.getByLabel("Электронная почта").fill(email);

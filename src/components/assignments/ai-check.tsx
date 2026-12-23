@@ -23,7 +23,6 @@ export function AiCheck({
   t,
   errors,
   locale,
-  orgId,
   assignmentId,
   studentId,
   version,
@@ -33,7 +32,6 @@ export function AiCheck({
   t: T;
   errors: Errors;
   locale: string;
-  orgId: string;
   assignmentId: string;
   studentId: string;
   version: number;
@@ -78,7 +76,7 @@ export function AiCheck({
   async function check() {
     setBusy(true);
     setError(null);
-    const response = await api("POST", `/organizations/${orgId}/assignments/${assignmentId}/submissions/${studentId}/ai-check`, { version, language: locale }, { "Idempotency-Key": keyRef.current });
+    const response = await api("POST", `/assignments/${assignmentId}/submissions/${studentId}/ai-check`, { version, language: locale }, { "Idempotency-Key": keyRef.current });
     setBusy(false);
     if (response.ok) {
       keyRef.current = newKey();

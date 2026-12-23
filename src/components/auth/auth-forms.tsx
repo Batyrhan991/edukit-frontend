@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEventHandler } from "react";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -17,6 +17,7 @@ import { GoogleLogo } from "./google-logo";
 
 type T = Dictionary["auth"];
 type Props = { t: T; locale: Locale };
+type Role = "teacher" | "student";
 
 const fieldMessage = (t: T, code: string | undefined) =>
   code ? ((t.errors as Record<string, string>)[code] ?? t.errors.unknown) : undefined;
@@ -55,11 +56,11 @@ function ResendConfirmation({ t, email }: { t: T; email: string }) {
  * Вход через Google — обычный переход по ссылке (не fetch): сервер ставит одноразовую cookie и перенаправляет
  * на страницу Google, а после неё — обратно на сайт (ADR-0032).
  */
-function GoogleButton({ label, locale, next, remember }: { label: string; locale: Locale; next: string; remember: boolean }) {
-  const query = new URLSearchParams({ locale, next, remember: String(remember) });
+function GoogleButton({ label, locale, next, remember, role, onClick }: { label: string; locale: Locale; next: string; remember: boolean; role?: Role; onClick?: MouseEventHandler }) {
+  const query = new URLSearchParams({ locale, next, remember: String(remember), ...(role ? { role } : {}) });
   return (
     <Button asChild variant="outline" className="h-10 w-full">
-      <a href={`/api/v1/auth/google/start?${query.toString()}`}>
+      <a href={`/api/v1/auth/google/start?${query.toString()}`} onClick={onClick}>
         <GoogleLogo />
         {label}
       </a>
@@ -164,6 +165,7 @@ export function LoginForm({ t, locale, mfa, google = false }: Props & { mfa: Dic
         <>
           <OrDivider label={t.or} />
           <GoogleButton label={t.google} locale={locale} next={safeNext(params.get("next"), locale)} remember={remember} />
+          <p className="text-sm text-muted-foreground">{t.googleHint}</p>
         </>
       ) : null}
       <div className="flex flex-wrap justify-between gap-2 text-sm">
@@ -172,7 +174,7 @@ export function LoginForm({ t, locale, mfa, google = false }: Props & { mfa: Dic
         </Link>
         <span>
           {t.noAccount}{" "}
-          <Link className="text-primary underline-offset-4 hover:underline" href={`/${locale}/register`}>
+          <Link className="text-primary underline-offset-4 hover:underline" href={`/${locale}/register${params.get("next") ? `?next=${encodeURIComponent(safeNext(params.get("next"), locale))}` : ""}`}>
             {t.registerLink}
           </Link>
         </span>
@@ -246,6 +248,8 @@ function MfaStep({ t, mfa, onDone }: { t: T; mfa: Dictionary["mfa"]; onDone: () 
 }
 
 export function RegisterForm({ t, locale, google = false }: Props & { google?: boolean }) {
+  const params = useSearchParams();
+  const [role, setRole] = useState<Role | null>(params.get("role") === "student" ? "student" : null);
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<AuthErrorKey | null>(null);
@@ -256,6 +260,7 @@ export function RegisterForm({ t, locale, google = false }: Props & { google?: b
   async function submit(event: FormEvent) {
     event.preventDefault();
     const local: Record<string, string> = {};
+    if (!role) local.role = "required";
     if (!form.firstName.trim()) local.firstName = "required";
     if (!form.lastName.trim()) local.lastName = "required";
     if (!form.email.trim()) local.email = "required";
@@ -265,7 +270,7 @@ export function RegisterForm({ t, locale, google = false }: Props & { google?: b
     if (Object.keys(local).length > 0) return;
 
     setBusy(true);
-    const response = await api("POST", "/auth/register", { ...form, email: form.email.trim(), locale });
+    const response = await api("POST", "/auth/register", { ...form, email: form.email.trim(), locale, role });
     setBusy(false);
     if (response.status === 202) {
       setSentTo(form.email.trim());
@@ -275,6 +280,8 @@ export function RegisterForm({ t, locale, google = false }: Props & { google?: b
     setErrors(fieldErrors(problem));
     setError(problem.errors ? null : problemKey(problem));
   }
+
+  const next = safeNext(params.get("next") ?? (role === "student" ? `/${locale}/student` : null), locale);
 
   if (sentTo) {
     return (
@@ -289,6 +296,22 @@ export function RegisterForm({ t, locale, google = false }: Props & { google?: b
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
+      <fieldset aria-describedby={errors.role ? "role-error" : undefined}>
+        <legend className="text-sm font-medium">{t.role}</legend>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {(["teacher", "student"] as const).map((r) => (
+            <label key={r} className="flex min-h-11 cursor-pointer items-center gap-2 border border-input bg-card px-3 text-sm has-checked:border-primary has-checked:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+              <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="accent-primary" />
+              {t.roles[r]}
+            </label>
+          ))}
+        </div>
+        {errors.role ? (
+          <p id="role-error" role="alert" className="mt-1 text-sm text-destructive">
+            {fieldMessage(t, errors.role)}
+          </p>
+        ) : null}
+      </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t.firstName} error={fieldMessage(t, errors.firstName)}>
           {(a) => <TextInput {...a} name="firstName" autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />}
@@ -320,12 +343,17 @@ export function RegisterForm({ t, locale, google = false }: Props & { google?: b
       {google ? (
         <>
           <OrDivider label={t.or} />
-          <GoogleButton label={t.googleRegister} locale={locale} next={`/${locale}/teacher`} remember={false} />
+          <GoogleButton label={t.googleRegister} locale={locale} next={next} remember={false} role={role ?? undefined} onClick={(e) => {
+            // Роль создаётся вместе с аккаунтом — без выбора не продолжаем.
+            if (role) return;
+            e.preventDefault();
+            setErrors({ role: "required" });
+          }} />
         </>
       ) : null}
       <p className="text-sm">
         {t.haveAccount}{" "}
-        <Link className="text-primary underline-offset-4 hover:underline" href={`/${locale}/login`}>
+        <Link className="text-primary underline-offset-4 hover:underline" href={`/${locale}/login${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`}>
           {t.loginLink}
         </Link>
       </p>

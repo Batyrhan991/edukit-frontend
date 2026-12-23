@@ -34,3 +34,8 @@ export function fileSize(bytes: number, locale: string): string {
   const n = new Intl.NumberFormat(locale === "en" ? "en-US" : "ru-RU", { maximumFractionDigits: 1 });
   return mb >= 1 ? `${n.format(mb)} ${unit[1]}` : `${n.format(Math.max(1, Math.round(bytes / 1024)))} ${unit[0]}`;
 }
+
+/** Код задания для глаз: «ABCD-EFGH». Сервер принимает и с дефисом, и без. */
+export function displayCode(code: string): string {
+  return code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
+}

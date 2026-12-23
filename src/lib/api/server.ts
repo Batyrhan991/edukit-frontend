@@ -232,142 +232,36 @@ export async function getAiBudget(): Promise<ApiResult<AiBudget>> {
   return call(() => apiClient(token).GET("/api/v1/admin/ai-budget", { signal: AbortSignal.timeout(5000) }));
 }
 
-export type MyOrganizations = components["schemas"]["MyOrganizationsResponse"];
-export type OrgMember = components["schemas"]["OrgMemberView"];
-export type OrgInvite = components["schemas"]["OrgInviteView"];
-export type OrgAdminItem = components["schemas"]["OrgAdminView"];
-
-/** Мои учреждения и заявки (ADR-0083). Модуль выключен — reason "disabled". */
-export async function getMyOrganizations(): Promise<ApiResult<MyOrganizations>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/mine", { signal: AbortSignal.timeout(5000) }));
-}
-
-export async function getOrgMembers(id: string): Promise<ApiResult<OrgMember[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/members", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
-}
-
-export async function getOrgInvites(id: string): Promise<ApiResult<OrgInvite[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/invites", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
-}
-
-export async function getAdminOrganizations(status: "pending" | "active" | "rejected"): Promise<ApiResult<OrgAdminItem[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/admin/organizations", { params: { query: { status } }, signal: AbortSignal.timeout(5000) }));
-}
-
-export type SchoolClassItem = components["schemas"]["ClassView"];
-export type ClassStudentItem = components["schemas"]["ClassStudentView"];
-export type ClassInviteItem = components["schemas"]["ClassInviteView"];
-export type ClassRequestItem = components["schemas"]["JoinRequestView"];
-export type StudentClassItem = components["schemas"]["StudentClassView"];
-
-/** Классы учреждения (ADR-0084): директор и завуч — все, учитель — свои. */
-export async function getOrgClasses(id: string, archived = false): Promise<ApiResult<SchoolClassItem[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/classes", { params: { path: { id }, query: { archived } }, signal: AbortSignal.timeout(5000) }));
-}
-
-export async function getClassStudents(id: string, classId: string): Promise<ApiResult<ClassStudentItem[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/classes/{classId}/students", { params: { path: { id, classId } }, signal: AbortSignal.timeout(5000) }));
-}
-
-export async function getClassInvites(id: string, classId: string): Promise<ApiResult<ClassInviteItem[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/classes/{classId}/invites", { params: { path: { id, classId } }, signal: AbortSignal.timeout(5000) }));
-}
-
-export async function getClassRequests(id: string, classId: string): Promise<ApiResult<ClassRequestItem[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/classes/{classId}/requests", { params: { path: { id, classId } }, signal: AbortSignal.timeout(5000) }));
-}
-
-/** Классы ученика и его заявки. */
-export async function getMyClasses(): Promise<ApiResult<StudentClassItem[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/classes/mine", { signal: AbortSignal.timeout(5000) }));
-}
-
-export type ScheduleSettings = components["schemas"]["ScheduleSettings"];
-export type TeachingAssignment = components["schemas"]["AssignmentView"];
-export type ScheduleLesson = components["schemas"]["LessonView"];
-
-export async function getScheduleSettings(id: string): Promise<ApiResult<ScheduleSettings>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/schedule/settings", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
-}
-
-export async function getAssignments(id: string, filter: { classId?: string; teacherId?: string } = {}): Promise<ApiResult<TeachingAssignment[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/schedule/assignments", { params: { path: { id }, query: filter }, signal: AbortSignal.timeout(5000) }));
-}
-
-export async function getLessons(id: string, filter: { classId?: string; teacherId?: string }): Promise<ApiResult<ScheduleLesson[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/schedule/lessons", { params: { path: { id }, query: filter }, signal: AbortSignal.timeout(5000) }));
-}
-
-export type TeacherBlock = components["schemas"]["UnavailabilityView"];
-
-export async function getUnavailability(id: string): Promise<ApiResult<TeacherBlock[]>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/schedule/unavailability", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
-}
-
-export type SchoolAnalytics = components["schemas"]["SchoolAnalytics"];
-
-export async function getSchoolAnalytics(id: string): Promise<ApiResult<SchoolAnalytics>> {
-  const token = await sessionToken();
-  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/analytics", { params: { path: { id } }, signal: AbortSignal.timeout(5000) }));
-}
-
 export type AssignmentSummary = components["schemas"]["AssignmentSummary"];
 export type SubmissionRow = components["schemas"]["SubmissionRow"];
 export type SubmissionView = components["schemas"]["SubmissionView"];
 export type StudentAssignment = components["schemas"]["StudentAssignmentView"];
 export type StudentAssignmentDetail = components["schemas"]["StudentAssignmentDetail"];
 
-/** Задания школы (ADR-0089): учитель — свои, директор и завуч с «классами» — все. */
-export async function getOrgAssignments(id: string, classId?: string): Promise<ApiResult<AssignmentSummary[]>> {
+/** Задания учителя (ADR-0089, ADR-0095): только свои. */
+export async function getAssignments(): Promise<ApiResult<AssignmentSummary[]>> {
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/assignments", { params: { path: { id }, query: { classId } }, signal: AbortSignal.timeout(5000) }));
+  return call(() => apiClient(token).GET("/api/v1/assignments", { signal: AbortSignal.timeout(5000) }));
 }
 
-export async function getOrgAssignment(id: string, assignmentId: string): Promise<ApiResult<AssignmentSummary>> {
+export async function getAssignment(assignmentId: string): Promise<ApiResult<AssignmentSummary>> {
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/assignments/{assignmentId}", { params: { path: { id, assignmentId } }, signal: AbortSignal.timeout(5000) }));
+  return call(() => apiClient(token).GET("/api/v1/assignments/{assignmentId}", { params: { path: { assignmentId } }, signal: AbortSignal.timeout(5000) }));
 }
 
-export async function getSubmissions(id: string, assignmentId: string): Promise<ApiResult<SubmissionRow[]>> {
+export async function getSubmissions(assignmentId: string): Promise<ApiResult<SubmissionRow[]>> {
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
-  return call(() => apiClient(token).GET("/api/v1/organizations/{id}/assignments/{assignmentId}/submissions", { params: { path: { id, assignmentId } }, signal: AbortSignal.timeout(5000) }));
+  return call(() => apiClient(token).GET("/api/v1/assignments/{assignmentId}/submissions", { params: { path: { assignmentId } }, signal: AbortSignal.timeout(5000) }));
 }
 
-export async function getSubmission(id: string, assignmentId: string, studentId: string): Promise<ApiResult<SubmissionView>> {
+export async function getSubmission(assignmentId: string, studentId: string): Promise<ApiResult<SubmissionView>> {
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() =>
-    apiClient(token).GET("/api/v1/organizations/{id}/assignments/{assignmentId}/submissions/{studentId}", { params: { path: { id, assignmentId, studentId } }, signal: AbortSignal.timeout(5000) }),
+    apiClient(token).GET("/api/v1/assignments/{assignmentId}/submissions/{studentId}", { params: { path: { assignmentId, studentId } }, signal: AbortSignal.timeout(5000) }),
   );
 }
 
@@ -388,4 +282,28 @@ export async function getMyAssignment(assignmentId: string): Promise<ApiResult<S
   const token = await sessionToken();
   if (!token) return { ok: false, reason: "unauthorized", status: 401 };
   return call(() => apiClient(token).GET("/api/v1/student/assignments/{assignmentId}", { params: { path: { assignmentId } }, signal: AbortSignal.timeout(5000) }));
+}
+
+export type StudentGame = components["schemas"]["StudentGameView"];
+export type Character = components["schemas"]["CharacterView"];
+export type AdminMember = components["schemas"]["AdminMemberResponse"];
+
+/** История игр ученика за 30 дней (ADR-0097). */
+export async function getMyGames(): Promise<ApiResult<StudentGame[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/student/games", { signal: AbortSignal.timeout(5000) }));
+}
+
+export async function getMyCharacter(): Promise<ApiResult<Character>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/student/character", { signal: AbortSignal.timeout(5000) }));
+}
+
+/** Администраторы (ADR-0096): видит только главный. */
+export async function getAdmins(): Promise<ApiResult<AdminMember[]>> {
+  const token = await sessionToken();
+  if (!token) return { ok: false, reason: "unauthorized", status: 401 };
+  return call(() => apiClient(token).GET("/api/v1/admin/admins", { signal: AbortSignal.timeout(5000) }));
 }

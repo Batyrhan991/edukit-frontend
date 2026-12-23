@@ -10,7 +10,7 @@ test.describe("auth forms without API", () => {
     await page.goto("/ru/register");
     await page.getByRole("button", { name: "Создать аккаунт" }).click();
 
-    await expect(page.getByText("Заполните поле.")).toHaveCount(4);
+    await expect(page.getByText("Заполните поле.")).toHaveCount(5);
     const firstName = page.getByLabel("Имя", { exact: true });
     await expect(firstName).toHaveAttribute("aria-invalid", "true");
   });
@@ -77,7 +77,8 @@ test.describe("live teacher flow", () => {
 
   test("register, confirm email, sign in, see sessions, sign out", async ({ page }) => {
     await page.goto("/ru/register");
-    await page.getByLabel("Имя", { exact: true }).fill("Тест");
+    await page.getByLabel("Я учитель").check();
+  await page.getByLabel("Имя", { exact: true }).fill("Тест");
     await page.getByLabel("Фамилия").fill("Учитель");
     await page.getByLabel("Электронная почта").fill(email);
     await page.getByLabel("Пароль", { exact: true }).fill(password);

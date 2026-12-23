@@ -1,5 +1,5 @@
 /** Разделы бокового меню кабинета учителя. Порядок — как в меню. */
-export const CABINET_SECTIONS = ["home", "tools", "chat", "documents", "presentations", "games", "library", "school", "billing", "admin"] as const;
+export const CABINET_SECTIONS = ["home", "tools", "chat", "documents", "presentations", "games", "library", "assignments", "billing", "admin"] as const;
 export type CabinetSection = (typeof CABINET_SECTIONS)[number];
 
 /** Страницы генераторов (кроме презентаций — у них свой пункт меню). */
@@ -22,8 +22,8 @@ export function cabinetHref(section: CabinetSection): string {
       return "/teacher/games";
     case "library":
       return "/teacher/library";
-    case "school":
-      return "/teacher/school";
+    case "assignments":
+      return "/teacher/assignments";
     case "billing":
       return "/teacher/billing";
     case "admin":
@@ -45,7 +45,7 @@ export function activeSection(pathname: string | null | undefined): CabinetSecti
   if (page === "presentation") return "presentations";
   if (page === "games") return "games";
   if (page === "library") return "library";
-  if (page === "school") return "school";
+  if (page === "assignments") return "assignments";
   if (page === "billing") return "billing";
   if ((GENERATOR_ROUTES as readonly string[]).includes(page)) return "tools";
   return null;

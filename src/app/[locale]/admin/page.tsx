@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AdminTeam } from "@/components/admin/admin-team";
 import { FlagToggle } from "@/components/admin/flag-toggle";
 import { LoadingPanel, StatePanel } from "@/components/state-panel";
 import { intlLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getAdminOverview, getAuditLog, getMfaStatus } from "@/lib/api/server";
+import { getAdminOverview, getAdmins, getAuditLog, getMfaStatus } from "@/lib/api/server";
 import { formatDateTime } from "@/lib/format";
 
 // Совпадает с FeatureKeys.LockedForApi на сервере; сервер всё равно отклонит изменение.
@@ -43,6 +44,7 @@ async function AdminContent() {
   }
 
   const o = overview.data;
+  const admins = o.chief ? await getAdmins() : null;
   const modules = t.status.modules as Record<string, string>;
   const stats = [
     [a.users, o.usersTotal],
@@ -72,11 +74,8 @@ async function AdminContent() {
           {a.billing.link} →
         </Link>
       </p>
-      <p>
-        <Link className="font-medium text-primary underline-offset-4 hover:underline" href={`/${locale}/admin/organizations`}>
-          {a.organizations.link} →
-        </Link>
-      </p>
+
+      {admins?.ok ? <AdminTeam t={a.team} admins={admins.data} /> : null}
 
       <section aria-labelledby="modules-title">
         <h2 id="modules-title" className="text-xl font-semibold">

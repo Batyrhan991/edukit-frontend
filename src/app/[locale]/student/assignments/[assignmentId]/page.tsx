@@ -55,7 +55,7 @@ async function StudentAssignment({ params }: { params: Props["params"] }) {
       </Link>
       <div className="space-y-2 border border-border bg-card p-5">
         <p className="text-sm text-muted-foreground">
-          {x.subjectName} · {kinds[x.kind] ?? x.kind} · {fmt(s.teacher, { name: x.teacherName })}
+          {x.subject} · {kinds[x.kind] ?? x.kind} · {fmt(s.teacher, { name: x.teacherName })}
         </p>
         <h1 className="text-3xl font-bold tracking-tight">{x.title}</h1>
         <p className={`text-sm ${x.overdue ? "text-destructive" : "text-muted-foreground"}`}>
