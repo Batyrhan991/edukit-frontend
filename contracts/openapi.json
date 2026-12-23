@@ -7327,7 +7327,7 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Включить или выключить модуль. identity, admin, реальные платежи и Kundelik через API не меняются.",
+        "summary": "Включить или выключить модуль. identity, admin и реальные платежи через API не меняются.",
         "operationId": "SetFeatureFlag",
         "parameters": [
           {

@@ -75,7 +75,7 @@ test("status page lists all modules with their state when the API is up", async 
   await page.goto("/en/status");
   const modules = page.getByTestId("system-modules");
   const items = modules.getByRole("listitem");
-  await expect(items).toHaveCount(15);
+  await expect(items).toHaveCount(13);
   // Каждый модуль подписан текстом, а не только цветом. В Development включён только вход (identity).
   for (const item of await items.all()) {
     await expect(item).toContainText(/Enabled|Disabled/);

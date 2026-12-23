@@ -2627,7 +2627,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Включить или выключить модуль. identity, admin, реальные платежи и Kundelik через API не меняются. */
+        /** Включить или выключить модуль. identity, admin и реальные платежи через API не меняются. */
         put: operations["SetFeatureFlag"];
         post?: never;
         delete?: never;

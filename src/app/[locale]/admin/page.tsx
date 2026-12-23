@@ -9,7 +9,7 @@ import { getAdminOverview, getAuditLog, getMfaStatus } from "@/lib/api/server";
 import { formatDateTime } from "@/lib/format";
 
 // Совпадает с FeatureKeys.LockedForApi на сервере; сервер всё равно отклонит изменение.
-const lockedFlags = new Set(["identity", "admin", "billing.real-payments", "integrations.kundelik"]);
+const lockedFlags = new Set(["identity", "admin", "billing.real-payments"]);
 
 export default async function AdminPage() {
   const { t } = await getDictionary();
